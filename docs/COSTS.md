@@ -5,10 +5,12 @@ Owned by Kiro (see `.kiro/steering/costs.md`). Amounts and thresholds are Shara'
 ## Alerts (fill in during Spike S6)
 | Alert | Where | Threshold | Emails | Set up on |
 |---|---|---|---|---|
-| Monthly budget, actual 50/80/100% | AWS Budgets | | Shara | |
-| Monthly budget, forecast 100% | AWS Budgets | | Shara | |
-| Nova invocations per day | CloudWatch + SNS | | Shara | |
-| App daily model cap | `server/guard.js` env | | n/a | |
+| Monthly budget `CalliopeClew-monthly`, actual 50/80/100% | AWS Budgets | $10 per month; 50%, 80%, 100% of actual | Shara (set in the command, not stored in the repo) | Dec 20 2026 |
+| Monthly budget `CalliopeClew-monthly`, forecast 100% | AWS Budgets | 100% of forecast | Shara | Dec 20 2026 |
+| Nova invocations per day | CloudWatch + SNS | STUB (needs an SNS email confirmation) | Shara | not set up |
+| App daily model cap | `server/guard.js` env | `UsageCounter` table in Block 2, guard in Block 7, N set by Shara | n/a | not built |
+
+Tags on the budget: `Project=CalliopeClew`, `Env=preview`, `Owner=shara`, `Purpose=hackathon-amplify`. The `Project` cost allocation tag was already Active on the account (it is shared with other projects, so filter Cost Explorer on `Project=CalliopeClew`). Alerts proved Dec 20 2026 with `aws budgets describe-notifications-for-budget`: ACTUAL 50, 80, 100 and FORECASTED 100, all GREATER_THAN.
 
 ## Prices (cite page and date)
 | Item | Price | Source | Checked |
