@@ -13,16 +13,18 @@ Owned by Kiro (see `.kiro/steering/costs.md`). Amounts and thresholds are Shara'
 ## Prices (cite page and date)
 | Item | Price | Source | Checked |
 |---|---|---|---|
-| Nova 2 Lite input per 1M tokens | $0.30 (global) or $0.33 (regional). UNVERIFIED, see note | https://models.litellm.ai/models/nova-2-lite ($0.30); https://docs.sim.ai/models/bedrock/amazon-nova-2-lite-v1-0 ($0.33) | Dec 20 2026 |
-| Nova 2 Lite output per 1M tokens | $2.50 (global) or $2.75 (regional). UNVERIFIED, see note | same two pages | Dec 20 2026 |
-
-Price note: the official Bedrock pricing page (https://aws.amazon.com/bedrock/pricing/) is rendered by JavaScript and could not be read by Kiro's fetch tool, and the AWS Price List API has no Nova entries. The rows above are third-party pages that disagree. This ledger uses the higher regional figures ($0.33 / $2.75) so costs are never understated. Shara or Kiro should confirm against the official page before the number goes in the article.
+| Nova 2 Lite input per 1M tokens, Global cross-region, Standard tier (official) | $0.30 | https://aws.amazon.com/bedrock/pricing/ (read by Shara) | Dec 20 2026 |
+| Nova 2 Lite output per 1M tokens, Global cross-region, Standard tier (official) | $2.50 | https://aws.amazon.com/bedrock/pricing/ (read by Shara) | Dec 20 2026 |
+| Nova 2 Lite input per 1M tokens, conservative ledger figure for the `us.` profile | $0.33 (not official) | https://docs.sim.ai/models/bedrock/amazon-nova-2-lite-v1-0 | Dec 20 2026 |
+| Nova 2 Lite output per 1M tokens, conservative ledger figure for the `us.` profile | $2.75 (not official) | https://docs.sim.ai/models/bedrock/amazon-nova-2-lite-v1-0 | Dec 20 2026 |
 | Amplify Basic plan | $0 | Amplify pricing | |
+
+Price note: the official page lists the Geo (in-region) on-demand row as N/A for Nova 2 Lite, so the real price of our `us.` profile is unknown. The ledger uses $0.33 / $2.75 so costs are never understated. The real figure comes from Cost Explorer later. Before Block 5, Kiro proposes whether to switch to the `global.` inference profile, which has an official price.
 
 ## Live model calls during the build
 | Date | What | Input tokens | Output tokens | Cost | Running total |
 |---|---|---|---|---|---|
-| Dec 20 2026 | S6 test call, "Reply with the single word: ready", `us.amazon.nova-2-lite-v1:0`, us-east-1, answered "ready", 470 ms | 53 | 4 | about $0.00003 (53 x 0.33/1M + 4 x 2.75/1M, price unverified) | about $0.00003 (1 of 13 calls) |
+| Dec 20 2026 | S6 test call, "Reply with the single word: ready", `us.amazon.nova-2-lite-v1:0`, us-east-1, answered "ready", 470 ms | 53 | 4 | about $0.00003 (53 x 0.33/1M + 4 x 2.75/1M, conservative ledger figure; $0.000026 at the official global price) | about $0.00003 (1 of 13 calls) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |

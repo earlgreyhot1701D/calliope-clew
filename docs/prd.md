@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.4 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.5 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -313,7 +313,7 @@ Every Kiro prompt: read-only pre-check, summary, its own numbered suggestions, t
 | S3 | Does the Agent Toolkit Amplify skill load in Kiro? | `list-installed-skills --agent kiro` shows it, and Kiro uses it unprompted in S2 |
 | S4 | Can Nova 2 Lite return valid pick JSON that survives the M2 verifier? | 5 of 6 golden invites pass with no unknown ids; cost per call recorded |
 | S5 | Does the Basic plan pause, and does a scheduled ping keep it awake? | Documented answer from the console or docs, plus a working keep-alive plan |
-| S6 | Can Kiro reach Nova 2 Lite directly and put cost tracking in place? | One test call answers and is logged in `docs/COSTS.md`; budget alerts and tags exist (Bedrock alarm is a STUB) and a test notification reaches Shara |
+| S6 | Can Kiro reach Nova 2 Lite directly and put cost tracking in place? | One test call answers and is logged in `docs/COSTS.md`; budget alerts and tags exist (Bedrock alarm is a STUB), proved by `aws budgets describe-notifications-for-budget` showing all 4 alerts (AWS Budgets sends no confirmation email for direct email alerts; amended Dec 20) |
 
 **Dates (evenings on weekdays, one weekend day):**
 | Week | Target |
@@ -366,6 +366,7 @@ Full register in `docs/RISKS.md`. Top five:
 | D-D | Per-segment ratings at each gig | MUST, optional to fill in (decided Dec 20) |
 
 ## Changelog
+- v0.5, Dec 20 2026: S6 pass line amended (budget alerts proved by describe-notifications-for-budget, not an inbox test), per Kiro's requirements.md S6.8. Nova 2 Lite official price recorded in docs/COSTS.md (Global Standard $0.30 / $2.50 per 1M); `global.` profile question before Block 5.
 - v0.4, Dec 20 2026: after Kiro's pre-check. AWS access is `aws login` on Shara's default profile, run by Kiro (no keys, SSO or named profile). Bedrock CloudWatch alarm moved to STUB. Daily cap built in Blocks 2 and 7, not Block 1.
 - v0.3, Dec 20 2026: Dr. Kahlo fixes applied and official rules read in full. Gates closed per Shara. Daily cap counts in Postgres (`UsageCounter`); hooks and CI scheduled into Block 2; minutes default and text caps set; server/ paths fixed; category tag, trademark rule and keep-alive-until-winners added.
 - v0.2, Dec 20 2026: Kiro calls Nova directly to confirm access; Kiro owns cost tracking and alerts (S6, costs.md, COSTS.md). Repo created.
