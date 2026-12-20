@@ -1,0 +1,54 @@
+# Calliope Clew: decisions so far
+
+Dated log. Newest at the bottom. Nothing here is code yet.
+
+## DEC-001 Idea (Dec 15, 2026)
+The speaker app. Built from the private Speaker Clew note.
+A memory of every talk first: each version, the story segments, where it was given, how the room took it, and the sources cited. Picking segments for a new invite is one use of that memory.
+Mechanic: code fetches the speaker's real segments, the model picks and explains "why this one", code checks every segment it names exists and is word for word. Where nothing fits, it shows a gap. It never writes new material.
+Category: likely Workplace Efficiency (not confirmed).
+Held for later, not this build: Officiant, Care Notes.
+
+## DEC-002 Name (Dec 20)
+Calliope Clew, said kuh-LYE-uh-pee. Muse of eloquence. Tagline: "Remembers every talk you give, so the next one lands."
+
+## DEC-003 Database (Dec 20)
+Needs a database because the memory is the point. Plan to lean on Amplify Gen 3 managed Postgres and the data API so there is no database to run. About 5 or 6 tables: talks, versions, segments, gigs, ratings, sources. Export my data is MUST. To confirm in a spike.
+
+## DEC-004 How talks get in (Dec 20)
+| Way in | Plan |
+|---|---|
+| .pptx upload, read in the browser, text and notes only, no file storage | MUST |
+| Paste or upload the Claude draft (.md) | MUST |
+| PDF upload | STUB |
+| Google Slides link | NEVER for this build |
+The model proposes where segments split. Code checks every segment is word for word from the source. The speaker confirms before save.
+Shara's deck pipeline: Claude (content) > Gamma (deck) > export .pptx.
+
+## SPIKE-001 Gamma .pptx text (Dec 20): PASS for slide text
+Deck: "What Happens When You Don't Follow These Principles" (2 slides).
+| Check | Result |
+|---|---|
+| Opens with plain zip + XML, no library | PASS |
+| Text in reading order | PASS |
+| Text boxes | 14 to 17 per slide, already ordered |
+| Junk | Slide-number badges ("1", "2") as their own boxes, filter them |
+| Speaker notes | None. Gamma notes held only the slide number |
+Finding: .pptx gives what the room saw. The Claude draft is the source for what was said.
+
+## DEC-005 UI (Dec 20)
+Index cards on a corkboard. Mockup: design/studio-mockup/ (HTML, screens, fonts, materials). Prompts for all three directions: design/mockup-prompts.md.
+Fixes to carry into the build:
+1. Mobile: stray period wraps under item numbers 2, 3, 4
+2. Memory screen uses "5/5" text, rest uses tally marks. Use tallies everywhere
+3. Mockup renders lists with innerHTML. Build uses textContent
+
+## DEC-006: Dr. Kahlo plan review fixes (Dec 20, Shara: "apply them all")
+- Daily AI cap and rate limit count in a Postgres `UsageCounter` table, not memory (serverless restarts reset memory).
+- Dependency pinning starts at Block 2. Spikes don't pin.
+- Hooks and CI (correctness lint + `// Job:` line test) are built in Block 2. None exist before then.
+- Segment minutes default: word count / 130 wpm, rounded up, minimum 1. Version text max 100,000 characters. Invite notes max 1,000.
+- Official rules read in full: deadline Jan 15 2027 11:59 PM PT only; category tag `#workplace-efficiency`; no third-party trademarks in the video; keep the app live until winners are announced.
+- Checked against Kiro docs, no change needed: `fileMatchPattern` accepts an array; `.kiro/agents/*.md` with `tools: ["read"]` is valid; `.kiro/settings/sandbox.json` keys are valid.
+- Accepted, not changed: design/mockup-additions is about 24 MB, mostly reference PNGs (2 MB HTML each). Under GitHub's per-file limits; the screens are needed for side-by-side checks.
+- Dec 20, after Kiro's pre-check: Shara chose to remove `.kiro/settings/sandbox.json` (it blocked Kiro from ~/.aws). Kiro uses her existing AWS sign-in; no credential setup steps for Shara.

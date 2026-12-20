@@ -1,0 +1,21 @@
+# Calliope Clew: status
+
+| Unit | State |
+|---|---|
+| Pick idea | done (Dec 15) |
+| Name | done (Dec 20) |
+| SPIKE-001 Gamma .pptx text | done, PASS (Dec 20) |
+| UI direction + mockup | done (Dec 20) |
+| PRD (single doc, gated sections, MUST/STUB/NEVER, done line) | v0.4 APPROVED, gates closed (Dec 20) |
+| Dr. Kahlo plan review + official rules check | Done, all fixes applied (DEC-006, Dec 20) |
+| Block 0 repo setup (AGENTS.md, steering, reviewer, RISKS) | done, Claude (Dec 20) |
+| Mock-to-build map + mockup additions (add, gig, invite, diff) | draft, awaiting approval (Dec 20) |
+| Prompt 01: Block 1 spikes | written (Dec 20) |
+| GitHub repo created (public) | done, Shara (Dec 20) |
+| SPIKE-006 Nova direct call + cost tracking and alerts | planned |
+| SPIKE-002 Amplify Gen 3 Postgres + data API from Kiro | planned |
+| SPIKE-003 Agent Toolkit Amplify skill works with Kiro | planned |
+| SPIKE-004 Bedrock Nova picks segments, code verifies | planned |
+| Keep-alive plan through Feb 12 | planned |
+| Demo video + article | later (after build settles) |
+| Kiro pre-check for Block 1 | done Dec 20; answers in prompts/01b-precheck-answers.md |
