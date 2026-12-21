@@ -1,0 +1,2 @@
+# Keep design references byte-for-byte (the mockup is the source of truth; no line-ending churn)
+design/** -text
