@@ -27,7 +27,7 @@ Legend: **[Shara]** needs your action or OK. Requirement ids refer to `requireme
 
 ## S5: Basic plan pause
 
-- [x] T-S5.1 Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
+- [ ] T-S5.1 (partial: skill doc found, official AWS page still to find) Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
 - [ ] T-S5.2 Console check once the S2 app exists: record any pause or idle setting or status with the date. **[Shara]** may need to read the console if Kiro cannot. Files: `KIRO-NOTES.md`. (S5.2)
 - [ ] T-S5.3 Write the keep-alive plan as text (scheduled GitHub Action, read-only health route every 3 days until winners are announced). Not built. Files: `KIRO-NOTES.md`. (S5.4)
 - [ ] T-S5.4 Call the S2 preview URL once as a ping; record the result. Files: `KIRO-NOTES.md`. (S5.5)
