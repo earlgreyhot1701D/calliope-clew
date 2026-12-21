@@ -10,10 +10,10 @@ Running notes for the article: what specs caught, what the hooks and reviewer fo
 | Spike | Folder | Result |
 |---|---|---|
 | S6 | `spikes/s6-nova/`, `spikes/s6-cost/` | PASS (Dec 20 2026) |
-| S2 | `spikes/s2-amplify/` | not started |
-| S3 | none (output pasted here) | not started, marked after S2 |
+| S2 | `spikes/s2-amplify/` | PASS (Dec 20 2026) |
+| S3 | none (output pasted here) | PASS with caveat (Dec 20 2026) |
 | S4 | `spikes/s4/` | not started |
-| S5 | none (text here) | not started |
+| S5 | none (text here) | official docs found; ping test running |
 
 ## Dec 20 2026, Block 1, S2/S3 in progress
 **T-S2.1 (done).** `aws --version` 2.44.5. `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro` ran with exit 0. Output of `aws agent-toolkit list-installed-skills --agent kiro`:
@@ -48,6 +48,41 @@ Running notes for the article: what specs caught, what the hooks and reviewer fo
 **T-S2.10 (partly done).** The deployed auth config holds only `appName` and `emailAndPassword.enabled`, so the reset-link and verification-link lifetimes are the defaults from the docs: 1 hour (range 300 to 86400 s), set in `amplify.jsonc` `backend.auth` and run by Amplify's auth service (Better Auth). Managed by Amplify auth: yes. A live reset test has not been done.
 
 **S5 console and usage data (from `app get`, Dec 20 2026).** Backend status READY, `MonthlyBackendCapacityUnitHours` 0.13, `LastUsedAt` 2026-12-20 16:40 PST. Database capacity cap `MaxBackendCapacityUnits` 1, backup retention 1 day. No pause setting appears in the CLI output; the pause rule is documented only (see the S5 doc evidence above).
+
+**T-S2.8, part 8a: scripted two-user check (Shara chose this as the 8a evidence, Dec 20).** `spikes/s2-amplify/scripts/check-login.mjs` (from the skill's recipe, adapted to `spike_note`) signed up and signed in two users against the preview backend, with a password generated in memory per run, never written to a file or printed. Result of the run that was read:
+```
+test user: check-a-<id>@example.com   test user: check-b-<id>@example.com
+{ own: 1, other: 0, anon: 0, bInsertAsOtherOwnerBlocked: true, bInsertError: 'WRITE_CONFLICT' } OK
+```
+- A writes a row and reads 1. B reads 0. A client with no sign-in reads 0. B cannot insert a row with another owner's id (`WRITE_CONFLICT`).
+- Run twice in all: the first run created two users but the tool dropped the console output, so I deleted those two users and re-ran with the output saved to a temp file. All test users (four in total) are deleted (`backend user list` shows 0), the temp file is deleted, and the script file holds no password.
+- Leftover: the test row `only a sees this` remains in `spike_note` (one per run, two in all). The table has no delete policy and `db query` needs Docker. It is owned by deleted users and no one can read it. It goes when the preview goes.
+- Page check: the deployed page returns 200 and its JavaScript bundle contains the backend URL (1 of 8 chunks). A browser click-through of the page itself was not done. Shara may do it any time.
+
+## S2: PASS (Dec 20 2026)
+Pass line: "Preview URL returns a row written by a signed-in user, and a second user cannot read it".
+- A row written by a signed-in user was returned to that user by the preview's backend (own: 1).
+- A second signed-in user could not read it (other: 0), and could not write one as another owner.
+- No session: 401 both with and without the publishable key, no rows (8b above).
+- Enforced in Postgres RLS on the server, so the G7 fallback does not apply.
+- Caveats: the proof is SDK level against the preview backend, not clicks in two browser windows. The deploy's own RLS lint did not run (needs Docker). Password reset expiry was read from config and docs, not tested live.
+- Effort: no failed tries. The path that worked: `create-next-app` then `local init --type fullstack`, hand-written migration, `deploy`, with no Docker.
+
+## S3: PASS (Dec 20 2026), with a caveat on "unprompted"
+Pass line: "`list-installed-skills --agent kiro` shows it, and Kiro uses it unprompted in S2".
+- `aws agent-toolkit list-installed-skills --agent kiro` shows `aws-amplify` (output above).
+- Unprompted uses, no one told Kiro to do these: used `aws amplifygen3` and not Gen 2 or any other CLI; ran `app list` and `app get --app <name>` before the first deploy (skill Critical Rule 1 and the Option C check); passed `--no-cache-components` to `create-next-app` (skill warning); wrote `owner_id text default auth.uid()` with RLS and grants in the migration (skill rule 4); read the backend URL and key from `backend info`; stopped to report Docker instead of switching paths; used the skill's own check script; waited for the preview deploy go (Shara had pre-approved it).
+- Caveat: Kiro loaded the skill itself when T-S2.2 began, but T-S2.2's text says "Read the skill", so the first load followed the spec. Everything after the load followed the skill without a prompt. If Shara reads "unprompted" as "before any task text says so", this is a PASS with a judgment call.
+- Friction: none in the skill. The skill's check script prints `test user:` lines the agent must delete, which the tool output dropped twice (see 8a).
+
+## S5 evidence so far (Dec 20 2026)
+Official AWS docs now found and read:
+- https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.html, section "When Amplify pauses a backend": on the free plan the backend is paused when none of its branches has been used for 7 days, or when it uses up its monthly BCU-hours; every branch is paused; data is kept; **a request does not resume it**; a deployment to a paused backend stops at once; you cannot pause it yourself. Resume with `aws amplifygen3 backend resume --app <name>`, which runs in the background.
+- https://docs.aws.amazon.com/amplify/latest/userguide/deploy-backend.html says the same, and that a backend with no traffic for 5 minutes goes to sleep (not a pause) and wakes in seconds, with no compute charge while asleep.
+- https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html: Basic is $0 per month; "On the Basic plan, Amplify pauses backends after 7 days of inactivity"; backend compute 100 BCU-hours per backend; database storage up to 2 GB-months per account and 1 GiB per branch (a branch at 1 GiB pauses the backend); up to 2 backends and 25 apps.
+- So the PRD's claim (R3) is **verified by official docs**, not just Shara's notes.
+- Consequence for the keep-alive plan: a ping that only loads the website may not count as backend use, and a missed week cannot fix itself because a request will not wake a paused backend. The ping must be a real backend request, and it must run well inside 7 days.
+- Test in progress: baseline `LastUsedAt` 2026-12-20 18:35 PST (sampled with lag), BCU-hours 0.1297. A single `GET <backend>/health` at 18:43:59 PST returned 200. Checking `LastUsedAt` later shows whether `/health` alone counts as use.
 
 ## Dec 20 2026, Block 1, S6: PASS
 Question: can Kiro reach Nova 2 Lite directly and put cost tracking in place?

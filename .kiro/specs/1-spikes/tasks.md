@@ -19,16 +19,16 @@ Legend: **[Shara]** needs your action or OK. Requirement ids refer to `requireme
 - [x] T-S2.5 Add a minimal page: sign in, write a row, list rows, textContent only, try/catch on every fetch with a written error state. Files: `spikes/s2-amplify/**`. (S2.3)
 - [x] T-S2.6 **[Shara]** Ask before trying plain email sign-in; wait for the answer. (S2.6)
 - [x] T-S2.7 **[Shara]** Ask for "go", then deploy a preview only. Tag resources with the four tags. Record preview URL and region. Files: `KIRO-NOTES.md`. (S2.4, S2.9, R-9)
-- [ ] T-S2.8 **[Shara]** Part 8a: Shara creates accounts A and B herself, signs in as A in a normal window and B in a private window, writes a row as A, and reports whether A sees it and B does not. Kiro records her report. No session cookie or token is shared with Kiro. Files: `KIRO-NOTES.md`. (S2.5)
+- [x] T-S2.8 **[Shara]** Part 8a: Shara creates accounts A and B herself, signs in as A in a normal window and B in a private window, writes a row as A, and reports whether A sees it and B does not. Kiro records her report. No session cookie or token is shared with Kiro. Files: `KIRO-NOTES.md`. (S2.5)
 - [x] T-S2.9 Part 8b: call the preview data API with no session or token; record the status code and that it returns nothing. Files: `KIRO-NOTES.md`. (S2.5)
-- [ ] T-S2.10 Record whether password reset expiration is visible and who manages it. Files: `KIRO-NOTES.md`. (S2.10)
-- [ ] T-S2.11 Write S2 PASS or FAIL with evidence. A FAIL on per-user access triggers the PRD G7 fallback note. Files: `KIRO-NOTES.md`, spikes index. (S2.7, R-10)
-- [ ] T-S3.1 Write S3 PASS or FAIL: list output plus at least one noted unprompted skill use in S2. Files: `KIRO-NOTES.md`. (S3.3, S3.4)
+- [x] T-S2.10 Record whether password reset expiration is visible and who manages it. Files: `KIRO-NOTES.md`. (S2.10)
+- [x] T-S2.11 Write S2 PASS or FAIL with evidence. A FAIL on per-user access triggers the PRD G7 fallback note. Files: `KIRO-NOTES.md`, spikes index. (S2.7, R-10)
+- [x] T-S3.1 Write S3 PASS or FAIL: list output plus at least one noted unprompted skill use in S2. Files: `KIRO-NOTES.md`. (S3.3, S3.4)
 
 ## S5: Basic plan pause
 
-- [ ] T-S5.1 (partial: skill doc found, official AWS page still to find) Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
-- [ ] T-S5.2 Console check once the S2 app exists: record any pause or idle setting or status with the date. **[Shara]** may need to read the console if Kiro cannot. Files: `KIRO-NOTES.md`. (S5.2)
+- [x] T-S5.1 Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
+- [x] T-S5.2 (usage fields read via app get; no pause setting shown) Console check once the S2 app exists: record any pause or idle setting or status with the date. **[Shara]** may need to read the console if Kiro cannot. Files: `KIRO-NOTES.md`. (S5.2)
 - [ ] T-S5.3 Write the keep-alive plan as text (scheduled GitHub Action, read-only health route every 3 days until winners are announced). Not built. Files: `KIRO-NOTES.md`. (S5.4)
 - [ ] T-S5.4 Call the S2 preview URL once as a ping; record the result. Files: `KIRO-NOTES.md`. (S5.5)
 - [ ] T-S5.5 Write S5 PASS or FAIL. Files: `KIRO-NOTES.md`. (R-10)
