@@ -39,6 +39,11 @@ aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/c
 aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/calliope-clew-s2/production/database-logs
 ```
 `app delete` removes the environments, deployments, the backend with its databases and backups (no final snapshot), and the two IAM roles the CLI created. It leaves the log groups, so those are deleted by name. `integration list` shows no integrations, so none are left behind. Afterwards Kiro checks `app list`, the two role names, and the log groups.
+## Block 1 closed (Dec 20 2026)
+- **S2 preview deleted** on Shara's go (T-END.3): `aws amplifygen3 app delete --app calliope-clew-s2 --yes` returned "deleted"; the four log groups under `/aws/amplifygen3/calliope-clew-s2/` were deleted by name. Verified after: `app list` shows "No apps found", the two IAM roles are gone, no log groups remain, and the old preview URL returns HTTP 404. No integrations existed. The app's database, users and the two orphan test rows went with it (no snapshot).
+- Weekly Cost Explorer row added to `docs/COSTS.md` (Dec 14 to 20: Project tag $0.00, account total about $0.00; Nova and Amplify lines not visible yet because of the up-to-a-day lag). Recheck Dec 22.
+- Shara's rulings applied: S4 PASS with one counted fence strip and object-only gaps; S3 PASS with the v0.6 note; `global.` recommended for Block 5 (PRD v0.7 and `tech.md` now say `global.`); Block 5 will verify the app role's IAM early and harden the `gaps` prompt.
+- **First step of Block 2 (agreed with Shara):** Kiro starts Docker Desktop itself (Shara clicks only if Windows asks), then checks `docker info` and the `aws amplifygen3 local` commands. Not done in Block 1.
 ## Dec 20 2026, Block 1, S2 and S3 working notes
 **T-S2.1 (done).** `aws --version` 2.44.5. `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro` ran with exit 0. Output of `aws agent-toolkit list-installed-skills --agent kiro`:
 ```

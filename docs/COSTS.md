@@ -43,3 +43,7 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
 |---|---|---|---|
+| Dec 20 2026 (Dec 14 to 20) | Project=CalliopeClew tag | $0.00 (no tagged cost: the Gen 3 app cannot be tagged, and the tagged IAM roles and log groups cost nothing) | Kiro, Dec 20 2026 |
+| Dec 20 2026 (Dec 14 to 20) | Account total, all services (shared with other projects) | about -$0.0000001, effectively $0.00. Largest lines: AWS Lambda $0.00023, AWS Data Transfer -$0.00023, S3 $0.000001. No Nova or Amplify charge shown yet | Kiro, Dec 20 2026 |
+
+Note: Cost Explorer lags by up to a day, so the Dec 20 Nova calls (13 calls, $0.007 at the ledger price) and the S2 preview's backend hours are not in these totals yet. Recheck on Dec 22 and add the real Nova 2 Lite and Amplify lines, then read the actual `us.` and `global.` per-token price from them. Filter note: the account also pays for other projects, so only the Project tag filter or the service lines for Bedrock and Amplify belong to this build.

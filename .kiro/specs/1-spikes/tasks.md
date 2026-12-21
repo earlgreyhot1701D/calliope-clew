@@ -48,8 +48,8 @@ Legend: **[Shara]** needs your action or OK. Requirement ids refer to `requireme
 
 - [x] T-END.1 Update the spikes index in `KIRO-NOTES.md` with a result per spike. Files: `KIRO-NOTES.md`. (R-10)
 - [x] T-END.2 Answer the three checkpoint questions (pass? spike leftovers? still toward the done line?) and run the reality check on the deployed preview. Files: `KIRO-NOTES.md`, `docs/current-block.md`.
-- [ ] T-END.3 **[Shara]** Decide keep or delete the S2 preview. Kiro proposes deletion commands (tags make resources easy to list) and runs none without your OK.
-- [ ] T-END.4 Commit and push. Files: git metadata.
+- [x] T-END.3 **[Shara]** Decide keep or delete the S2 preview. Kiro proposes deletion commands (tags make resources easy to list) and runs none without your OK.
+- [x] T-END.4 Commit and push. Files: git metadata.
 
 ## Notes
 
