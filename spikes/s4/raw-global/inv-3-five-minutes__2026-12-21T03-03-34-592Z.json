@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[{\"segmentId\":\"seg-01\",\"why\":\"Quick, relatable fix for planning issues.\"},{\"segmentId\":\"seg-12\",\"why\":\"Memorable call to action for end.\"}],\"gaps\":[]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1142,
+    "outputTokens": 51,
+    "totalTokens": 1193
+  },
+  "metrics": {
+    "latencyMs": 583
+  }
+}

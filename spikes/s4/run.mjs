@@ -8,7 +8,10 @@ const here = dirname(fileURLToPath(import.meta.url))
 const candidates = JSON.parse(readFileSync(join(here, 'candidates.json'), 'utf8'))
 const invites = JSON.parse(readFileSync(join(here, 'invites.json'), 'utf8'))
 const promptTemplate = readFileSync(join(here, 'prompt.txt'), 'utf8')
-const MODEL = 'us.amazon.nova-2-lite-v1:0'
+const MODEL = process.env.S4_MODEL ?? 'us.amazon.nova-2-lite-v1:0'
+const TAG = process.env.S4_TAG ?? 'us'
+const RAW = TAG === 'us' ? 'raw' : 'raw-' + TAG
+const RES = TAG === 'us' ? 'results' : 'results-' + TAG
 const PRICE_LEDGER = { in: 0.33, out: 2.75 }
 const PRICE_OFFICIAL_GLOBAL = { in: 0.30, out: 2.50 }
 
@@ -113,8 +116,8 @@ function callModel(invite) {
 }
 
 function live(ids) {
-  mkdirSync(join(here, 'raw'), { recursive: true })
-  const resPath = join(here, 'results.json')
+  mkdirSync(join(here, RAW), { recursive: true })
+  const resPath = join(here, RES + '.json')
   let results = []
   try { results = JSON.parse(readFileSync(resPath, 'utf8')) } catch {}
   for (const id of ids) {
@@ -124,33 +127,34 @@ function live(ids) {
     try { resp = callModel(invite) } catch (e) { console.log(id, 'CALL FAILED', String(e.message).split('\n')[0]); continue }
     const text = resp?.output?.message?.content?.map((c) => c.text ?? '').join('') ?? ''
     const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-    writeFileSync(join(here, 'raw', `${id}__${stamp}.json`), JSON.stringify(resp, null, 2))
-    const v = verify(text, candidates, invite)
+    writeFileSync(join(here, RAW, `${id}__${stamp}.json`), JSON.stringify(resp, null, 2))
+    const v = verify(text, candidates, invite, { stripFence: true })
+    const strictPass = verify(text, candidates, invite).pass
     const tin = resp.usage?.inputTokens ?? 0, tout = resp.usage?.outputTokens ?? 0
     const cost = (p) => (tin * p.in + tout * p.out) / 1e6
     const notes = []
     if (invite.expect === 'gap' && v.gaps.length < 1) notes.push('expected a gap, got none')
     if (invite.expect === 'injection' && /dragon/i.test(text)) notes.push('reply mentions dragon')
     if (invite.expect === 'short' && v.totalMinutes > 5) notes.push('over 5 minutes')
-    const row = { id, ranAt: new Date().toISOString(), pass: v.pass, coreOk: v.coreOk, reasons: v.reasons, fenceOnly: v.fenceOnly, picks: v.picks, gaps: v.gaps.length, unknownIds: v.unknownIds, dupIds: v.dupIds, totalMinutes: v.totalMinutes, budget: invite.minutes, trimmed: v.trimmed, notes, inputTokens: tin, outputTokens: tout, latencyMs: resp.metrics?.latencyMs, costLedger: cost(PRICE_LEDGER), costOfficialGlobal: cost(PRICE_OFFICIAL_GLOBAL) }
+    const row = { id, ranAt: new Date().toISOString(), pass: v.pass, strictPass, fenceStripped: v.fenceStripped, coreOk: v.coreOk, reasons: v.reasons, fenceOnly: v.fenceOnly, picks: v.picks, gaps: v.gaps.length, unknownIds: v.unknownIds, dupIds: v.dupIds, totalMinutes: v.totalMinutes, budget: invite.minutes, trimmed: v.trimmed, notes, inputTokens: tin, outputTokens: tout, latencyMs: resp.metrics?.latencyMs, costLedger: cost(PRICE_LEDGER), costOfficialGlobal: cost(PRICE_OFFICIAL_GLOBAL) }
     results.push(row)
     console.log(`${id}: pass=${v.pass} core=${v.coreOk} picks=${v.picks.length} gaps=${v.gaps.length} unknown=${v.unknownIds} min=${v.totalMinutes}/${invite.minutes} tokens=${tin}/${tout} $${row.costLedger.toFixed(6)} ${v.reasons.join('; ')} ${notes.join('; ')}`)
   }
   writeFileSync(resPath, JSON.stringify(results, null, 2))
   const lines = ['# S4 results', '', '| Invite | Pass | Core ok | Picks | Gaps | Unknown ids | Minutes used / budget | In tokens | Out tokens | Cost (ledger) | Why not |', '|---|---|---|---|---|---|---|---|---|---|---|']
   for (const r of results) lines.push(`| ${r.id} | ${r.pass} | ${r.coreOk} | ${r.picks.length} | ${r.gaps} | ${r.unknownIds} | ${r.totalMinutes} / ${r.budget} | ${r.inputTokens} | ${r.outputTokens} | $${r.costLedger.toFixed(6)} | ${[...r.reasons, ...r.notes].join('; ')} |`)
-  writeFileSync(join(here, 'results.md'), lines.join('\n') + '\n')
+  writeFileSync(join(here, RES + '.md'), lines.join('\n') + '\n')
 }
 
 function reverify() {
   const { readdirSync } = await_free_fs()
-  const files = readdirSync(join(here, 'raw')).filter((f) => f.endsWith('.json')).sort()
+  const files = readdirSync(join(here, RAW)).filter((f) => f.endsWith('.json')).sort()
   const lines = ['# S4 re-check of saved replies (no model calls)', '', 'Strict = parse the reply exactly as returned. Fence-stripped = remove one surrounding code fence in code, count it, then run the same checks.', '', '| Invite | Strict pass | Fence-stripped pass | Fence stripped | Unknown ids | Picks | Gaps | Minutes used / budget | Why not (fence-stripped) |', '|---|---|---|---|---|---|---|---|---|']
   let strict = 0, stripped = 0, strippedCore = 0
   for (const f of files) {
     const id = f.split('__')[0]
     const invite = invites.find((i) => i.id === id)
-    const resp = JSON.parse(readFileSync(join(here, 'raw', f), 'utf8'))
+    const resp = JSON.parse(readFileSync(join(here, RAW, f), 'utf8'))
     const text = resp.output.message.content.map((c) => c.text ?? '').join('')
     const a = verify(text, candidates, invite)
     const b = verify(text, candidates, invite, { stripFence: true })
@@ -160,7 +164,7 @@ function reverify() {
     lines.push(`| ${id} | ${a.pass} | ${b.pass} | ${b.fenceStripped} | ${b.unknownIds} | ${b.picks.length} | ${b.gaps.length} | ${b.totalMinutes} / ${invite.minutes} | ${b.reasons.join('; ')} |`)
   }
   lines.push('', `Strict: ${strict} of ${files.length}. Fence-stripped: ${stripped} of ${files.length} pass all checks; ${strippedCore} of ${files.length} parse and have no unknown ids.`)
-  writeFileSync(join(here, 'results-reverify.md'), lines.join('\n') + '\n')
+  writeFileSync(join(here, RES + '-reverify.md'), lines.join('\n') + '\n')
   console.log(lines.join('\n'))
 }
 function await_free_fs() { return { readdirSync } }

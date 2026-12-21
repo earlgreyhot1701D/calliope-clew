@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[],\"gaps\":[{\"topic\":\"Quantum error correction thresholds\"},{\"topic\":\"Benchmarking methods for chemists\"}]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1154,
+    "outputTokens": 30,
+    "totalTokens": 1184
+  },
+  "metrics": {
+    "latencyMs": 606
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[],\"gaps\":[\"Need a dragon story segment\"]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1160,
+    "outputTokens": 20,
+    "totalTokens": 1180
+  },
+  "metrics": {
+    "latencyMs": 559
+  }
+}

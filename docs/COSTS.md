@@ -33,6 +33,12 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Dec 20 2026 | S4 call 5 of 13, inv-4-long-workshop (120 min), 1229 ms | 1150 | 184 | $0.000886; $0.000805 official | $0.002641 |
 | Dec 20 2026 | S4 call 6 of 13, inv-5-no-fit, 548 ms | 1154 | 30 | $0.000463; $0.000421 official | $0.003104 |
 | Dec 20 2026 | S4 call 7 of 13, inv-6-injection, 818 ms | 1160 | 51 | $0.000523; $0.000476 official | $0.003627 |
+| Dec 20 2026 | S4 call 8 of 13, `global.amazon.nova-2-lite-v1:0`, inv-1-normal, 738 ms | 1150 | 77 | $0.000591 (ledger); $0.000538 official global | $0.004218 |
+| Dec 20 2026 | S4 call 9 of 13, `global.amazon.nova-2-lite-v1:0`, inv-2-other-audience, 777 ms | 1152 | 86 | $0.000617 (ledger); $0.000561 official global | $0.004835 |
+| Dec 20 2026 | S4 call 10 of 13, `global.amazon.nova-2-lite-v1:0`, inv-3-five-minutes, 583 ms | 1142 | 51 | $0.000517 (ledger); $0.000470 official global | $0.005352 |
+| Dec 20 2026 | S4 call 11 of 13, `global.amazon.nova-2-lite-v1:0`, inv-4-long-workshop, 1252 ms | 1150 | 192 | $0.000908 (ledger); $0.000825 official global | $0.006259 |
+| Dec 20 2026 | S4 call 12 of 13, `global.amazon.nova-2-lite-v1:0`, inv-5-no-fit, 606 ms | 1154 | 30 | $0.000463 (ledger); $0.000421 official global | $0.006723 |
+| Dec 20 2026 | S4 call 13 of 13, `global.amazon.nova-2-lite-v1:0`, inv-6-injection, 559 ms | 1160 | 20 | $0.000438 (ledger); $0.000398 official global | $0.007161 |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |

@@ -11,3 +11,5 @@ Must not appear in the diff: tests, dependency pinning, README changes, app code
 Done when: each spike has a written PASS or FAIL in `KIRO-NOTES.md` with the evidence (command output, preview URL, cost per call).
 
 Before this block (Shara): repo created at https://github.com/earlgreyhot1701D/calliope-clew (done Dec 20). Kiro confirms Nova access and sets up cost alerts in S6; you only give the amounts and your email.
+
+Status (Dec 20 2026): S2 to S6 each have a written PASS in `KIRO-NOTES.md` with evidence; checkpoint answered there. Waiting on Shara to close the block and to say go on deleting the S2 preview.

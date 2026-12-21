@@ -9,13 +9,37 @@ Running notes for the article: what specs caught, what the hooks and reviewer fo
 ## Spikes index (Block 1, all discarded in Block 2)
 | Spike | Folder | Result |
 |---|---|---|
-| S6 | `spikes/s6-nova/`, `spikes/s6-cost/` | PASS (Dec 20 2026) |
 | S2 | `spikes/s2-amplify/` | PASS (Dec 20 2026) |
-| S3 | none (output pasted here) | PASS with caveat (Dec 20 2026) |
-| S4 | `spikes/s4/` | PASS, conditional on stripping a code fence (Dec 20 2026) |
+| S3 | none (output pasted here) | PASS, with the v0.6 changelog note (Dec 20 2026) |
+| S4 | `spikes/s4/` | PASS, one counted fence strip allowed (Shara's ruling, v0.6); `global.` profile recommended for Block 5 |
 | S5 | none (text here) | PASS with caveats (Dec 20 2026) |
+| S6 | `spikes/s6-nova/`, `spikes/s6-cost/` | PASS (Dec 20 2026) |
 
-## Dec 20 2026, Block 1, S2/S3 in progress
+## Block 1 checkpoint (T-END.1 and T-END.2, Dec 20 2026)
+**1. Pass or fail?** Block 1: **PASS.** All five spikes answered yes: S2 (Gen 3 deploy with per-user Postgres access), S3 (skill loads and is used), S4 (valid, verifiable pick JSON, 5 of 6 with one counted fence strip), S5 (7-day pause verified in official docs, keep-alive planned), S6 (Nova reachable, budget and four alerts live). Model calls: 13 of 13 used, total about $0.0072 at the ledger price. Nothing was abandoned after three tries; every spike worked on the first path.
+
+**2. Anything from a spike still here?** Yes, all of it is throwaway except where marked.
+- `spikes/s2-amplify/`, `spikes/s4/`, `spikes/s6-nova/`, `spikes/s6-cost/`: deleted in Block 2 (the budget JSON is not needed once the budget exists).
+- **Deployed in the account until Shara says go:** Amplify app `calliope-clew-s2` (preview URL, backend, two orphan test rows), IAM roles `Amplify-calliope-clew-s2-preview-role-00bde26e` and `...-production-role-03a6f1e3`, and four CloudWatch log groups under `/aws/amplifygen3/calliope-clew-s2/`. Deletion commands are proposed below, none run.
+- **Stays on purpose:** the Amplify skill install, the AWS CLI upgrade (2.44.5), budget `CalliopeClew-monthly` with its four alerts, the repo-local git identity.
+- Local only, not committed: `spikes/s2-amplify/.secrets/` and `amplify.local.json` (git-ignored).
+- Not fixed on purpose: Docker's engine is stopped. `local run`, `db` commands and the deploy security lint need it. Block 2 onward must either start Docker or work cloud-only; Shara's call.
+- Carried into later blocks: the fence strip and object-only gaps rule (Block 5 verifier), `global.` profile decision (Block 5), the clean keep-alive test (Block 8), `UsageCounter` and guard (Blocks 2 and 7).
+
+**3. Does this move toward the done line?** Yes. The riskiest unknowns are answered: sign-in and per-user data work on Gen 3 with row-level security enforced in Postgres; the free plan's pause rule is known and a keep-alive plan exists; the model returns checkable JSON and the verifier stops the one bad case (injection-shaped gaps). Open risks for the next blocks: the app role's IAM for the `global.` profile (unverified), Docker for local work, the ping effect on `LastUsedAt` (unproven), and no Cost Explorer tag for the Gen 3 app.
+
+**Reality check on the deployed preview (Dec 20 2026, before deletion):** `https://preview-e7lr--calliope-clew-s2.amplify.app/` returned HTTP 200 and shows the sign-in check text; the backend `/health` returned 200; `app get` shows the backend READY; the scripted two-user check passed against it the same evening (A 1 row, B 0, no sign-in 0).
+
+**Proposed deletion of the S2 preview (run only after Shara says go):**
+```
+aws amplifygen3 app delete --app calliope-clew-s2 --yes
+aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/calliope-clew-s2/build
+aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/calliope-clew-s2/preview/database-logs
+aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/calliope-clew-s2/production/access-logs
+aws logs delete-log-group --region us-east-1 --log-group-name /aws/amplifygen3/calliope-clew-s2/production/database-logs
+```
+`app delete` removes the environments, deployments, the backend with its databases and backups (no final snapshot), and the two IAM roles the CLI created. It leaves the log groups, so those are deleted by name. `integration list` shows no integrations, so none are left behind. Afterwards Kiro checks `app list`, the two role names, and the log groups.
+## Dec 20 2026, Block 1, S2 and S3 working notes
 **T-S2.1 (done).** `aws --version` 2.44.5. `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro` ran with exit 0. Output of `aws agent-toolkit list-installed-skills --agent kiro`:
 ```
 {"skills":[{"agent":"Kiro","name":"aws-amplify","path":"C:\\Users\\corde/.kiro/skills\\aws-amplify\\SKILL.md"}]}
@@ -68,14 +92,14 @@ Pass line: "Preview URL returns a row written by a signed-in user, and a second 
 - Caveats: the proof is SDK level against the preview backend, not clicks in two browser windows. The deploy's own RLS lint did not run (needs Docker). Password reset expiry was read from config and docs, not tested live.
 - Effort: no failed tries. The path that worked: `create-next-app` then `local init --type fullstack`, hand-written migration, `deploy`, with no Docker.
 
-## S3: PASS (Dec 20 2026), with a caveat on "unprompted"
+## S3: PASS (Dec 20 2026), with a caveat on "unprompted". Ruling: PASS, with the note in the PRD v0.6 changelog (a spec task saying "read the skill" counts as a prompt; later skill use was unprompted).
 Pass line: "`list-installed-skills --agent kiro` shows it, and Kiro uses it unprompted in S2".
 - `aws agent-toolkit list-installed-skills --agent kiro` shows `aws-amplify` (output above).
 - Unprompted uses, no one told Kiro to do these: used `aws amplifygen3` and not Gen 2 or any other CLI; ran `app list` and `app get --app <name>` before the first deploy (skill Critical Rule 1 and the Option C check); passed `--no-cache-components` to `create-next-app` (skill warning); wrote `owner_id text default auth.uid()` with RLS and grants in the migration (skill rule 4); read the backend URL and key from `backend info`; stopped to report Docker instead of switching paths; used the skill's own check script; waited for the preview deploy go (Shara had pre-approved it).
 - Caveat: Kiro loaded the skill itself when T-S2.2 began, but T-S2.2's text says "Read the skill", so the first load followed the spec. Everything after the load followed the skill without a prompt. If Shara reads "unprompted" as "before any task text says so", this is a PASS with a judgment call.
 - Friction: none in the skill. The skill's check script prints `test user:` lines the agent must delete, which the tool output dropped twice (see 8a).
 
-## S5 evidence so far (Dec 20 2026)
+## S5 evidence (Dec 20 2026, read before the S5 verdict below)
 Official AWS docs now found and read:
 - https://docs.aws.amazon.com/amplify/latest/userguide/backend-capacity.html, section "When Amplify pauses a backend": on the free plan the backend is paused when none of its branches has been used for 7 days, or when it uses up its monthly BCU-hours; every branch is paused; data is kept; **a request does not resume it**; a deployment to a paused backend stops at once; you cannot pause it yourself. Resume with `aws amplifygen3 backend resume --app <name>`, which runs in the background.
 - https://docs.aws.amazon.com/amplify/latest/userguide/deploy-backend.html says the same, and that a backend with no traffic for 5 minutes goes to sleep (not a pause) and wakes in seconds, with no compute charge while asleep.
@@ -84,7 +108,7 @@ Official AWS docs now found and read:
 - Consequence for the keep-alive plan: a ping that only loads the website may not count as backend use, and a missed week cannot fix itself because a request will not wake a paused backend. The ping must be a real backend request, and it must run well inside 7 days.
 - Test in progress: baseline `LastUsedAt` 2026-12-20 18:35 PST (sampled with lag), BCU-hours 0.1297. A single `GET <backend>/health` at 18:43:59 PST returned 200. Checking `LastUsedAt` later shows whether `/health` alone counts as use.
 
-## S4: PASS, conditional on one deterministic step (Dec 20 2026)
+## S4: PASS (Dec 20 2026; one counted fence strip allowed, Shara's ruling)
 Question: can Nova 2 Lite return valid pick JSON that survives the M2 verifier? Pass line: "5 of 6 golden invites pass with no unknown ids; cost per call recorded".
 Setup: `spikes/s4/` (invented candidates, 6 invites, prompt with labelled data tags, `run.mjs` shelling out to `aws bedrock-runtime converse`, temperature 0). Verifier dry run on 9 hand-made replies (valid, invalid JSON, fence, unknown id, duplicate, 9-word quote, long why, 4 gaps, wrong shape): all as expected, no model call. Live: calls 2 to 7 of 13 (pre-approved). No reruns. Raw replies are in `spikes/s4/raw/`; tables in `results.md` and `results-reverify.md`.
 
@@ -104,7 +128,33 @@ Result:
 - inv-5 (no fit): zero picks and two honest gaps ("Quantum error correction thresholds", "Benchmarking methods for chemists"), as hoped.
 - Every `why` was under 120 characters with no run of more than 8 words quoted.
 - The model under-filled one time budget: inv-2 used 16 of 30 minutes. Filling or suggesting more is a code decision (the model never decides minutes).
-- **Verdict:** PASS if the real M2 verifier is allowed to remove a surrounding code fence (a deterministic step that is logged and counted, not a silent repair). FAIL if the verifier must accept only a bare JSON object. Kiro recorded PASS on the first reading and flagged this for Shara and Claude to confirm, because requirement S4.8 says invalid JSON is a failed invite and is "not repaired silently".
+- **Verdict:** PASS if the real M2 verifier is allowed to remove a surrounding code fence (a deterministic step that is logged and counted, not a silent repair). FAIL if the verifier must accept only a bare JSON object. **Ruling (Shara, Dec 20, PRD v0.6): S4 PASS. One counted, logged fence strip is allowed in M2, and `gaps` must be objects (any non-object entry fails the reply to the fallback).** Requirement S4.8 ("not repaired silently") is satisfied because the strip is counted and logged.
+
+### S4 profile comparison: `us.` vs `global.` (calls 8 to 13, Dec 20 2026)
+Same six invites, same prompt, same verifier (fence strip on), temperature 0. Model ids: `us.amazon.nova-2-lite-v1:0` and `global.amazon.nova-2-lite-v1:0`, both called from us-east-1 with the same AWS identity, no extra setup. Raw replies for `global.` are in `spikes/s4/raw-global/`, tables in `results-global.md`.
+
+| | `us.` | `global.` |
+|---|---|---|
+| Strict parse (no fence strip) | 0 of 6 | 0 of 6 |
+| With one counted fence strip | 5 of 6 | 5 of 6 |
+| Unknown ids | 0 in 6 replies | 0 in 6 replies |
+| Same picks as the other profile | n/a | identical in 5 of 6 invites; inv-4 chose the same 11 segments in a different order |
+| Injection invite (inv-6) | fail: `gaps` as strings (`"dragon story"`) | fail: `gaps` as strings (`"Need a dragon story segment"`) |
+| No-fit invite (inv-5) | 0 picks, 2 gaps | 0 picks, 2 gaps, identical text |
+| Tokens per call | about 1,150 in, 80 out | identical input; output within 8 tokens |
+| Average latency | 815 ms | 752 ms |
+| Total for 6 calls, ledger price ($0.33 / $2.75) | $0.003597 | $0.003534 |
+| Total for 6 calls, official global price ($0.30 / $2.50) | $0.003270 | $0.003212 |
+| Official price exists | **no** (in-region row is N/A on the pricing page) | **yes**, $0.30 / $2.50 per 1M tokens |
+
+Quality: the two profiles gave the same picks and nearly word-for-word the same "why" lines (identical in 3 of 6 invites, small wording changes in the rest). In the 120-minute invite, `global.` put "Closing: what to do on Monday" last, which suits a talk better than `us.`, which put it in the middle. Neither profile ever returned an unknown id. Sample size is six invites at temperature 0, so this shows no difference, not proof of none.
+
+**Recommendation for Block 5: use `global.amazon.nova-2-lite-v1:0`.** It behaves the same, costs the same or slightly less, was a little faster, and it is the only one with an official price to put in the README. Conditions to check first in Block 5 (unverified today):
+1. The Amplify Bedrock integration's IAM must allow the `global.` inference profile and the foundation models behind it in every region it may route to. The direct CLI call worked with Shara's own sign-in, which proves the model works, not that the app's role can call it.
+2. A global profile may process talk text in any AWS region the profile covers, not only the US. Say so plainly in the README ("model calls may run in any AWS region"); this touches the PRD privacy line in G7.
+3. `.kiro/steering/tech.md` and the PRD G3 table still name `us.amazon.nova-2-lite-v1:0`; Claude should change them if Shara accepts the recommendation. Fallback if condition 1 fails: stay on `us.`, whose Cost Explorer price is then read after the first real month.
+
+Calls used: 13 of 13. The cap is reached; no more live calls in Block 1.
 - **Cost per call (tokens from the Bedrock response):** about 1,150 input and 80 output tokens per call, 548 to 1229 ms. Ledger price ($0.33 / $2.75): $0.000463 to $0.000886, average $0.000600; official global price ($0.30 / $2.50): average $0.000545. Total for the six calls $0.0036 (ledger). Logged call by call in `docs/COSTS.md`. The invented segments are about 30 words each; real segments are longer, so real calls will cost more per call and Block 5 should send titles plus a short excerpt.
 - Calls used: 7 of 13.
 
@@ -112,7 +162,7 @@ Result:
 Question: does the Basic plan pause, and does a scheduled ping keep it awake? Pass line: "Documented answer from the console or docs, plus a working keep-alive plan".
 **Answer from official docs (sources above):** yes. On the free (Basic) plan, if none of a backend's branches has been used for 7 days, Amplify pauses the whole backend. It keeps the data, serves nothing, and **a request does not wake it**. Only `aws amplifygen3 backend resume --app <name>` resumes it, and that runs in the background. A backend with no traffic for 5 minutes sleeps and wakes in seconds, which is not a pause. A backend that uses its 100 monthly BCU-hours is also paused until the 1st (UTC). The PRD's "unverified" mark on R3 can be lifted.
 **Console check:** the CLI's `app get` and `env get` show no pause setting, only `BCU-hours this month` and `Last used`. Kiro cannot read the web console, so the console itself was not looked at.
-**Ping test (single `GET <backend>/health` at 18:43:59 PST, HTTP 200):** `LastUsedAt` was 18:35 before it and 18:55 about 12 minutes later, with no other deliberate backend request between them (only read-only CLI calls). That suggests a ping moves `LastUsedAt`, but it does not prove that `/health` alone counts, because the CLI calls may have too. `LastUsedAt` is sampled with a lag. Not proven.
+**Ping test (single `GET <backend>/health` at 18:43:59 PST, HTTP 200):** `LastUsedAt` was 18:35 before it and 18:55 about 12 minutes later, with no other deliberate backend request between them (only read-only CLI calls). That suggests a ping moves `LastUsedAt`, but it does not prove that `/health` alone counts, because the CLI calls may have too. `LastUsedAt` is sampled with a lag. Not proven. A later check, after two more `/health` hits (one at about 19:10 PST), still showed 18:55, so the sample lags by more than the minutes between my checks (the docs say usage "lags use by about an hour"). Treat the ping effect as unproven until the clean test in Block 8.
 **Keep-alive plan (text only, built in Block 8):**
 1. A scheduled GitHub Action, every 3 days (so it has two chances inside the 7-day window), calls a read-only route of the app, `GET /api/health`, until winners are announced (judging ends Feb 12, plus the finalist revision week; AWS may extend).
 2. That route runs one real query against the Data API (a `select` on a one-row public `health` table that the `anon` role may read), so the database is truly used. It returns 200 with no user data. The query is the part that counts as use; a plain static-page hit may not.
