@@ -50,7 +50,7 @@ Tier: **Spike.** Disposition: discard. Source: `docs/prd.md` G11 (v0.4). Questio
 - S2.2. WHEN the skill is installed THEN the system shall init a Gen 3 Next.js app under `spikes/s2-amplify/` using the skill, with the Node 24 build.
 - S2.3. The system shall create one Postgres table with an owner column through `migrations/`-style SQL inside `spikes/s2-amplify/`, and read and write it through the generated data API.
 - S2.4. WHEN the system is ready to deploy THEN it shall ask Shara for "go" and deploy to a preview only.
-- S2.5. WHEN two real accounts exist THEN a row written by user A shall be returned to user A at the preview URL, and a request by user B shall not return it.
+- S2.5. WHEN two real accounts exist THEN the system shall record both parts, with no session cookie or token shared with Kiro (R-5): (8a) Shara signs in as A in a normal window and as B in a private window, and reports that A sees the row A wrote and B does not; (8b) Kiro calls the preview's data API with no session or token and records that it returns nothing (status code and result).
 - S2.6. IF plain email sign-in is not available THEN the system shall ask Shara before trying any other sign-in method.
 - S2.7. IF the per-user rule can only be enforced in the browser and not on the server THEN the system shall record FAIL, which triggers the PRD G7 fallback (sign-in drops to STUB).
 - S2.8. IF a running Docker daemon is required THEN the system shall report it and propose the cloud-build path (R-12).
