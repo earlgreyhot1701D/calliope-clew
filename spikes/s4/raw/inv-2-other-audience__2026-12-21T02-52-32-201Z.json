@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[{\"segmentId\":\"seg-06\",\"why\":\"Practical onboarding steps, fits new hires\"}, {\"segmentId\":\"seg-03\",\"why\":\"Helps them evaluate new tasks\"}, {\"segmentId\":\"seg-10\",\"why\":\"Simple feedback method, easy to adopt\"}, {\"segmentId\":\"seg-12\",\"why\":\"Motivational closing for Monday actions\"}], \"gaps\":[]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1152,
+    "outputTokens": 86,
+    "totalTokens": 1238
+  },
+  "metrics": {
+    "latencyMs": 835
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[{\"segmentId\":\"seg-02\",\"why\":\"Shared sheet helps volunteers organize\"}, {\"segmentId\":\"seg-06\",\"why\":\"Training newcomers efficiently\"}, {\"segmentId\":\"seg-10\",\"why\":\"Simple feedback methods work well\"}, {\"segmentId\":\"seg-12\",\"why\":\"Clear closing action for Monday\"}], \"gaps\":[]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1150,
+    "outputTokens": 77,
+    "totalTokens": 1227
+  },
+  "metrics": {
+    "latencyMs": 721
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[{\"segmentId\":\"seg-01\",\"why\":\"Simple, relatable planning tip for neighbors\"},{\"segmentId\":\"seg-12\",\"why\":\"Clear, actionable closing for evening event\"}],\"gaps\":[\"dragon story\"]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1160,
+    "outputTokens": 51,
+    "totalTokens": 1211
+  },
+  "metrics": {
+    "latencyMs": 818
+  }
+}

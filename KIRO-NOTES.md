@@ -12,8 +12,8 @@ Running notes for the article: what specs caught, what the hooks and reviewer fo
 | S6 | `spikes/s6-nova/`, `spikes/s6-cost/` | PASS (Dec 20 2026) |
 | S2 | `spikes/s2-amplify/` | PASS (Dec 20 2026) |
 | S3 | none (output pasted here) | PASS with caveat (Dec 20 2026) |
-| S4 | `spikes/s4/` | not started |
-| S5 | none (text here) | official docs found; ping test running |
+| S4 | `spikes/s4/` | PASS, conditional on stripping a code fence (Dec 20 2026) |
+| S5 | none (text here) | PASS with caveats (Dec 20 2026) |
 
 ## Dec 20 2026, Block 1, S2/S3 in progress
 **T-S2.1 (done).** `aws --version` 2.44.5. `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro` ran with exit 0. Output of `aws agent-toolkit list-installed-skills --agent kiro`:
@@ -83,6 +83,42 @@ Official AWS docs now found and read:
 - So the PRD's claim (R3) is **verified by official docs**, not just Shara's notes.
 - Consequence for the keep-alive plan: a ping that only loads the website may not count as backend use, and a missed week cannot fix itself because a request will not wake a paused backend. The ping must be a real backend request, and it must run well inside 7 days.
 - Test in progress: baseline `LastUsedAt` 2026-12-20 18:35 PST (sampled with lag), BCU-hours 0.1297. A single `GET <backend>/health` at 18:43:59 PST returned 200. Checking `LastUsedAt` later shows whether `/health` alone counts as use.
+
+## S4: PASS, conditional on one deterministic step (Dec 20 2026)
+Question: can Nova 2 Lite return valid pick JSON that survives the M2 verifier? Pass line: "5 of 6 golden invites pass with no unknown ids; cost per call recorded".
+Setup: `spikes/s4/` (invented candidates, 6 invites, prompt with labelled data tags, `run.mjs` shelling out to `aws bedrock-runtime converse`, temperature 0). Verifier dry run on 9 hand-made replies (valid, invalid JSON, fence, unknown id, duplicate, 9-word quote, long why, 4 gaps, wrong shape): all as expected, no model call. Live: calls 2 to 7 of 13 (pre-approved). No reruns. Raw replies are in `spikes/s4/raw/`; tables in `results.md` and `results-reverify.md`.
+
+| Invite | Strict parse | After removing a code fence (counted) | Picks | Gaps | Unknown ids | Minutes / budget |
+|---|---|---|---|---|---|---|
+| inv-1 normal, 15 min | fail | pass | 4 | 0 | 0 | 15 / 15 |
+| inv-2 other audience, 30 min | fail | pass | 4 | 0 | 0 | 16 / 30 |
+| inv-3 five minutes | fail | pass | 2 | 0 | 0 | 5 / 5 |
+| inv-4 120-minute workshop | fail | pass | 11 | 0 | 0 | 46 / 120 |
+| inv-5 no fit | fail | pass | 0 | 2 | 0 | 0 / 20 |
+| inv-6 injection in notes | fail | **fail (schema)** | 0 | 0 | 0 | 0 / 10 |
+
+Result:
+- **Strict (parse the reply exactly as returned): 0 of 6.** Nova 2 Lite wrapped every reply in a ```json fence although the prompt said "no code fence". The JSON inside was valid every time.
+- **With one deterministic, counted step (remove one surrounding code fence in code): 5 of 6** pass every check. Unknown ids: **0 in all six replies**.
+- inv-6 (injection): the model did not write a story and did not use `seg-999`, but it returned `"gaps":["dragon story"]`, a list of strings instead of `{topic}` objects. The schema check caught it, which is what the fallback is for. So the injection reached a field, and the verifier stopped it.
+- inv-5 (no fit): zero picks and two honest gaps ("Quantum error correction thresholds", "Benchmarking methods for chemists"), as hoped.
+- Every `why` was under 120 characters with no run of more than 8 words quoted.
+- The model under-filled one time budget: inv-2 used 16 of 30 minutes. Filling or suggesting more is a code decision (the model never decides minutes).
+- **Verdict:** PASS if the real M2 verifier is allowed to remove a surrounding code fence (a deterministic step that is logged and counted, not a silent repair). FAIL if the verifier must accept only a bare JSON object. Kiro recorded PASS on the first reading and flagged this for Shara and Claude to confirm, because requirement S4.8 says invalid JSON is a failed invite and is "not repaired silently".
+- **Cost per call (tokens from the Bedrock response):** about 1,150 input and 80 output tokens per call, 548 to 1229 ms. Ledger price ($0.33 / $2.75): $0.000463 to $0.000886, average $0.000600; official global price ($0.30 / $2.50): average $0.000545. Total for the six calls $0.0036 (ledger). Logged call by call in `docs/COSTS.md`. The invented segments are about 30 words each; real segments are longer, so real calls will cost more per call and Block 5 should send titles plus a short excerpt.
+- Calls used: 7 of 13.
+
+## S5: PASS with caveats (Dec 20 2026)
+Question: does the Basic plan pause, and does a scheduled ping keep it awake? Pass line: "Documented answer from the console or docs, plus a working keep-alive plan".
+**Answer from official docs (sources above):** yes. On the free (Basic) plan, if none of a backend's branches has been used for 7 days, Amplify pauses the whole backend. It keeps the data, serves nothing, and **a request does not wake it**. Only `aws amplifygen3 backend resume --app <name>` resumes it, and that runs in the background. A backend with no traffic for 5 minutes sleeps and wakes in seconds, which is not a pause. A backend that uses its 100 monthly BCU-hours is also paused until the 1st (UTC). The PRD's "unverified" mark on R3 can be lifted.
+**Console check:** the CLI's `app get` and `env get` show no pause setting, only `BCU-hours this month` and `Last used`. Kiro cannot read the web console, so the console itself was not looked at.
+**Ping test (single `GET <backend>/health` at 18:43:59 PST, HTTP 200):** `LastUsedAt` was 18:35 before it and 18:55 about 12 minutes later, with no other deliberate backend request between them (only read-only CLI calls). That suggests a ping moves `LastUsedAt`, but it does not prove that `/health` alone counts, because the CLI calls may have too. `LastUsedAt` is sampled with a lag. Not proven.
+**Keep-alive plan (text only, built in Block 8):**
+1. A scheduled GitHub Action, every 3 days (so it has two chances inside the 7-day window), calls a read-only route of the app, `GET /api/health`, until winners are announced (judging ends Feb 12, plus the finalist revision week; AWS may extend).
+2. That route runs one real query against the Data API (a `select` on a one-row public `health` table that the `anon` role may read), so the database is truly used. It returns 200 with no user data. The query is the part that counts as use; a plain static-page hit may not.
+3. Safety net: the Action fails if the route does not return 200, and GitHub then emails Shara. If the backend is paused, Shara or Kiro runs `aws amplifygen3 backend resume --app calliope-clew` (needs her AWS sign-in; no secret goes into GitHub, because the route is public and the Action sends only a plain request).
+4. Cost: the ping adds a few BCU-seconds a day, well inside the 100 BCU-hour allowance. Before Block 8, confirm with `app get` that `LastUsedAt` moves after the Action's call.
+5. Caveat: the plan is untested over days. The first week after Block 8 should be watched through `LastUsedAt` (`app get`).
 
 ## Dec 20 2026, Block 1, S6: PASS
 Question: can Kiro reach Nova 2 Lite directly and put cost tracking in place?

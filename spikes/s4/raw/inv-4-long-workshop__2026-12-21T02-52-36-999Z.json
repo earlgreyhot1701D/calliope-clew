@@ -1,0 +1,21 @@
+{
+  "output": {
+    "message": {
+      "role": "assistant",
+      "content": [
+        {
+          "text": "```json\n{\"picks\":[{\"segmentId\":\"seg-03\",\"why\":\"Helps managers choose projects wisely\"},{\"segmentId\":\"seg-02\",\"why\":\"Improves volunteer schedule management\"},{\"segmentId\":\"seg-06\",\"why\":\"Effective onboarding for new hires\"},{\"segmentId\":\"seg-08\",\"why\":\"Makes budget meetings less stressful\"},{\"segmentId\":\"seg-09\",\"why\":\"Turns complaints into pilot programs\"},{\"segmentId\":\"seg-10\",\"why\":\"Simple feedback method that works\"},{\"segmentId\":\"seg-11\",\"why\":\"Teaches hosting skills for teams\"},{\"segmentId\":\"seg-05\",\"why\":\"Adjust talk based on audience\"},{\"segmentId\":\"seg-12\",\"why\":\"Clear call to action for Monday\"},{\"segmentId\":\"seg-01\",\"why\":\"Simple planning tool using sticky notes\"},{\"segmentId\":\"seg-04\",\"why\":\"Engaging storytelling without tech\"}], \"gaps\":[]}\n```"
+        }
+      ]
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "inputTokens": 1150,
+    "outputTokens": 184,
+    "totalTokens": 1334
+  },
+  "metrics": {
+    "latencyMs": 1229
+  }
+}

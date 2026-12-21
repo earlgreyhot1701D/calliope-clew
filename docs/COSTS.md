@@ -27,6 +27,12 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Date | What | Input tokens | Output tokens | Cost | Running total |
 |---|---|---|---|---|---|
 | Dec 20 2026 | S6 test call, "Reply with the single word: ready", `us.amazon.nova-2-lite-v1:0`, us-east-1, answered "ready", 470 ms | 53 | 4 | about $0.00003 (53 x 0.33/1M + 4 x 2.75/1M, conservative ledger figure; $0.000026 at the official global price) | about $0.00003 (1 of 13 calls) |
+| Dec 20 2026 | S4 call 2 of 13, inv-1-normal (15 min library volunteers), 721 ms | 1150 | 77 | $0.000591 (ledger); $0.000538 at official global | $0.000621 |
+| Dec 20 2026 | S4 call 3 of 13, inv-2-other-audience (30 min), 835 ms | 1152 | 86 | $0.000617; $0.000561 official | $0.001238 |
+| Dec 20 2026 | S4 call 4 of 13, inv-3-five-minutes, 739 ms | 1142 | 51 | $0.000517; $0.000470 official | $0.001755 |
+| Dec 20 2026 | S4 call 5 of 13, inv-4-long-workshop (120 min), 1229 ms | 1150 | 184 | $0.000886; $0.000805 official | $0.002641 |
+| Dec 20 2026 | S4 call 6 of 13, inv-5-no-fit, 548 ms | 1154 | 30 | $0.000463; $0.000421 official | $0.003104 |
+| Dec 20 2026 | S4 call 7 of 13, inv-6-injection, 818 ms | 1160 | 51 | $0.000523; $0.000476 official | $0.003627 |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
