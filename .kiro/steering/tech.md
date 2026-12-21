@@ -10,7 +10,7 @@ inclusion: always
 | Data | Amplify-run PostgreSQL 17, tables as SQL in `migrations/`, generated data API |
 | Config | `amplify.jsonc` |
 | Sign-in | Amplify-managed auth (Better Auth). Per-user access confirmed in Spike S2 |
-| Model | Amazon Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`, Converse API, server-side only, through the Amplify Bedrock integration |
+| Model | Amazon Nova 2 Lite, `global.amazon.nova-2-lite-v1:0` (decided Dec 20 from the S4 comparison; the only profile with an official price), Converse API, server-side only, through the Amplify Bedrock integration |
 | .pptx | Read in the browser (unzip + XML). Files never uploaded |
 
 Rules:

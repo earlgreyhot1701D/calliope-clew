@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.5 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.7 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -133,12 +133,12 @@ One document, gated sections. A closed gate is not reopened. If later work confl
 | Data API | Generated from table definitions, over HTTPS | Same. (unverified: row-level access per signed-in user) |
 | Config | `amplify.jsonc` plus `migrations/*.sql`, no TypeScript backend | Same |
 | Sign-in | Better Auth, managed by Amplify | Same. (unverified: plain email sign-in for end users; the writeup names IAM Identity Center and OIDC) |
-| Model | Amazon Nova 2 Lite, `us.amazon.nova-2-lite-v1:0`, Converse API | Bedrock model card: Lifecycle Active, launched Dec 2 2025, EOL no sooner than Dec 2 2026, legacy period at least 6 months. **No structured outputs**, so code parses and validates JSON. Recheck before Block 5. |
+| Model | Amazon Nova 2 Lite, `global.amazon.nova-2-lite-v1:0` (S4: same results as `us.`, official price $0.30 / $2.50 per 1M), Converse API. Block 5 proves the app role can call it with one live call early. | Bedrock model card: Lifecycle Active, launched Dec 2 2025, EOL no sooner than Dec 2 2026, legacy period at least 6 months. **No structured outputs**, so code parses and validates JSON. Recheck before Block 5. |
 | Bedrock wiring | Amplify Integration (passes connection details as env vars; does not create resources) | Gen 3 writeup. (unverified: exact steps, IAM for the app role) |
 | Agent skill | `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro` | AWS Agent Toolkit CLI docs list Kiro. Needs AWS CLI 2.35.0+ (Gen 3 commands need 2.43.0+). |
 | .pptx reading | Browser: unzip plus XML parse, one small zip library | SPIKE-001 PASS |
 | Text diff | A small, maintained diff library, or a 60-line LCS in one file | Pick at Block 4 after a longevity check |
-| Free plan pause | Backend pauses after 7 days unused | (unverified: not stated in the writeup Shara's note came from; spike S5) |
+| Free plan pause | Backend pauses after 7 days unused; a request does NOT wake it, only `aws amplifygen3 backend resume` | Verified in official AWS docs, S5 (Dec 20) |
 
 ```
 Browser (Next.js on Amplify)                 Server (Next.js route handlers)
@@ -199,7 +199,10 @@ Role:                advisor (the speaker reorders, swaps and confirms)
 Why probabilistic:   matching a free-text invite and audience to stories is a judgment call
 Stays deterministic: the candidate list (owner's, not retired), minutes, the sum, fitting the
                      budget, ratings shown, which segments exist, the save
-Verified by:         every picked id must be in the candidate list sent; unknown ids dropped and
+Verified by:         reply parsed in code; one surrounding code fence may be stripped, counted and
+                     logged (S4: Nova fenced 6 of 6 replies), anything else that is not JSON
+                     fails to fallback; picks and gaps must be objects, any non-object entry
+                     fails the whole reply to fallback; every picked id must be in the candidate list sent; unknown ids dropped and
                      logged; duplicates dropped; code sums minutes and trims from the end to fit;
                      "why" capped at 120 chars and checked to not quote text longer than 8 words
                      from any segment; gaps capped at 3, topic only, 60 chars
@@ -230,7 +233,7 @@ All source text is untrusted data (G9). It is sent to the model inside clearly m
 
 - **Demo mode (MUST):** the default for anyone not signed in. Loads the sample speaker from a fixture. "Build a talk" makes real model calls against the sample. "Add a talk" works end to end, but saves stay in the browser session only, and the confirm step says so. Nothing from demo mode reaches the database.
 - **Sign-in (MUST):** Amplify-managed auth for real use. Each speaker sees only their own rows. (Spike S2 confirms per-user access on the data API. If it cannot be enforced server-side, sign-in drops to STUB and the app ships demo mode plus browser-only storage, said plainly in the README.)
-- **Privacy:** no analytics that track a person. No uploaded files stored. Model calls send only the text needed for that call.
+- **Privacy:** no analytics that track a person. No uploaded files stored. Model calls send only the text needed for that call. Model calls use a global inference profile, so talk text may be processed in any AWS region; the README says so.
 - **Export my data (MUST):** one JSON file, `ExportFile` shape, from every screen.
 
 ---
@@ -301,10 +304,10 @@ Every Kiro prompt: read-only pre-check, summary, its own numbered suggestions, t
 | 2 | Data contract, normal + ugly fixtures, migrations, the 2 hooks, CI lint + Job-line test | promote | Working | fixture validation + Job-line test (proved red once) |
 | 3 | Static corkboard screens from the mockup against fixtures | promote | Working | side-by-side screenshots |
 | 4 | Add a talk: readers, M1, verify, confirm, versions, diff | promote | Working | reader edge cases + M1 verifier |
-| 5 | Build a talk: filter, M2, verify, fit, gaps, fallback | promote | Full | M2 verifier, fallback, golden set |
+| 5 | Build a talk: filter, M2, verify, fit, gaps, fallback; `us.` vs `global.` profile decided from the S4 comparison | promote | Full | M2 verifier (fence strip, object-only gaps), fallback, golden set |
 | 6 | Memory, segment detail, gigs, ratings, sources | promote | Working | happy path + ugly fixture render |
-| 7 | Demo mode, sign-in, export, rate limits, 11-point pass | promote | Full | auth boundary, rate limit, export round trip |
-| 8 | Production deploy, keep-alive, README, license, cold-browser reality check | promote | Full | one product-promise test on the live URL |
+| 7 | Demo mode, sign-in, export, rate limits, 11-point pass | promote | Full | auth boundary, rate limit, export round trip; auth test results written to a file (shell drops output when a password env var is set) |
+| 8 | Production deploy, keep-alive (clean test first: 15 min idle, one data read, check LastUsedAt), README, license, cold-browser reality check | promote | Full | one product-promise test on the live URL |
 
 **Spikes (Block 1), pass criteria written first:**
 | Spike | Question | Pass |
@@ -335,7 +338,7 @@ Full register in `docs/RISKS.md`. Top five:
 |---|---|---|---|
 | Gen 3 is two weeks old; docs thin, rough edges | High | Days lost | Block 1 spikes before any real code; fall back to the simplest working path |
 | Per-user access on the data API unclear | Medium | Sign-in drops | G7 fallback: demo mode + browser storage, said plainly |
-| Basic plan pauses after 7 days idle (not in the official rules; from Shara's notes) | Medium | Ship gate fail | S5 plus keep-alive until winners are announced |
+| Basic plan pauses after 7 days idle and a request does not wake it (verified S5) | Medium | Ship gate fail | Keep-alive Action every 3 days with a real database read, clean test before Block 8, until winners are announced |
 | Nova 2 Lite past its "EOL no sooner than" date | Low | Model swap | Active as of Dec 20, legacy period at least 6 months; recheck before Block 5 |
 | Holidays shrink build time | High | Scope | Ahead-of-schedule shelf is the only place extra work goes; STUB list protects the done line |
 
@@ -366,6 +369,8 @@ Full register in `docs/RISKS.md`. Top five:
 | D-D | Per-segment ratings at each gig | MUST, optional to fill in (decided Dec 20) |
 
 ## Changelog
+- v0.7, Dec 20 2026: model is `global.amazon.nova-2-lite-v1:0` (S4 comparison: same pass count and picks, official price). G7 privacy line discloses global processing. Block 1 closed PASS; S2 preview deleted.
+- v0.6, Dec 20 2026: Block 1 results. S2 PASS (Gen 3 deploy, email sign-in, Postgres RLS). S3 PASS, note: a spec task saying "read the skill" counts as a prompt; later skill use was unprompted. S4 PASS with one counted fence strip allowed (M2), object-only gaps rule added. S5 verified the 7-day pause, requests don't wake it. The Gen 3 app can't be tagged, so its cost is read by service in Cost Explorer.
 - v0.5, Dec 20 2026: S6 pass line amended (budget alerts proved by describe-notifications-for-budget, not an inbox test), per Kiro's requirements.md S6.8. Nova 2 Lite official price recorded in docs/COSTS.md (Global Standard $0.30 / $2.50 per 1M); `global.` profile question before Block 5.
 - v0.4, Dec 20 2026: after Kiro's pre-check. AWS access is `aws login` on Shara's default profile, run by Kiro (no keys, SSO or named profile). Bedrock CloudWatch alarm moved to STUB. Daily cap built in Blocks 2 and 7, not Block 1.
 - v0.3, Dec 20 2026: Dr. Kahlo fixes applied and official rules read in full. Gates closed per Shara. Daily cap counts in Postgres (`UsageCounter`); hooks and CI scheduled into Block 2; minutes default and text caps set; server/ paths fixed; category tag, trademark rule and keep-alive-until-winners added.
