@@ -12,22 +12,22 @@ Legend: **[Shara]** needs your action or OK. Requirement ids refer to `requireme
 
 ## S2 and S3: Gen 3 app with per-user data
 
-- [ ] T-S2.1 Check `aws --version` is 2.43.0 or later; install the skill with `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro`; paste `list-installed-skills --agent kiro` output into `KIRO-NOTES.md`. Files: `KIRO-NOTES.md`. (S2.1, S3.1)
-- [ ] T-S2.2 Read the skill and Amplify docs for: Postgres table declaration, per-user rules on the data API, sign-in options, preview deploy, region, whether a local run needs Docker. Write findings, marked verified or unverified. If Docker is needed: stop, report, propose cloud build. Files: `KIRO-NOTES.md`. (S2.8, R-12)
-- [ ] T-S2.3 Init the Gen 3 Next.js app (Node 24 build) under `spikes/s2-amplify/`, following the skill. Note each unprompted skill use. Files: `spikes/s2-amplify/**`, `KIRO-NOTES.md`. (S2.2, S3.2)
-- [ ] T-S2.4 Add the SQL for table `spike_note` (`id`, `owner_id`, `body`, `created_at`, index on `owner_id`) and the per-user rule. Files: `spikes/s2-amplify/**`. (S2.3)
-- [ ] T-S2.5 Add a minimal page: sign in, write a row, list rows, textContent only, try/catch on every fetch with a written error state. Files: `spikes/s2-amplify/**`. (S2.3)
-- [ ] T-S2.6 **[Shara]** Ask before trying plain email sign-in; wait for the answer. (S2.6)
-- [ ] T-S2.7 **[Shara]** Ask for "go", then deploy a preview only. Tag resources with the four tags. Record preview URL and region. Files: `KIRO-NOTES.md`. (S2.4, S2.9, R-9)
+- [x] T-S2.1 Check `aws --version` is 2.43.0 or later; install the skill with `aws agent-toolkit add-skill --skill-name aws-amplify --agent kiro`; paste `list-installed-skills --agent kiro` output into `KIRO-NOTES.md`. Files: `KIRO-NOTES.md`. (S2.1, S3.1)
+- [x] T-S2.2 Read the skill and Amplify docs for: Postgres table declaration, per-user rules on the data API, sign-in options, preview deploy, region, whether a local run needs Docker. Write findings, marked verified or unverified. If Docker is needed: stop, report, propose cloud build. Files: `KIRO-NOTES.md`. (S2.8, R-12)
+- [x] T-S2.3 Init the Gen 3 Next.js app (Node 24 build) under `spikes/s2-amplify/`, following the skill. Note each unprompted skill use. Files: `spikes/s2-amplify/**`, `KIRO-NOTES.md`. (S2.2, S3.2)
+- [x] T-S2.4 Add the SQL for table `spike_note` (`id`, `owner_id`, `body`, `created_at`, index on `owner_id`) and the per-user rule. Files: `spikes/s2-amplify/**`. (S2.3)
+- [x] T-S2.5 Add a minimal page: sign in, write a row, list rows, textContent only, try/catch on every fetch with a written error state. Files: `spikes/s2-amplify/**`. (S2.3)
+- [x] T-S2.6 **[Shara]** Ask before trying plain email sign-in; wait for the answer. (S2.6)
+- [x] T-S2.7 **[Shara]** Ask for "go", then deploy a preview only. Tag resources with the four tags. Record preview URL and region. Files: `KIRO-NOTES.md`. (S2.4, S2.9, R-9)
 - [ ] T-S2.8 **[Shara]** Part 8a: Shara creates accounts A and B herself, signs in as A in a normal window and B in a private window, writes a row as A, and reports whether A sees it and B does not. Kiro records her report. No session cookie or token is shared with Kiro. Files: `KIRO-NOTES.md`. (S2.5)
-- [ ] T-S2.9 Part 8b: call the preview data API with no session or token; record the status code and that it returns nothing. Files: `KIRO-NOTES.md`. (S2.5)
+- [x] T-S2.9 Part 8b: call the preview data API with no session or token; record the status code and that it returns nothing. Files: `KIRO-NOTES.md`. (S2.5)
 - [ ] T-S2.10 Record whether password reset expiration is visible and who manages it. Files: `KIRO-NOTES.md`. (S2.10)
 - [ ] T-S2.11 Write S2 PASS or FAIL with evidence. A FAIL on per-user access triggers the PRD G7 fallback note. Files: `KIRO-NOTES.md`, spikes index. (S2.7, R-10)
 - [ ] T-S3.1 Write S3 PASS or FAIL: list output plus at least one noted unprompted skill use in S2. Files: `KIRO-NOTES.md`. (S3.3, S3.4)
 
 ## S5: Basic plan pause
 
-- [ ] T-S5.1 Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
+- [x] T-S5.1 Docs check: search official Amplify docs and pricing for an idle pause and Basic plan limits; cite page and date; mark "unverified" if no official source. Files: `KIRO-NOTES.md`. (S5.1, S5.3)
 - [ ] T-S5.2 Console check once the S2 app exists: record any pause or idle setting or status with the date. **[Shara]** may need to read the console if Kiro cannot. Files: `KIRO-NOTES.md`. (S5.2)
 - [ ] T-S5.3 Write the keep-alive plan as text (scheduled GitHub Action, read-only health route every 3 days until winners are announced). Not built. Files: `KIRO-NOTES.md`. (S5.4)
 - [ ] T-S5.4 Call the S2 preview URL once as a ping; record the result. Files: `KIRO-NOTES.md`. (S5.5)
