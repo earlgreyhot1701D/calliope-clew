@@ -45,5 +45,10 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 |---|---|---|---|
 | Dec 20 2026 (Dec 14 to 20) | Project=CalliopeClew tag | $0.00 (no tagged cost: the Gen 3 app cannot be tagged, and the tagged IAM roles and log groups cost nothing) | Kiro, Dec 20 2026 |
 | Dec 20 2026 (Dec 14 to 20) | Account total, all services (shared with other projects) | about -$0.0000001, effectively $0.00. Largest lines: AWS Lambda $0.00023, AWS Data Transfer -$0.00023, S3 $0.000001. No Nova or Amplify charge shown yet | Kiro, Dec 20 2026 |
+| Dec 26 2026 (Dec 20 to 26, checked Dec 27) | Project=CalliopeClew tag | $0.00 (no tagged cost) | Kiro, Dec 27 2026 |
+| Dec 26 2026 (Dec 20 to 26, checked Dec 27) | Account total, all services (shared with other projects) | about -$0.0000001, effectively $0.00. Non-zero lines: AWS Lambda $0.00026, AWS Data Transfer -$0.00026, S3 $0.0000013, EC2 Other $0.0000003, Amplify, RDS and CloudWatch under $0.00000002 (credits, negative) | Kiro, Dec 27 2026 |
+
 
 Note: Cost Explorer lags by up to a day, so the Dec 20 Nova calls (13 calls, $0.007 at the ledger price) and the S2 preview's backend hours are not in these totals yet. Recheck on Dec 22 and add the real Nova 2 Lite and Amplify lines, then read the actual `us.` and `global.` per-token price from them. Filter note: the account also pays for other projects, so only the Project tag filter or the service lines for Bedrock and Amplify belong to this build.
+
+Dec 27 recheck of the Dec 20 Nova calls: Cost Explorer shows **no Nova 2 Lite service line** for Dec 19 to 26, and the "Amazon Bedrock" line is $0.00 every day. Its usage quantity rises from about 11.4 on normal days to 26.2 on Dec 21 UTC, the evening the 12 S4 calls ran (the S6 call was earlier on Dec 20), which is consistent with the calls being counted but costing nothing visible. All days are still flagged "estimated". So the real per-token price of `us.` and `global.` is **not yet readable**; the ledger keeps the conservative $0.33 / $2.75 and the official global $0.30 / $2.50. Recheck after the month closes (early January) when estimated flags clear.
