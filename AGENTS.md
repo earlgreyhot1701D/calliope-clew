@@ -21,4 +21,5 @@ Calliope Clew remembers every talk a speaker gives, so the next one lands. AWS "
 - **Verify against the running app,** not the source tree or your memory.
 - **One file, one job.** Every code file starts with a one-line `// Job:` comment.
 - Writing in the UI and docs: no em dashes, plain words.
+- `CHECKLIST.md` is the progress tracker (read by Avanti Clew). Tick a box only when that work is verified, in the same commit. Never add, remove or reword items without Shara's OK.
 - End every reply with a short recap Shara can paste back to Claude, followed by "Suggestions and feedback": your own numbered ideas for improvements, risks you see, or anything in the plan you would change (Shara marks each incorporate or ignore).

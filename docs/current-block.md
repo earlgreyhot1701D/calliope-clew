@@ -1,15 +1,15 @@
 # Current block
 
-**Block 1: spikes S2 to S6.** Tier: **Spike**. Prompt: `prompts/01-block1-spikes.md`.
+**Block 2: data contract, fixtures, migrations, hooks, CI.** Tier: **Working**. Prompt: `prompts/02-block2-contract.md`.
 
-Questions and pass criteria: `docs/prd.md` G11, copied into `.kiro/specs/1-spikes/requirements.md`.
+Scope (PRD G4 and G11 row 2): the app scaffold at the repo root (from the Amplify skill, no deploy), the shapes in `contract/`, the normal and ugly fixtures, the SQL migrations, the two Kiro hooks, and CI (correctness lint + the `// Job:` line test). Block 1's `spikes/` folder is deleted in the first commit.
 
-File allowlist: `.kiro/specs/1-spikes/**`, `spikes/**`, `KIRO-NOTES.md`, `docs/COSTS.md`, `docs/current-block.md`, git metadata. Nothing else.
+File allowlist: `.kiro/specs/2-contract/**`, `contract/**`, `demo/**`, `migrations/**`, `amplify.jsonc`, the scaffold files the Amplify skill generates at the root (list them in the pre-check), `package.json` and its lockfile, the ESLint config, `scripts/**`, `tests/**`, `.kiro/hooks/**`, `.github/workflows/**`, `spikes/**` (delete only), `KIRO-NOTES.md`, `CHECKLIST.md` (tick boxes only), `docs/COSTS.md`, `docs/current-block.md`, git metadata.
 
-Must not appear in the diff: tests, dependency pinning, README changes, app code.
+Must not appear in the diff: screens or components (Block 3), routes that call Nova (Blocks 4 and 5), any change under `design/`, deploys, tests beyond fixture validation and the Job-line test.
 
-Done when: each spike has a written PASS or FAIL in `KIRO-NOTES.md` with the evidence (command output, preview URL, cost per call).
+Pinning starts now: exact versions, newest release at least two weeks old, no new dependency without Shara's OK.
 
-Before this block (Shara): repo created at https://github.com/earlgreyhot1701D/calliope-clew (done Dec 20). Kiro confirms Nova access and sets up cost alerts in S6; you only give the amounts and your email.
+Test budget: fixture validation (both fixtures load and match the shapes) and the Job-line test, each proved red once.
 
-Status (Dec 20 2026): S2 to S6 each have a written PASS in `KIRO-NOTES.md` with evidence; checkpoint answered there. Block 1 closed by Shara on Dec 20 2026; the S2 preview is deleted.
+Done when: both fixtures validate, migrations apply locally, CI is green on a pushed branch, the hooks fire, and the reviewer agent says PASS.

@@ -52,3 +52,9 @@ Fixes to carry into the build:
 - Checked against Kiro docs, no change needed: `fileMatchPattern` accepts an array; `.kiro/agents/*.md` with `tools: ["read"]` is valid; `.kiro/settings/sandbox.json` keys are valid.
 - Accepted, not changed: design/mockup-additions is about 24 MB, mostly reference PNGs (2 MB HTML each). Under GitHub's per-file limits; the screens are needed for side-by-side checks.
 - Dec 20, after Kiro's pre-check: Shara chose to remove `.kiro/settings/sandbox.json` (it blocked Kiro from ~/.aws). Kiro uses her existing AWS sign-in; no credential setup steps for Shara.
+
+## DEC-007: Block 1 closed, model profile (Dec 20)
+- Block 1 PASS: S2 (Gen 3 deploy, email sign-in, Postgres RLS), S3 (skill installed and used), S4 (5 of 6 after one counted fence strip, 0 unknown ids), S5 (7-day pause verified; requests don't wake it), S6 (Nova call, $10 budget, 4 alerts). 13 model calls, about $0.007.
+- Model id is `global.amazon.nova-2-lite-v1:0`: S4 ran the same six invites on `us.` and `global.` with the same pass count and the same picks in 5 of 6; `global.` is the only profile with an official price ($0.30 / $2.50 per 1M tokens). Trade-off: talk text may be processed in any AWS region, disclosed in G7 and the README.
+- The S2 preview app was deleted on Shara's go and verified gone.
+

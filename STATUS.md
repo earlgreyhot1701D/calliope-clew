@@ -19,3 +19,5 @@
 | Keep-alive plan through Feb 12 | planned |
 | Demo video + article | later (after build settles) |
 | Kiro pre-check for Block 1 | done Dec 20; answers in prompts/01b-precheck-answers.md |
+| Block 1 spikes S2 to S6 | PASS, closed Dec 20 (DEC-007) |
+| Block 2 data contract | prompt ready: prompts/02-block2-contract.md |
