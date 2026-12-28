@@ -1,20 +1,24 @@
 # Block 2 design: data contract, fixtures, migrations, hooks, CI
 
-Tier: Working. Implements `requirements.md` (R1 to R11, rules B-1 to B-14). Source: `docs/prd.md` v0.8, DEC-008. Facts below marked **verified** were checked on Dec 27 2026 (Pacific); **unverified** items say how they get checked.
+Tier: Working. Implements `requirements.md` (R1 to R11, rules B-1 to B-14). Source: `docs/prd.md` v0.10, DEC-008, DEC-009, DEC-010. Facts below marked **verified** were checked on Dec 27 2026 (Pacific); **unverified** items say how they get checked.
 
-## 0. Decisions that need Shara's OK (read these first)
+## 0. Rulings applied and open points
 
-1. **SegmentRating.rating is nullable.** G4 has no gig-to-segment link except `SegmentRating`, and G2 says the per-segment rating is optional. Without a nullable rating, "this segment was used at this gig" cannot be stored unless the speaker rates it, and the segment screen's "every talk that used it" breaks. Design: a `segment_rating` row means "used at this gig"; `rating` is 1 to 5 or null. Backward compatible. If you say no, `rating` stays not null and a gig can only record segments that were rated.
-2. **Outlines have no foreign key to a talk.** G4's `Outline` has no `talkId` and its picks are ids inside JSON, so the v0.8 rule "deleting a talk cascades to outlines" cannot be a database cascade. Design: no link in Block 2, a documented gap. Block 6 or 7 implements "delete a talk" as a confirm screen plus a delete of the talk and of outlines whose picks contain its segments (jsonb contains filter), in one request sequence. Alternative (not recommended now): a `outline_pick` table with real foreign keys.
-3. **A segment belongs to one version, and the fixture avoids the cross-version question.** All six sample gigs use version 2, so ratings stay on one set of segments. What happens to a segment's history when a new version is saved (carry over by identical text, or start fresh) is open and belongs to Block 4. I'll flag it for Claude.
-4. **`segment.text` must equal its paragraphs' text joined by a blank line (`\n\n`).** The validator checks this, which proves in data that code, not the model, built the text (PRD G5). Not stated in G4; I'm adding it.
-5. **Lengths are counted in characters (code points), not UTF-16 units**, to match Postgres `char_length`. A 60-emoji title is legal. New caps G4 does not name: invite `event` 80, `audience` 60, `timeOfDay` 30; `gig.venue` and `audience` 60 (already approved).
-6. **Hook 2 uses the `Stop` trigger, not `PostTaskExec`**, unless a probe proves `PostTaskExec` reaches me. Reason: `PostTaskExec` has no documented exit-code effect, and I run tasks in chat, not through the task runner that would fire it. PRD G10 says "after task"; this changes it to "after each turn".
-7. **A few in-memory negative checks inside T-1** (rating 6, dangling segment id, title of 61 characters, a segment whose text differs from its paragraphs, unknown `schemaVersion` 2, `usage_counter` inside an export). They need no extra files. Without them the only proof that validators reject bad data is the one red run per test.
-8. **T-3 also greps the SQL for safety** (RLS enabled on every table, no `disable row level security`, no `using (true)`, no `security definer`). Same file, a second block of assertions.
-9. **`"type": "module"` in `package.json`** so `contract/*.js` is ESM everywhere. Verified in task 1 with `next build`; if Next objects, the contract files become `.mjs`.
-10. **`eslint-config-next` stays pinned but unused in Block 2's lint config** (correctness rules are listed by hand, so no style rules slip in). Block 3 may use its React rules; if it does not, it gets removed then.
+**Rulings (PRD v0.10, DEC-008 to DEC-010), all built into this design:**
+1. `SegmentRating.rating` is nullable. A `segment_rating` row means "used at this gig"; counts use rows and averages skip nulls.
+2. **Outlines are not deleted with a talk** (they can mix segments from several talks). No foreign key from `outline` to a talk, no cascade, no `outline_pick` table, no code-side delete. A pick whose segment is gone is valid data and renders as "removed" in a later block.
+3. **Version history principle (Block 4 decides the details):** unchanged segment text keeps its history; changed text starts a new segment linked to the old one. Block 2 adds no link column. If Block 4 needs one (for example `replaces_segment_id`), it arrives as a new migration; nothing is deployed before Block 8, so that is cheap. The Dana fixture avoids the question: all six gigs use version 2.
+4. **`Invite.onlyTalkId` is optional** (pick only from this talk). It lives inside the invite, so it needs no SQL column. The validator takes the speaker's talk ids and rejects an unknown one. `demo/sample-invite.json` leaves it out. A 14th ugly case covers an unknown talk id.
+5. `segment.text` equals its paragraphs joined by a blank line (`\n\n`); the validator checks it.
+6. Lengths are counted in code points. Invite caps: event 80, audience 60, timeOfDay 30.
+7. Hook 2 runs on `Stop` (G10 updated). The `PostTaskExec` probe from the first draft is dropped.
+8. T-1 has in-memory negative checks, T-3 has SQL safety greps, `"type": "module"` is used, `eslint-config-next` stays pinned but unused, and the isolation check is a throwaway script. `npm run build` joins CI in Block 3.
 
+**Small open points I decided and want confirmed (they follow from the rulings):**
+- **A saved outline whose `onlyTalkId` talk was later deleted** must not break an export. So `onlyTalkId` unknown is an **error** for a live invite (what the form sends) and only a **warning** `OUTLINE_TALK_REMOVED` inside a saved outline. Case 14 tests the error path against Dana's talks.
+- **A dangling pick is not an error** (ruling 2), so `outline.totalMinutes` is checked against the picked segments' minutes only when every pick resolves; otherwise the check is skipped. A removed segment's minutes are unknowable.
+- **No new ugly file for "removed pick"**: T-1 builds that case in memory from Dana's fixture. If you want a file for Block 3's renderer, say so and I add `15-outline-removed-pick.json`.
+- **`CHECKLIST.md` has one line Claude added** (Copy as script) that is uncommitted; I did not stage it.
 ## 1. What gets built, file by file
 
 Every code file starts with its Job line (B-7). Estimated sizes are under the 200-line review tripwire.
@@ -31,7 +35,7 @@ public/                             empty (scaffold's default images dropped)
 migrations/                         five SQL files (section 4)
 contract/                           limits.js, fields.js, problems.js, types.js, one validator per shape,
                                     refs.js, export-file.js, index.js (section 3)
-contract/fixtures/ugly/             15 case files + manifest.json (section 6)
+contract/fixtures/ugly/             16 case files + manifest.json (section 6)
 demo/dana-okafor.json               normal fixture (ExportFile shape)
 demo/sample-invite.json             Riverside Library Staff Day
 scripts/job-lines.mjs               library: find code files with a missing or wrong Job line
@@ -113,8 +117,8 @@ Nothing is added under `server/`, `lib/`, `ingest/` or `components/`: those belo
 | why | 120 |
 | gap topic | 60, at most 3 gaps |
 
-- **Shape rules beyond types:** `sourceKind` is `pptx`, `draft` or `both`; `origin` is `draft` or `slide:<n>` with n at least 1; dates are `YYYY-MM-DD`, timestamps are ISO 8601 UTC; `UsageCounter.count` is an integer at least 0 and `day` a UTC date.
-- **Cross-row checks (`refs.js`):** each foreign key resolves inside the export; a segment's paragraphs belong to its version, are unique, contiguous by `index` and non-empty; `segment.text` equals the joined paragraph text (decision 4); a gig's version belongs to its talk; each rating's gig and segment belong to the same talk; `outline.totalMinutes` equals the sum of the picked segments' minutes; every pick exists. Duplicate ids inside one table are errors.
+- **Shape rules beyond types:** `sourceKind` is `pptx`, `draft` or `both`; `origin` is `draft` or `slide:<n>` with n at least 1; dates are `YYYY-MM-DD`, timestamps are ISO 8601 UTC; `Invite.onlyTalkId`, when present, is a non-empty string, and `validateInvite(value, problems, path, ctx)` takes `ctx.talkIds` (a Set) and `ctx.saved` (true inside a saved outline): an unknown id is the error `UNKNOWN_ONLY_TALK`, or the warning `OUTLINE_TALK_REMOVED` when `ctx.saved`, and a present `onlyTalkId` with no `ctx.talkIds` is the error `MISSING_CONTEXT`; `UsageCounter.count` is an integer at least 0 and `day` a UTC date.
+- **Cross-row checks (`refs.js`):** each foreign key resolves inside the export; a segment's paragraphs belong to its version, are unique, contiguous by `index` and non-empty; `segment.text` equals the joined paragraph text (ruling 5); a gig's version belongs to its talk; each rating's gig and segment belong to the same talk; when every pick resolves, `outline.totalMinutes` equals the sum of the picked segments' minutes; a pick whose segment is gone is valid data, not an error (a later block shows it as "removed"); each saved outline's invite is validated with `ctx.saved`. Duplicate ids inside one table are errors.
 - **`ExportFile`:** `schemaVersion` 1 is current. Version 0 is recognized: it may lack `sources` and `owner.displayName`, gives a warning `OLDER_SCHEMA`, and still validates what is there. Anything above 1, or not a number, is an error. A `usageCounters` key anywhere in an export is an error (never exported).
 - **Fields registry (`fields.js`)** is the single list T-3 compares with SQL, for example `Talk: { table: 'talk', fields: ['id','ownerId','title','createdAt'] }`. Database-only columns (named, listed): `owner_id` on every table except `talk` where it is a shape field, and `created_at` where the shape has no `createdAt` (for example `paragraph`). `ExportFile` and `Invite` are not tables.
 
@@ -136,9 +140,9 @@ Nothing is added under `server/`, `lib/`, `ingest/` or `components/`: those belo
 - `paragraph(id, owner_id, version_id, index int check >=0, text, origin text check = 'draft' or ~ '^slide:[1-9][0-9]*$')`, `unique (version_id, index)`, `unique (id, owner_id)`, key `(version_id, owner_id)` to version, cascade.
 - `segment(id, owner_id, version_id, title check <=60, paragraph_ids uuid[] check cardinality>=1, text, minutes int check >=1, retired boolean default false, created_at)`, key to version, cascade. Existence and contiguity of `paragraph_ids` stay in code (an array cannot have a foreign key).
 - `gig(id, owner_id, talk_id, version_id, venue check<=60, date date, minutes check 1..240, audience check<=60, rating smallint check 1..5, note check<=280, created_at)`, keys `(talk_id, owner_id)` and `(version_id, owner_id)`, cascade.
-- `segment_rating(owner_id, gig_id, segment_id, rating smallint null check 1..5, created_at)`, primary key `(gig_id, segment_id)`, keys `(gig_id, owner_id)` and `(segment_id, owner_id)`, cascade (decision 1).
+- `segment_rating(owner_id, gig_id, segment_id, rating smallint null check 1..5, created_at)`, primary key `(gig_id, segment_id)`, keys `(gig_id, owner_id)` and `(segment_id, owner_id)`, cascade (ruling 1).
 - `source(id, owner_id, segment_id, title check<=60, citation check<=280, checked_on date, created_at)`, key to segment, cascade.
-- `outline(id, owner_id, invite jsonb, picks jsonb, gaps jsonb, total_minutes int check >=0, created_at)` with checks that `picks` and `gaps` are arrays and `jsonb_array_length(gaps) <= 3`. No link to a talk (decision 2).
+- `outline(id, owner_id, invite jsonb, picks jsonb, gaps jsonb, total_minutes int check >=0, created_at)` with checks that `picks` and `gaps` are arrays and `jsonb_array_length(gaps) <= 3`. No link to a talk and no cascade from a talk (ruling 2).
 - `usage_counter(day date, scope text, count integer check >=0, primary key (day, scope))`. No `owner_id`, no created column.
 
 **Indexes:** one on `owner_id` of each owner table and one on each foreign-key column group (`version(talk_id, owner_id)`, `paragraph(version_id, owner_id)`, `segment(version_id, owner_id)`, `gig(talk_id)`, `gig(version_id)`, `segment_rating(segment_id)`, `source(segment_id)`), beside the unique rules in R4.4.
@@ -158,7 +162,7 @@ Nothing is added under `server/`, `lib/`, `ingest/` or `components/`: those belo
 One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 2026-12-01T00:00:00Z, owner `{ id: "speaker-dana", displayName: "Dana Okafor" }`). Readable ids (`talk-001`, `ver-001-2`, `par-002-01`, `seg-002`, `gig-003`, `src-001`, `out-001`).
 
 - **Talk:** "Try It Small First" (invented title), `talk-001`.
-- **Versions:** v1: `ver-001-1`, `draft`, created 2026-01-12, with a few paragraphs, used at no gig (an older draft; this gives the diff something to compare). v2: `ver-001-2`, `both`, created 2026-04-18, the version all six gigs used (decision 3).
+- **Versions:** v1: `ver-001-1`, `draft`, created 2026-01-12, with a few paragraphs, used at no gig (an older draft; this gives the diff something to compare). v2: `ver-001-2`, `both`, created 2026-04-18, the version all six gigs used (ruling 3).
 - **Paragraphs of v2** carry the mockup's segment texts, split into two to four paragraphs per segment (origin `draft`, some `slide:3`), so each segment's `text` is the paragraphs joined by a blank line.
 - **Segments (v2)**, `minutes` as in the mockup (a speaker override of the word-count default):
 
@@ -172,7 +176,7 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 | seg-006 | Questions for the room | 4 | 003 | 3 | used, not in the sample outline |
 | seg-007 | The checklist on one index card | 3 | none | none | never used, shows "New" |
 | seg-008 | Why the first pilot was cancelled | 4 | 005 | 2 | retired |
-| seg-009 | Warm-up for a quiet room | 2 | 004 | null | used at a gig, no rating given (decision 1) |
+| seg-009 | Warm-up for a quiet room | 2 | 004 | null | used at a gig, no rating given (ruling 1) |
 
   Gig numbers follow the mockup list newest first: 001 Fresno Library (2026-11-12), 002 Oakland City Hall (2026-10-09), 003 Ventura College (2026-09-06), 004 Long Beach Library (2026-08-08), 005 Pasadena City Hall (2026-06-04), 006 Santa Barbara Library (2026-05-02). Gig minutes, audiences, ratings (5, 5, 4, 4, 3, 4) and notes copy the mockup exactly. No segment is about giving feedback, so that gap stays honest.
 - **Sources:** four, invented, `example.org` citations, `checkedOn` in 2026 (for example on seg-002 and seg-003 and two on seg-004).
@@ -188,7 +192,7 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 { "id": "01", "file": "01-zero-talks.json", "kind": "ExportFile",
   "purpose": "speaker with no talks", "outcome": "valid" }
 ```
-`outcome` is `valid`, `valid-with-warnings` (with `warnings: ["OLDER_SCHEMA"]`) or `not-an-export` (data kept as a fixture for a later block, with a `check` that names the one fact T-2 asserts).
+`outcome` is `valid`, `valid-with-warnings` (with `warnings: ["OLDER_SCHEMA"]`), `invalid` (with `errors: ["UNKNOWN_ONLY_TALK"]`) or `not-an-export` (data kept as a fixture for a later block, with a `check` that names the one fact T-2 asserts).
 
 | # | File | Kind | Outcome | What T-2 asserts besides the outcome |
 |---|---|---|---|---|
@@ -206,6 +210,7 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 | 11 | `11-reply-unknown-id.json` | ModelReply | not-an-export | parses as JSON; its segment id is not in Dana's fixture |
 | 12 | `12-reply-invalid-json.txt` | RawText | not-an-export | `JSON.parse` throws |
 | 13 | `13-export-schema-v0.json` | ExportFile | valid-with-warnings | warning `OLDER_SCHEMA` |
+| 14 | `14-invite-unknown-only-talk.json` | Invite | invalid | error `UNKNOWN_ONLY_TALK` when validated against `demo/dana-okafor.json` (manifest field `against`); the id is not any talk id in Dana's fixture |
 
 - **SlideText shape (case 9)** is `{ "slides": [ { "n": 1, "boxes": ["1"], "notes": "" } ] }`, the per-slide text boxes a reader would find. The binary `.pptx` comes with the reader in Block 4 (DEC-008).
 - Cases 11 and 12 are consumed by Block 5's verifier; Block 2 only stores them and proves they have the properties that make them useful.
@@ -217,9 +222,9 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 
 | Test | What it does | Red-once proof |
 |---|---|---|
-| T-1 `fixtures.test.mjs` | validates `demo/dana-okafor.json` and each manifest case with `valid` or `valid-with-warnings`; the in-memory negative checks of decision 7; the Dana checks of section 5 (tallies, usage counts, outline total) | set one gig's rating to 6 in the fixture |
-| T-2 `ugly-manifest.test.mjs` | every file in the folder is in the manifest and the reverse; each case yields its stated outcome; each case's one extra assertion (section 6) | rename one file, then restore |
-| T-3 `sql-columns.test.mjs` | parses `create table` blocks from `migrations/*.sql`; each column maps to a stored field in `fields.js` or a named database-only column and the reverse; a table exists for every table in `fields.js`; the safety greps of decision 8 | rename a column in one migration (before anything is applied or deployed) |
+| T-1 `fixtures.test.mjs` | validates `demo/dana-okafor.json` and each manifest case with `valid` or `valid-with-warnings`; the in-memory negative checks (requirements R7.6: rating 6, dangling segment id, 61-character title, changed segment text, `schemaVersion` 2, `usageCounters` key, an unknown `onlyTalkId` as error live and warning saved, a removed pick not an error); the Dana checks of section 5 (tallies, usage counts, outline total) | set one gig's rating to 6 in the fixture |
+| T-2 `ugly-manifest.test.mjs` | every file in the folder is in the manifest and the reverse; each case yields its stated outcome (`invalid` cases must produce exactly the listed error codes, using `against` for context); each case's one extra assertion (section 6) | rename one file, then restore |
+| T-3 `sql-columns.test.mjs` | parses `create table` blocks from `migrations/*.sql`; each column maps to a stored field in `fields.js` or a named database-only column and the reverse; a table exists for every table in `fields.js`; the SQL safety greps (requirements R7.7) | rename a column in one migration (before anything is applied or deployed) |
 | T-4 `job-line.test.mjs` | uses `scripts/job-lines.mjs` over the whole repo; fails for any code file (`.js .mjs .cjs .jsx .ts .tsx .sql .yml .yaml .sh`) outside the exempt list whose first line is not the right Job comment | delete one Job line |
 
 - **Job-line rule:** the first line, with a trailing `\r` ignored, must match `^// Job: .{10,}$` (JS and TS), `^-- Job: .{10,}$` (SQL), `^# Job: .{10,}$` (YAML and shell). Skipped folders: `node_modules`, `.next`, `.amplify`, `.git`, `design`, `.secrets`. Skipped files: `next-env.d.ts`, JSON and JSONC.
@@ -230,7 +235,6 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 
 - **Hook 1** `.kiro/hooks/block-scope.json`: `{ "version": "v1", "hooks": [ { "name": "Block scope at session start", "trigger": "SessionStart", "action": { "type": "command", "command": "node scripts/print-block.mjs" } } ] }`. `print-block.mjs` prints `docs/current-block.md` and nothing else; exit 0 sends stdout to the model (documented). **Evidence needs a fresh session**: after the hook exists, Shara opens a new chat and the first reply must quote the block heading from the hook output. I cannot start a session myself.
 - **Hook 2** `.kiro/hooks/job-line-check.json` on `Stop`: command `node scripts/check-job-lines.mjs`; on offenders it prints each file to stderr and exits 1 (documented: keeps the agent working with stderr as the reason, once per turn). On a clean repo it exits 0 silently.
-- **PostTaskExec probe:** before choosing `Stop`, one throwaway hook (not committed) on `PostTaskExec` echoes a marker, and I run one tiny spec task through the task runner (`invoke_sub_agent` with `specTask`). If the marker reaches me, hook 2 becomes `PostTaskExec` (PRD wording). If not, it stays on `Stop`. Either way the result goes into `KIRO-NOTES.md` and `docs/ARTICLE-NOTES.md`.
 - **Red-once:** add a code file with no Job line, end the turn, see hook 2 stop me with the file name, add the line, end the turn clean.
 - Both hooks are plain Node with no dependency, print no talk text or secrets, and are exempt-checked by T-4 like any code.
 
@@ -267,7 +271,7 @@ jobs:
 - `actions/checkout` v7.0.1 (Jul 20) and `actions/setup-node` v7.2.0 (Dec 2) are the newest releases at least 14 days old; both resolve to commit SHAs, not annotated tags.
 - No secrets, no write permission, no third-party action beyond these two.
 - **Red-once:** push a throwaway commit that removes a Job line; the run must fail in `npm test` (T-4); revert it; the run must pass. Run ids are recorded in `KIRO-NOTES.md`. `gh` is logged in with the `workflow` scope (verified), so I push the workflow myself.
-- `npm run build` is not in CI in Block 2 (not required by R10); it is run locally in task 1.
+- `npm run build` joins CI in Block 3 (ruling 8); in Block 2 it is run locally in task 1.
 
 ## 10. Order of work and commits
 
@@ -280,7 +284,7 @@ jobs:
 7. Ugly fixtures and manifest, T-2, red once (tick "Normal fixture" and "Ugly fixture").
 8. Job-line library, CLI, T-4, red once.
 9. Lint config, red once on each construct.
-10. Hooks (probe, hook 2, hook 1), red once for hook 2 (tick "Two Kiro hooks").
+10. Hooks (hook 2, hook 1), red once for hook 2 (tick "Two Kiro hooks").
 11. CI, red once (tick "CI: lint plus the Job-line test").
 12. Reviewer agent, fixes, PR, wait for Shara, then tick "Block 2 PR merged" in the merge commit.
 
@@ -295,9 +299,9 @@ One commit per numbered step, each with its CHECKLIST tick and any `docs/ARTICLE
 | Port 5432 clash with another project's container | stop it, note which in ARTICLE-NOTES |
 | Shell drops console output (seen twice in Block 1 and again in the pre-check) | one long command at a time, results in files |
 | SessionStart hook cannot be proven by me | Shara opens a fresh chat once; the evidence is my first reply quoting the hook text |
-| `PostTaskExec` never fires from chat tasks | `Stop` fallback, documented |
+| A saved outline's `onlyTalkId` talk is deleted later and breaks exports | warning `OUTLINE_TALK_REMOVED`, not an error (section 3) |
 | CRLF vs LF on Windows vs the Linux runner | scripts strip `\r`; no test compares raw bytes; `.gitattributes` unchanged |
-| Cross-version segment identity (decision 3) | out of scope for Block 2, flagged for Block 4 |
+| Cross-version segment identity (ruling 3) | out of scope for Block 2, flagged for Block 4 |
 | CI action tags move or SHAs are rewritten | SHAs recorded in this design; rechecked at Block 8 |
 | Local stack leftovers | `local stop` at the end of step 5; no `destroy` without your go |
 
