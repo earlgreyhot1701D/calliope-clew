@@ -27,7 +27,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Ugly fixture: every edge case in PRD G4
 - [x] Two Kiro hooks
 - [x] CI: lint plus the Job-line test
-- [ ] Block 2 PR merged
+- [x] Block 2 PR merged
 
 ## Phase 3: Corkboard screens
 - [ ] Shara approves the mock-to-build map and 4 extra screens

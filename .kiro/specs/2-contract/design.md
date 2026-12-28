@@ -236,6 +236,7 @@ One `ExportFile` in `demo/dana-okafor.json` (`schemaVersion` 1, `exportedAt` 202
 - **Hook 1** `.kiro/hooks/block-scope.json`: `{ "version": "v1", "hooks": [ { "name": "Block scope at session start", "trigger": "SessionStart", "action": { "type": "command", "command": "node scripts/print-block.mjs" } } ] }`. `print-block.mjs` prints `docs/current-block.md` and nothing else; exit 0 sends stdout to the model (documented). **Evidence needs a fresh session**: after the hook exists, Shara opens a new chat and the first reply must quote the block heading from the hook output. I cannot start a session myself.
 - **Hook 2** `.kiro/hooks/job-line-check.json` on `Stop`: command `node scripts/check-job-lines.mjs`; on offenders it prints each file to stderr and exits 1 (documented: keeps the agent working with stderr as the reason, once per turn). On a clean repo it exits 0 silently.
 - **Red-once:** add a code file with no Job line, end the turn, see hook 2 stop me with the file name, add the line, end the turn clean.
+- Hook 1 is not made to fail on purpose. Its evidence is that the first reply of a fresh chat quotes the heading it printed (ruled Dec 27).
 - Both hooks are plain Node with no dependency, print no talk text or secrets, and are exempt-checked by T-4 like any code.
 
 ## 9. CI (R10)
