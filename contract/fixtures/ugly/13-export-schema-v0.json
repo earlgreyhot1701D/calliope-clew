@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 0,
+  "exportedAt": "2026-01-05T00:00:00Z",
+  "owner": {
+    "id": "speaker-ugly"
+  },
+  "talks": [
+    {
+      "id": "talk-001",
+      "ownerId": "speaker-ugly",
+      "title": "A small talk",
+      "createdAt": "2026-03-01T17:00:00Z"
+    }
+  ],
+  "versions": [
+    {
+      "id": "ver-001-1",
+      "talkId": "talk-001",
+      "number": 1,
+      "createdAt": "2026-03-01T17:00:00Z",
+      "sourceKind": "draft",
+      "sourceText": "An older export."
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "par-001-1-00",
+      "versionId": "ver-001-1",
+      "index": 0,
+      "text": "An older export.",
+      "origin": "draft"
+    }
+  ],
+  "segments": [
+    {
+      "id": "seg-001",
+      "versionId": "ver-001-1",
+      "title": "Old segment",
+      "paragraphIds": [
+        "par-001-1-00"
+      ],
+      "text": "An older export.",
+      "minutes": 3,
+      "retired": false
+    }
+  ],
+  "gigs": [
+    {
+      "id": "gig-001",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Test Hall",
+      "date": "2026-05-01",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 4,
+      "note": "ok"
+    }
+  ],
+  "segmentRatings": [
+    {
+      "gigId": "gig-001",
+      "segmentId": "seg-001",
+      "rating": 4
+    }
+  ],
+  "outlines": []
+}

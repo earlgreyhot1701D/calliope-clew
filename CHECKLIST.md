@@ -24,7 +24,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] App scaffold at the repo root
 - [x] Data shapes and SQL migrations, owner-only access
 - [x] Normal fixture: sample speaker Dana Okafor
-- [ ] Ugly fixture: every edge case in PRD G4
+- [x] Ugly fixture: every edge case in PRD G4
 - [ ] Two Kiro hooks
 - [ ] CI: lint plus the Job-line test
 - [ ] Block 2 PR merged
