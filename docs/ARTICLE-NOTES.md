@@ -24,7 +24,7 @@ For the Builder Center article (500+ words, items a to g in docs/HACKATHON-RULES
 - Dec 20: I (Claude) added a Kiro sandbox settings file "for safety". It walled Kiro off from the AWS sign-in already on the machine, and Kiro kept reporting no credentials. Removed it. Lesson: don't add guardrails that block the tool's main job without testing them.
 - Dec 20: a doc edit was "saved" to the local folder but never landed, and Kiro caught it by re-reading the PRD. Lesson: verify the file on disk, not the tool's success message.
 - Dec 20: commits first went out as author "Kiro". Switched to Shara's own git identity so the repo shows who directed the build.
-- Dec 28, Block 2 pre-check: create-next-app can't run in a repo root that already has AGENTS.md, README and LICENSE. Kiro tested the scaffold in a throwaway temp folder first.
+- Dec 27, Block 2 pre-check: create-next-app can't run in a repo root that already has AGENTS.md, README and LICENSE. Kiro tested the scaffold in a throwaway temp folder first.
 - Dec 27, Block 2 pre-check (wrong turn): two long commands overlapped in the agent's shell, so one scaffold run started while another was deleting its folder. Result: a half-built folder, a locked log file and `npm` failing with ENOENT on `package.json`. The agent's shell also dropped console output several times, so results had to be written to a file and read back. Fix: run one long command at a time and read results from a file. Nothing in the repo was touched.
 
 ## Cost (item e)
@@ -48,4 +48,4 @@ For the Builder Center article (500+ words, items a to g in docs/HACKATHON-RULES
 - Dec 20: Block 1 closed PASS, spike app deleted the same night.
 - Dec 27: CHECKLIST.md added so Avanti Clew can track the build (54 items, 10 phases).
 - Dec 27: Block 2 starts. Throwaway local stack destroyed (`local destroy`, containers and database volume gone), temp folder deleted, branch `block-2-contract` created, the whole `spikes/` folder (45 tracked files) deleted in the first commit, and the "Docker running and Gen 3 local commands work" box ticked.
-- Dec 28: Block 2 pre-check. Docker Desktop up in 5 s; `local run` first pull was a 1.13 GB image (about 3 min); `local db lint` returned no issues, which closes the gap from the S2 deploy that skipped it.
+- Dec 27: Block 2 pre-check. Docker Desktop up in 5 s; `local run` first pull was a 1.13 GB image (about 3 min); `local db lint` returned no issues, which closes the gap from the S2 deploy that skipped it.

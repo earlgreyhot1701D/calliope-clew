@@ -58,7 +58,7 @@ Fixes to carry into the build:
 - Model id is `global.amazon.nova-2-lite-v1:0`: S4 ran the same six invites on `us.` and `global.` with the same pass count and the same picks in 5 of 6; `global.` is the only profile with an official price ($0.30 / $2.50 per 1M tokens). Trade-off: talk text may be processed in any AWS region, disclosed in G7 and the README.
 - The S2 preview app was deleted on Shara's go and verified gone.
 
-## DEC-008: Block 2 pre-check rulings (Dec 28)
+## DEC-008: Block 2 pre-check rulings (Dec 27)
 - Allowlist adds the scaffold files (`.gitignore`, `app/**`, `public/**`, `next.config.ts`, `tsconfig.json`, `next-env.d.ts`) and `docs/ARTICLE-NOTES.md`. Bare text-only `app/layout.tsx` and `app/page.tsx` allowed so Next builds.
 - Job line per language: `// Job:` JS/TS, `-- Job:` SQL, `# Job:` YAML and shell. Exempt JSON/JSONC, generated `next-env.d.ts`, `design/`.
 - `schemaVersion` 1 is current. The "older export" ugly fixture is version 0: recognized and flagged, never a crash.
