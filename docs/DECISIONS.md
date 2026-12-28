@@ -81,3 +81,11 @@ Fixes to carry into the build:
 - Never pad an outline to fill the time slot. Short with named gaps beats a stretch.
 - README must have a "How to use it" section (Shara, Dec 27).
 - Copy as script (Shara chose on a card, Dec 27): MUST 17, Block 5. Outline to clipboard and `.md`, segments in order with full text, gaps as "To write". Code only.
+
+## DEC-011: First-run value (Dec 27)
+- Dr. Kahlo's project review: the app gets smarter with gigs and ratings, but a new speaker starts with none, so value shows up late. Shara chose all four fixes on a card.
+- MUST 18 (Block 5): Build works with zero gigs; unrated segments picked on fit, labeled "New".
+- MUST 19 (Block 6): "How did it go?" on a saved outline opens Log a gig prefilled from it; per-segment stars optional. New optional field `Gig.outlineId` (additive migration in Block 6).
+- MUST 20 (Block 6): in-app return nudge for a passed gig date with no linked gig. No email, no notifications.
+- MUST 21 (Block 4): "Given this before? Log those gigs" on the Add a talk confirm screen.
+- All four are code only, no model calls.

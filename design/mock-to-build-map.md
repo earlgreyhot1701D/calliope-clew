@@ -47,7 +47,9 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 | Stub: venue, date, minutes, audience | data | |
 | Stub: "5/5 · Laughed at the printer story." | data | **Fix:** tally marks instead of "5/5" text |
 | Stub number "No. 01486" | data | Sequential per speaker |
-| (missing) "Log a gig" | add | Addition: `gig.html`. Reached from a "Log a gig" tape on this screen |
+| (missing) "Log a gig" | add | Addition: `gig.html`. Reached from a "Log a gig" tape on this screen, and (v0.11) from a "How did it go?" stamp on a saved outline, which opens it prefilled: event, audience, minutes, and the picked segments with optional one-tap stars |
+| (missing) Return nudge | add (MUST 20) | A tag-tape note at the top of the board on open: "You gave <event> on <date>. How did it land?" with a "Log it" link and an "x". Shows once per outline |
+| (missing) Backfill on upload | add (MUST 21) | On the Add a talk confirm screen, a pencil link "Given this before? Log those gigs" opening small venue + date rows, ratings optional |
 | (missing) Empty state | add | One blank stub on the string: "No gigs yet. Log your first one." |
 
 ## One segment (Desktop_segment, Mobile_segment, Mobile_back)

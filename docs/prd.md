@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.10 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.11 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -103,6 +103,10 @@ One document, gated sections. A closed gate is not reopened. If later work confl
 15. **About link** to clewlabs.org, always visible (Shara's standing rule).
 16. **Mobile first, desktop friendly,** matching the mockup at 390px and 1440px.
 17. **Copy as script (v0.10, Shara chose Dec 27).** On Build a talk, one button copies the outline to the clipboard and offers a `.md` download: invite line, then each segment in order with its title, minutes, full text and why, then each gap as "To write: <topic>", then the total. Built by code from the saved outline, no model call. This is the handoff to whatever the speaker uses to make the next slide file. Making a slide file directly is not in v1. **How the speaker finds it:** a second, smaller stamp beside "Save this outline", shown once an outline is built (demo mode too, no save needed), with "or download .md" under it. A tag-tape note confirms "Copied. Paste it into your notes or slide tool. Gaps say To write." If the clipboard is blocked, the note says so and offers the download. The README's How to use it and the judge path (step 2) mention it.
+18. **Useful on day one (v0.11, Shara chose Dec 27).** "Build a talk" works right after the first upload with zero gigs: unrated segments are picked on fit alone and carry a "New" label. Ratings refine picks later; they are never required. *(Block 5)*
+19. **Prefilled gig log from an outline (v0.11).** A saved outline has a "How did it go?" button that opens Log a gig already filled from the outline: venue (event), audience, minutes, and the picked segments listed for optional one-tap stars. The speaker adds the overall rating and an optional note. Target: under 30 seconds. Stored as `Gig.outlineId` (optional). *(Block 6)*
+20. **Return nudge (v0.11).** No email or notifications. On opening the app, if a saved outline's gig date has passed and no gig is linked to it, a tag-tape note says "You gave <event> on <date>. How did it land?" and opens the prefilled form. Dismissible; shows once per outline. Deterministic, code only. *(Block 6)*
+21. **Backfill on upload (v0.11).** The Add a talk confirm screen offers "Given this before? Log those gigs": venue and date per row, ratings optional, confirm before save. History starts the moment a talk is added. *(Block 4)*
 
 ### STUB (comment with implementation notes, not half-built)
 - PDF upload (pdf.js text layer, same pipeline as .pptx)
@@ -165,7 +169,7 @@ Block 2. Backend and UI both build against these shapes. A layout that survives 
 | `Version` | `id`, `talkId`, `number`, `createdAt`, `sourceKind` (pptx, draft, both), `sourceText` (normalized, max 100,000 characters, same as the G6 draft cap) |
 | `Paragraph` | `id`, `versionId`, `index`, `text`, `origin` (slide n, draft) |
 | `Segment` | `id`, `versionId`, `title`, `paragraphIds` (contiguous), `text` (joined by code), `minutes` (default = word count / 130 words per minute, rounded up, minimum 1; the speaker can change it), `retired` |
-| `Gig` | `id`, `talkId`, `versionId`, `venue`, `date`, `minutes`, `audience`, `rating` (1 to 5), `note` |
+| `Gig` | `id`, `talkId`, `versionId`, `venue`, `date`, `minutes`, `audience`, `rating` (1 to 5), `note`, `outlineId` (optional, v0.11: the outline this gig was built from; set by the prefilled log) |
 | `SegmentRating` | `gigId`, `segmentId`, `rating` (1 to 5, or null). A row means "this segment was used at this gig"; null means used but not rated. "Used at N gigs" counts rows; averages skip nulls |
 | `Source` | `id`, `segmentId`, `title`, `citation`, `checkedOn` |
 | `Invite` | `event` (max 80), `minutes` (5 to 120), `audience` (max 60), `timeOfDay` (max 30), `notes` (free text, max 1,000 characters), `onlyTalkId` (optional: pick only from this one talk). All caps count characters (code points), as Postgres does |
@@ -307,9 +311,9 @@ Every Kiro prompt: read-only pre-check, summary, its own numbered suggestions, t
 | 1 | Spikes S2 to S6 (below) | discard | Spike | none |
 | 2 | Data contract, normal + ugly fixtures, migrations, the 2 hooks, CI lint + Job-line test | promote | Working | fixture validation + Job-line test (proved red once) |
 | 3 | Static corkboard screens from the mockup against fixtures | promote | Working | side-by-side screenshots |
-| 4 | Add a talk: readers, M1, verify, confirm, versions, diff | promote | Working | reader edge cases + M1 verifier |
-| 5 | Build a talk: filter (incl. `onlyTalkId`), M2, verify, fit, gaps, fallback, Copy as script; `us.` vs `global.` profile decided from the S4 comparison | promote | Full | M2 verifier (fence strip, object-only gaps), fallback, golden set |
-| 6 | Memory, segment detail, gigs, ratings, sources | promote | Working | happy path + ugly fixture render |
+| 4 | Add a talk: readers, M1, verify, confirm, versions, diff, backfill gigs on upload (MUST 21) | promote | Working | reader edge cases + M1 verifier |
+| 5 | Build a talk: filter (incl. `onlyTalkId`), M2, verify, fit, gaps, fallback, Copy as script, day-one picks with "New" labels (MUST 18); `us.` vs `global.` profile decided from the S4 comparison | promote | Full | M2 verifier (fence strip, object-only gaps), fallback, golden set |
+| 6 | Memory, segment detail, gigs, ratings, sources, prefilled gig log from an outline + `gig.outline_id` migration (MUST 19), return nudge (MUST 20) | promote | Working | happy path + ugly fixture render |
 | 7 | Demo mode, sign-in, export, rate limits, 11-point pass | promote | Full | auth boundary, rate limit, export round trip; auth test results written to a file (shell drops output when a password env var is set) |
 | 8 | Production deploy, keep-alive (clean test first: 15 min idle, one data read, check LastUsedAt), README, license, cold-browser reality check | promote | Full | one product-promise test on the live URL |
 
@@ -373,6 +377,7 @@ Full register in `docs/RISKS.md`. Top five:
 | D-D | Per-segment ratings at each gig | MUST, optional to fill in (decided Dec 20) |
 
 ## Changelog
+- v0.11, Dec 27 2026: Dr. Kahlo found the value shows up late (memory apps die from data entry). Shara chose all four first-run fixes: MUST 18 day-one picks, 19 prefilled gig log from an outline (`Gig.outlineId`), 20 return nudge, 21 backfill on upload.
 - v0.10, Dec 27 2026: Shara asked what happens when talks don't relate. Added flow 8 (unrelated talks: every pick's why must tie to the invite; optional `Invite.onlyTalkId` filter in code), no padding to fill time, zero-fit result stated, README gets a How to use it section. MUST 17 Copy as script (Markdown handoff to the next deck, no model call).
 - v0.9, Dec 27 2026: Block 2 design rulings. `SegmentRating.rating` nullable (row = used). Outlines survive a talk delete; missing picks show "removed". Version history principle for Block 4. Invite caps (event 80, audience 60, timeOfDay 30), code-point counting. Job-line hook on `Stop`.
 - v0.8, Dec 27 2026: G4 adds `ExportFile.owner { id, displayName }`, schemaVersion 0/1, the caps G4 didn't name, the talk-delete cascade rule, and readable fixture ids (Kiro's Block 2 requirements assumptions, approved).

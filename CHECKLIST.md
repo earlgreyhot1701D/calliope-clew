@@ -42,11 +42,13 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [ ] Draft reader (paste or .md)
 - [ ] Model proposes segments, code checks every one word for word
 - [ ] Confirm before save, versions, what changed
+- [ ] Backfill past gigs on upload
 - [ ] Block 4 PR merged
 
 ## Phase 5: Build a talk
 - [ ] First live global. Nova call from the deployed app
 - [ ] Picks verified, time fit, honest gaps
+- [ ] Day-one picks with zero gigs ("New" labels)
 - [ ] Fallback when the model fails
 - [ ] Copy as script: outline to clipboard and .md for the next deck
 - [ ] Golden set of 6 invites passes
@@ -54,6 +56,8 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 
 ## Phase 6: Memory
 - [ ] Gigs, ratings per segment, sources
+- [ ] "How did it go?" prefilled gig log from an outline
+- [ ] Return nudge for a passed gig date
 - [ ] Block 6 PR merged
 
 ## Phase 7: Demo mode, sign-in, export
