@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Job line check at the end of each turn",
+      "trigger": "Stop",
+      "timeout": 30,
+      "description": "Runs the Job-line check when the agent ends its turn. Exit 1 with the file names keeps the agent working until every code file starts with its Job comment.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/check-job-lines.mjs"
+      }
+    }
+  ]
+}

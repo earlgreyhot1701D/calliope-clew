@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block scope at session start",
+      "trigger": "SessionStart",
+      "timeout": 30,
+      "description": "Prints docs/current-block.md at the start of every session so the block scope, tier and file allowlist are in context.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/print-block.mjs"
+      }
+    }
+  ]
+}
