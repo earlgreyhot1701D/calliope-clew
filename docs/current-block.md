@@ -4,7 +4,7 @@
 
 Scope (PRD G4 and G11 row 2): the app scaffold at the repo root (from the Amplify skill, no deploy), the shapes in `contract/`, the normal and ugly fixtures, the SQL migrations, the two Kiro hooks, and CI (correctness lint + the `// Job:` line test). Block 1's `spikes/` folder is deleted in the first commit.
 
-File allowlist: `.kiro/specs/2-contract/**`, `contract/**`, `demo/**`, `migrations/**`, `amplify.jsonc`, the scaffold files the Amplify skill generates at the root (`.gitignore`, `app/**`, `public/**`, `next.config.ts`, `tsconfig.json`, `next-env.d.ts`, `eslint.config.mjs`; not its README.md or AGENTS.md), `package.json` and its lockfile, the ESLint config, `scripts/**`, `tests/**`, `.kiro/hooks/**`, `.github/workflows/**`, `spikes/**` (delete only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `CHECKLIST.md` (tick boxes only), `docs/COSTS.md`, `docs/current-block.md`, git metadata.
+File allowlist: `.kiro/specs/2-contract/**`, `contract/**`, `demo/**`, `migrations/**`, `amplify.jsonc`, the scaffold files the Amplify skill generates at the root (`.gitignore`, `app/**`, `public/**`, `next.config.ts`, `tsconfig.json`, `next-env.d.ts`, `eslint.config.mjs`; not its README.md or AGENTS.md), `package.json` and its lockfile, `.nvmrc` (Node 24.11.1, matching CI), the ESLint config, `scripts/**`, `tests/**`, `.kiro/hooks/**`, `.github/workflows/**`, `spikes/**` (delete only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `CHECKLIST.md` (tick boxes only), `docs/COSTS.md`, `docs/current-block.md`, git metadata.
 
 Allowed: a bare `app/layout.tsx` and `app/page.tsx` with plain text and no styling, only so Next builds. Not a screen.
 
