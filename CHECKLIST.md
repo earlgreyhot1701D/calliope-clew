@@ -20,13 +20,13 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Spike preview deleted, Block 1 closed
 
 ## Phase 2: Data foundation
-- [ ] Docker running and Gen 3 local commands work
-- [ ] App scaffold at the repo root
-- [ ] Data shapes and SQL migrations, owner-only access
-- [ ] Normal fixture: sample speaker Dana Okafor
-- [ ] Ugly fixture: every edge case in PRD G4
-- [ ] Two Kiro hooks
-- [ ] CI: lint plus the Job-line test
+- [x] Docker running and Gen 3 local commands work
+- [x] App scaffold at the repo root
+- [x] Data shapes and SQL migrations, owner-only access
+- [x] Normal fixture: sample speaker Dana Okafor
+- [x] Ugly fixture: every edge case in PRD G4
+- [x] Two Kiro hooks
+- [x] CI: lint plus the Job-line test
 - [ ] Block 2 PR merged
 
 ## Phase 3: Corkboard screens
@@ -48,6 +48,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [ ] First live global. Nova call from the deployed app
 - [ ] Picks verified, time fit, honest gaps
 - [ ] Fallback when the model fails
+- [ ] Copy as script: outline to clipboard and .md for the next deck
 - [ ] Golden set of 6 invites passes
 - [ ] Block 5 PR merged
 

@@ -1,0 +1,18 @@
+// Job: Validate one Gig row (where, when, how long, who, how it landed) without throwing.
+import { checkDate, checkInt, checkShape, checkString } from './check.js';
+import { LIMITS } from './limits.js';
+
+const FIELDS = ['id', 'talkId', 'versionId', 'venue', 'date', 'minutes', 'audience', 'rating', 'note'];
+
+export function validateGig(value, problems, path = 'gig') {
+  if (!checkShape(value, problems, path, FIELDS, FIELDS)) return;
+  checkString(value.id, problems, `${path}.id`, { max: LIMITS.id });
+  checkString(value.talkId, problems, `${path}.talkId`, { max: LIMITS.id });
+  checkString(value.versionId, problems, `${path}.versionId`, { max: LIMITS.id });
+  checkString(value.venue, problems, `${path}.venue`, { max: LIMITS.venue });
+  checkDate(value.date, problems, `${path}.date`);
+  checkInt(value.minutes, problems, `${path}.minutes`, { min: LIMITS.gigMinutesMin, max: LIMITS.gigMinutesMax });
+  checkString(value.audience, problems, `${path}.audience`, { max: LIMITS.gigAudience });
+  checkInt(value.rating, problems, `${path}.rating`, { min: LIMITS.ratingMin, max: LIMITS.ratingMax });
+  checkString(value.note, problems, `${path}.note`, { min: 0, max: LIMITS.gigNote });
+}

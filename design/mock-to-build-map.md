@@ -31,6 +31,7 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 | Tape and pin variations per card | keep | |
 | Pencil sum "4 + 6 + 5 + 3 + 5 = 23 min" | data | Code sums |
 | "Save this outline" stamp + confirm dialog | keep | Dialog text: real counts. Demo: "in this browser" |
+| (missing) Copy as script | add (PRD MUST 17) | A second, smaller stamp beside "Save this outline": **"Copy as script"**, with a pencil link under it, "or download .md". Shows only after an outline is built; works in demo mode and without saving. On click, a tag-tape note: "Copied. Paste it into your notes or slide tool. Gaps say To write." Announced to screen readers (live region). If the clipboard is blocked, the note says so and the .md download is the fallback, never a silent fail |
 | Tally hover shows "5/5" | drop | Use a visually hidden "5 of 5" label instead (a11y.md) |
 | (missing) Fallback state | add | Tape banner "Picked by rating..." (addition: `invite.html`) |
 | (missing) Loading state | add | Cards fade in one by one; "Pinning your cards..." on the tag tape; reduced-motion: no animation |

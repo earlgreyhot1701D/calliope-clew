@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T00:00:00Z",
+  "owner": {
+    "id": "speaker-ugly",
+    "displayName": "Ugly Case"
+  },
+  "talks": [
+    {
+      "id": "talk-001",
+      "ownerId": "speaker-ugly",
+      "title": "A small talk",
+      "createdAt": "2026-03-01T17:00:00Z"
+    }
+  ],
+  "versions": [
+    {
+      "id": "ver-001-1",
+      "talkId": "talk-001",
+      "number": 1,
+      "createdAt": "2026-03-01T17:00:00Z",
+      "sourceKind": "draft",
+      "sourceText": "The story everyone asks for."
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "par-001-1-00",
+      "versionId": "ver-001-1",
+      "index": 0,
+      "text": "The story everyone asks for.",
+      "origin": "draft"
+    }
+  ],
+  "segments": [
+    {
+      "id": "seg-001",
+      "versionId": "ver-001-1",
+      "title": "Used everywhere",
+      "paragraphIds": [
+        "par-001-1-00"
+      ],
+      "text": "The story everyone asks for.",
+      "minutes": 3,
+      "retired": false
+    }
+  ],
+  "gigs": [
+    {
+      "id": "gig-001",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 1",
+      "date": "2026-01-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 3,
+      "note": "ok"
+    },
+    {
+      "id": "gig-002",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 2",
+      "date": "2026-02-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 4,
+      "note": "ok"
+    },
+    {
+      "id": "gig-003",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 3",
+      "date": "2026-03-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 5,
+      "note": "ok"
+    },
+    {
+      "id": "gig-004",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 4",
+      "date": "2026-04-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 3,
+      "note": "ok"
+    },
+    {
+      "id": "gig-005",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 5",
+      "date": "2026-05-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 4,
+      "note": "ok"
+    },
+    {
+      "id": "gig-006",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 6",
+      "date": "2026-06-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 5,
+      "note": "ok"
+    },
+    {
+      "id": "gig-007",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 7",
+      "date": "2026-07-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 3,
+      "note": "ok"
+    },
+    {
+      "id": "gig-008",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 8",
+      "date": "2026-08-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 4,
+      "note": "ok"
+    },
+    {
+      "id": "gig-009",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 9",
+      "date": "2026-09-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 5,
+      "note": "ok"
+    },
+    {
+      "id": "gig-010",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 10",
+      "date": "2026-10-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 3,
+      "note": "ok"
+    },
+    {
+      "id": "gig-011",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 11",
+      "date": "2026-11-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 4,
+      "note": "ok"
+    },
+    {
+      "id": "gig-012",
+      "talkId": "talk-001",
+      "versionId": "ver-001-1",
+      "venue": "Venue 12",
+      "date": "2026-12-10",
+      "minutes": 25,
+      "audience": "Test audience",
+      "rating": 5,
+      "note": "ok"
+    }
+  ],
+  "segmentRatings": [
+    {
+      "gigId": "gig-001",
+      "segmentId": "seg-001",
+      "rating": 3
+    },
+    {
+      "gigId": "gig-002",
+      "segmentId": "seg-001",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-003",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-004",
+      "segmentId": "seg-001",
+      "rating": 3
+    },
+    {
+      "gigId": "gig-005",
+      "segmentId": "seg-001",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-006",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-007",
+      "segmentId": "seg-001",
+      "rating": 3
+    },
+    {
+      "gigId": "gig-008",
+      "segmentId": "seg-001",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-009",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-010",
+      "segmentId": "seg-001",
+      "rating": 3
+    },
+    {
+      "gigId": "gig-011",
+      "segmentId": "seg-001",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-012",
+      "segmentId": "seg-001",
+      "rating": 5
+    }
+  ],
+  "sources": [],
+  "outlines": []
+}

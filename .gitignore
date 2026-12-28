@@ -13,3 +13,10 @@ secrets/
 Thumbs.db
 *.log
 .amplify/
+
+# Next.js and Amplify (merged from the scaffold, Block 2)
+/build
+*.tsbuildinfo
+next-env.d.ts
+.secrets/
+/amplify.local.json

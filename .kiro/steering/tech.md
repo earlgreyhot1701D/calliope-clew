@@ -23,3 +23,7 @@ Rules:
 - Production deploys only on Shara's instruction. Preview first, always.
 - Tier for each block is in `docs/current-block.md`; rules in `rigor.md`.
 - DO NOT refactor code outside the current task.
+
+## Next.js writes to AGENTS.md (found Block 2)
+
+Next 16 appends its own agent instructions to `AGENTS.md` during `next dev` and `next build`. `next.config.ts` sets `agentRules: false` and `experimental.agentUpgrade: false` to stop it. Never remove those two settings, and check `git status` for `AGENTS.md` after any Next upgrade.
