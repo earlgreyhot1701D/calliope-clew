@@ -67,3 +67,17 @@ Fixes to carry into the build:
 - Pins approved as listed in Kiro's pre-check (next 16.5.1, adapter 1.1.0, @types/react 19.3.3, @types/node 24.19.5, eslint 10.17.0, typescript 5.9.3).
 - Added test: every SQL column maps to a shape field (catches contract drift). Plain JS + JSDoc validators, no zod.
 - Recaps stay detailed (Shara: "let's keep them detailed"), and article findings go in `docs/ARTICLE-NOTES.md`.
+
+## DEC-009: Block 2 design rulings (Dec 27)
+- `SegmentRating.rating` is nullable. A row records "used at this gig"; the rating is optional. Counts use rows, averages skip nulls.
+- Outlines are not deleted with a talk. They can mix segments from several talks, so wiping them would lose the speaker's other picks. A pick whose segment is gone renders as "removed" (the same unknown-id path the verifier already has). No `outline_pick` table, no code-side delete.
+- Version history principle, details in Block 4: unchanged segment text keeps its history; changed text starts a new segment linked to the old one.
+- Invite caps: event 80, audience 60, timeOfDay 30. All caps count code points.
+- Job-line hook runs on `Stop` (end of each turn). G10 updated.
+- Approved as designed: `segment.text` equals its paragraphs joined by a blank line (validator checks it), negative cases inside T-1, SQL safety greps in T-3, `"type": "module"`, `eslint-config-next` pinned but unused for now, isolation check as a throwaway script (reusable test in Block 7). `npm run build` joins CI in Block 3.
+
+## DEC-010: Unrelated talks and the README (Dec 27)
+- Shara asked: what if the talks don't relate? Two cases. (1) The invite fits nothing: zero cards plus named gaps (already in the ugly fixture and golden set). (2) The speaker's talks are on unrelated subjects: the picker draws from all talks by default, each pick's "why" must tie it to this invite, and an optional "Only from" talk filter (`Invite.onlyTalkId`) narrows candidates in code before the model sees them.
+- Never pad an outline to fill the time slot. Short with named gaps beats a stretch.
+- README must have a "How to use it" section (Shara, Dec 27).
+- Copy as script (Shara chose on a card, Dec 27): MUST 17, Block 5. Outline to clipboard and `.md`, segments in order with full text, gaps as "To write". Code only.
