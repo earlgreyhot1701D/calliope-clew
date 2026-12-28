@@ -90,9 +90,9 @@ Docker Desktop must be running. If port 5432 clashes with another project's cont
 
 ## Step 12: Review, notes and PR (R11)
 
-- [ ] T12.1 Run the reviewer agent against `requirements.md`, `design.md` and the PRD. Fix every blocker in a separate commit. Evidence: the reviewer's PASS.
-- [ ] T12.2 Write the Block 2 section in `KIRO-NOTES.md`: pins used, red-once evidence for every guard, isolation result, `usage_counter` finding, hook finding, and the three checkpoint answers (passed, leftovers, toward the done line). Update `docs/COSTS.md` only if money was spent (none expected).
-- [ ] T12.3 Open the pull request from `block-2-contract` with a summary and the evidence list. **[Shara]** reviews and merges.
+- [x] T12.1 Run the reviewer agent against `requirements.md`, `design.md` and the PRD. Fix every blocker in a separate commit. Evidence: the reviewer's PASS.
+- [x] T12.2 Write the Block 2 section in `KIRO-NOTES.md`: pins used, red-once evidence for every guard, isolation result, `usage_counter` finding, hook finding, and the three checkpoint answers (passed, leftovers, toward the done line). Update `docs/COSTS.md` only if money was spent (none expected).
+- [x] T12.3 Open the pull request from `block-2-contract` with a summary and the evidence list. **[Shara]** reviews and merges.
 - [ ] T12.4 After the merge: tick **"Block 2 PR merged"** in a small commit on `main`, delete the branch locally and on GitHub, and update `docs/current-block.md` only if Claude has not.
 
 ## Evidence index (where each requirement is proven)
@@ -122,4 +122,4 @@ Docker Desktop must be running. If port 5432 clashes with another project's cont
 Done and committed through step 9 (`9aee9c3`), plus T10.1 (`scripts/print-block.mjs` and the `SessionStart` hook file). Deviations from the design, all recorded in `KIRO-NOTES.md`:
 - `contract/check.js` was added (shared primitive checks). Migration 6 `index_segment_rating_gig` was added after `local db lint` flagged an unindexed foreign key (six migration files, not five). The ugly set is 15 case files plus `manifest.json` (not 16 case files). `next.config.ts` sets `agentRules: false` and `experimental.agentUpgrade: false` because `next dev` appended text to `AGENTS.md`. Lint gained string-timer selectors after the red-once run missed `setTimeout('...')`. `local db lint` always reports one intended warning (`no_api_grant` on `usage_counter`), so R4.9 now reads "no findings except the intended `usage_counter` warning" (Claude, reworded).
 
-**Resume here (fresh chat needed):** hooks created mid-session only become active at the next session start, so T10.2 and T10.3 happen together in a new chat: (1) the first reply quotes the block heading printed by the `SessionStart` hook, (2) hook 2 red once: add a code file with no Job line, end the turn, show the `Stop` hook keeping the agent working with the file name, add the Job line (or delete the file), end the turn clean. Then tick "Two Kiro hooks", tick T10.2 and T10.3, commit, and continue with step 11 (CI) and step 12 (review, notes, PR).
+**Status (Dec 27 2026):** steps 1 to 11 are done and ticked. Hooks were proved in a fresh chat (T10.2, T10.3) and CI is green with a red-once run (T11). Step 12 is in progress: reviewer run, closing notes written, PR #1 open as a draft for Shara.

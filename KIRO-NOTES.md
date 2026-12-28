@@ -246,12 +246,11 @@ Surprises for the article:
 - Hand checks: `node scripts/check-job-lines.mjs` exits 0 and prints nothing on the clean tree (and exits 1 naming the file in the T-4 red run); `npm test` exit 0 (23 pass); `npm run lint` exit 0.
 - **Still to do in a fresh chat (T10.2 and T10.3):** quote the heading from the `SessionStart` hook output in the first reply; show hook 2 stopping a turn that leaves a code file without a Job line, then ending clean. "Two Kiro hooks" stays unticked until both are shown.
 ### Block 2 deviations from the design (Dec 27 2026, recorded at Claude's request)
-- **15 case files plus manifest.json** in contract/fixtures/ugly/ (the design said 16 case files; the manifest is the sixteenth file, not a case).
-- **Migration 6 index_segment_rating_gig** added after local db lint flagged the unindexed foreign key segment_rating_gig_id_owner_id_fkey. Six migration files, not five.
-- **contract/check.js** added: shared primitive checks used by the validators, not in the design's file list.
-- **R4.9 reworded** (Claude): local db lint returns "no findings except the intended usage_counter warning" (
-o_api_grant).
-- **.nvmrc** (Node 24.11.1) added to the allowlist and the repo.
+- **15 case files plus `manifest.json`** in `contract/fixtures/ugly/` (the design said 16 case files; the manifest is the sixteenth file, not a case).
+- **Migration 6 `index_segment_rating_gig`** added after `local db lint` flagged the unindexed foreign key `segment_rating_gig_id_owner_id_fkey`. Six migration files, not five.
+- **`contract/check.js`** added: shared primitive checks used by the validators, not in the design's file list.
+- **R4.9 reworded** (Claude): `local db lint` returns "no findings except the intended `usage_counter` warning" (`no_api_grant`).
+- **`.nvmrc`** (Node 24.11.1) added to the allowlist and the repo.
 ### Step 10 (part 2, Dec 27 2026): hooks proved in a fresh session, T10.2 and T10.3 done
 - **T10.3:** the first reply of the fresh chat said: "The first heading line the SessionStart hook printed was `# Current block`" (followed by the Block 2 title line). The hook output reached the agent before the first message.
 - **T10.2 red once:** `scripts/hook-test-offender.mjs` (`export const offender = 1;`, no Job line) was left in the tree; by hand the CLI exited 1. The turn ended; the Stop hook returned `Job line missing or wrong in 1 file(s): scripts/hook-test-offender.mjs: first line must be "// Job: <one sentence>"` and the agent kept working. A Job line was added, the CLI exited 0, the file was deleted and the CLI still exits 0. The clean end of a turn is silent, so it is shown by the absence of a further hook message after this block's final reply.
@@ -263,3 +262,27 @@ o_api_grant).
 - **Finding:** a push to a feature branch does not trigger the workflow (it runs on `pull_request` and pushes to `main`). Instead of changing the triggers, draft PR #1 was opened so CI runs on every push to the branch.
 - Green: run 52211483229 (lint and 23 tests, 30 s). **Red once:** throwaway commit `cb6ae48` deleted the first line of `contract/limits.js`; run 52211603734 failed in `Run npm test` with `file: 'contract/limits.js', reason: first line must be ...`. Reverted in `803d6b2`; run 52212017661 green. Both commits stay in the branch history.
 
+
+## Block 2 closing notes (T12.2, Dec 27 2026, Pacific)
+
+**Pins:** next and eslint-config-next 16.5.1, react and react-dom 19.3.1, @types/react 19.3.3, @types/react-dom 19.3.0, @types/node 24.19.5, typescript 5.9.3, eslint 10.17.0, typescript-eslint 8.75.0, the five `@aws-amplifygen3` packages 1.1.0 or 1.0.0 as in `package.json`. No `^` or `~`. Node 24.11.1 in `.nvmrc` and CI.
+
+**Red once, per guard:**
+- T-1 fixtures: a gig rating set to 6 failed with `TOO_LARGE`.
+- T-3 SQL columns: `paragraph_ids` renamed in a migration, failed with the missing and extra column.
+- T-2 ugly manifest: `10-injection-draft.md` renamed, failed with 3 failures.
+- T-4 Job line: the first line of `contract/limits.js` deleted, failed locally and again in CI (run 52211603734).
+- Lint: nine banned constructs, eight caught first time, the string timer gap fixed and re-proved.
+- Hook 2 (`Stop`): a file with no Job line made the hook name it and keep the agent working.
+- Hook 1 (`SessionStart`): not failed on purpose. Its evidence is that the first reply of the fresh chat quoted the heading it printed.
+- CI: red run 52211603734, green runs 52211483229 and 52212017661.
+
+**Isolation:** two users, nine tables, B sees 0 rows, the unsigned client gets 42501, forged `owner_id` and cross-owner child inserts are refused (step 5).
+**`usage_counter`:** locally the admin client can read and write it with no grant; deployed behaviour is unverified (Block 7).
+**Hook finding:** hooks created in a session only start at the next session start, so the proof needed a second chat. `PostTaskExec` was not used.
+**Reviewer (T12.1):** provisional PASS, no blockers. It had no shell, so it did not run tests. Findings handled: stale "Resume here" text in `tasks.md` fixed, stray line break in these notes fixed, this closing section added. Findings left for Shara: draft PR opened before the review (needed so CI would run), `STATUS.md`, `prompts/` and `cache/` are not on the allowlist but this branch did not change them (checked with `git diff --name-only origin/main...HEAD`), `design/mock-to-build-map.md` changed in Claude's commit `97bc6b3` (not mine), `@aws-amplifygen3/adapter-nextjs` sits in `devDependencies` and must be checked before the Block 8 deploy, `eslint-config-next` is installed but unused.
+
+**Checkpoint answers:**
+1. Passed or failed: PASS, pending Shara's review.
+2. Anything from a spike still here: no. `spikes/` has 0 tracked files; the one spike carry-over is the Nova behaviour memory, which is notes only.
+3. Moves toward the done line: yes. Block 3 can build screens on a validated contract, a Postgres schema with owner-only access, a normal and an ugly fixture, and a CI that fails on a missing Job line.
