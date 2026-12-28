@@ -48,6 +48,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [ ] First live global. Nova call from the deployed app
 - [ ] Picks verified, time fit, honest gaps
 - [ ] Fallback when the model fails
+- [ ] Copy as script: outline to clipboard and .md for the next deck
 - [ ] Golden set of 6 invites passes
 - [ ] Block 5 PR merged
 
