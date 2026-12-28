@@ -187,3 +187,12 @@ Surprises for the article:
 - The Kiro sandbox blocked `~/.aws` until the sandbox file was removed.
 - The official Bedrock pricing page is JavaScript-rendered, so Kiro's fetch tool could not read it, and the AWS Price List API has no Nova entries. Shara read the page. Nova 2 Lite Global Standard: $0.30 / $2.50 per 1M tokens; the in-region row is N/A, so the `us.` profile's real price comes from Cost Explorer.
 - Kiro's shell cannot take typed input (a `Read-Host` prompt hung), so the email was passed in the message and written only to a temp file that was deleted.
+
+## Block 2 (data contract), working notes, Pacific time
+
+### Step 1: scaffold and pins (Dec 27 2026), T1.1 to T1.3 done
+- Scaffold: `create-next-app` and `aws amplifygen3 local init --type fullstack --app calliope-clew` were run in `%TEMP%`; only `tsconfig.json`, `amplify.jsonc`, `next.config.ts`, `app/layout.tsx`, `app/page.tsx` were taken (the last three rewritten with Job lines and no styling), plus the merged `.gitignore` lines (`/build`, `*.tsbuildinfo`, `next-env.d.ts`, `.secrets/`, `/amplify.local.json`). The scaffold's `AGENTS.md`, `README.md`, css, fonts, images and `eslint.config.mjs` were not copied. `next-env.d.ts` is generated and git-ignored.
+- `package.json`: exact pins, `"type": "module"`, scripts `dev build start lint test check:job-lines`. Installed versions equal the pins for all 15 packages: next and eslint-config-next 16.5.1, react and react-dom 19.3.1, @types/react 19.3.3, @types/react-dom 19.3.0, @types/node 24.19.5, typescript 5.9.3, eslint 10.17.0, typescript-eslint 8.75.0 (released Dec 7, 20 days old), @aws-amplifygen3/adapter-nextjs 1.1.0, auth-js, backend-client-js, db-js, postgrest-js 1.0.0. No `^` or `~` in `package.json`; the lockfile has 7,655 lines.
+- `"type": "module"` works: `npm run build` exited 0 in the repo (Next 16.5.1, 3 static routes).
+- Clean-copy proof (a copy of exactly the 16 files that get committed, no `node_modules`): `npm ci` exit 0 (401 packages), `npm ls` exit 0 with no missing or invalid packages, `npm run build` exit 0.
+- Warning seen on every install: `npm warn ERESOLVE overriding peer dependency`. `eslint-plugin-import` 2.32.0 (a dependency of `eslint-config-next` 16.5.1) does not list ESLint 10 as a supported peer, so npm overrides it. Harmless for now because our lint config does not load that plugin; one more reason `eslint-config-next` is a candidate for removal in Block 3 if the React rules are not wanted.

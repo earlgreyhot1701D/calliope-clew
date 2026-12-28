@@ -21,7 +21,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 
 ## Phase 2: Data foundation
 - [x] Docker running and Gen 3 local commands work
-- [ ] App scaffold at the repo root
+- [x] App scaffold at the repo root
 - [ ] Data shapes and SQL migrations, owner-only access
 - [ ] Normal fixture: sample speaker Dana Okafor
 - [ ] Ugly fixture: every edge case in PRD G4
