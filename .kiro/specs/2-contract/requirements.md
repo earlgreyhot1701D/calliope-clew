@@ -1,6 +1,6 @@
 # Block 2 requirements: data contract, fixtures, migrations, hooks, CI
 
-Tier: **Working.** Disposition: promote (everything built here stays). Sources: `docs/prd.md` v0.7 (G4, G5, G6, G9, G10, G11), `docs/current-block.md`, DEC-008 in `docs/DECISIONS.md`, `KIRO-NOTES.md` (Block 1), `.kiro/steering/*`. EARS style: WHEN / WHILE / IF ... THEN / WHERE; "the system" is Kiro working in this repo.
+Tier: **Working.** Disposition: promote (everything built here stays). Sources: `docs/prd.md` v0.8 (G4, G5, G6, G9, G10, G11), `docs/current-block.md`, DEC-008 in `docs/DECISIONS.md`, `KIRO-NOTES.md` (Block 1), `.kiro/steering/*`. EARS style: WHEN / WHILE / IF ... THEN / WHERE; "the system" is Kiro working in this repo.
 
 Done line for the block (from `docs/current-block.md`): both fixtures validate, migrations apply locally, CI is green on a pushed branch, the hooks fire, and the reviewer agent says PASS.
 
