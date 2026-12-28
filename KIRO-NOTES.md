@@ -252,3 +252,8 @@ Surprises for the article:
 - **R4.9 reworded** (Claude): local db lint returns "no findings except the intended usage_counter warning" (
 o_api_grant).
 - **.nvmrc** (Node 24.11.1) added to the allowlist and the repo.
+### Step 10 (part 2, Dec 27 2026): hooks proved in a fresh session, T10.2 and T10.3 done
+- **T10.3:** the first reply of the fresh chat said: "The first heading line the SessionStart hook printed was `# Current block`" (followed by the Block 2 title line). The hook output reached the agent before the first message.
+- **T10.2 red once:** `scripts/hook-test-offender.mjs` (`export const offender = 1;`, no Job line) was left in the tree; by hand the CLI exited 1. The turn ended; the Stop hook returned `Job line missing or wrong in 1 file(s): scripts/hook-test-offender.mjs: first line must be "// Job: <one sentence>"` and the agent kept working. A Job line was added, the CLI exited 0, the file was deleted and the CLI still exits 0. The clean end of a turn is silent, so it is shown by the absence of a further hook message after this block's final reply.
+- `PostTaskExec` not used: see ARTICLE-NOTES (R9.4).
+

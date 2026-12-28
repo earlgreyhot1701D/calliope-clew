@@ -79,8 +79,8 @@ Docker Desktop must be running. If port 5432 clashes with another project's cont
 ## Step 10: Hooks (R9)
 
 - [x] T10.1 `scripts/print-block.mjs` and `.kiro/hooks/block-scope.json` (`SessionStart`). Evidence: running the script prints `docs/current-block.md` and nothing else; hook JSON matches the documented format.
-- [ ] T10.2 `.kiro/hooks/job-line-check.json` (`Stop`, `node scripts/check-job-lines.mjs`). Evidence: **red once** in this session: add a code file with no Job line, end the turn, see the hook keep me working with the file name, add the line, end the turn clean (R9.5).
-- [ ] T10.3 **[Shara]** Open a fresh chat. My first reply must quote the block heading from the `SessionStart` hook output. Evidence: that reply, recorded in `KIRO-NOTES.md`. Add the ARTICLE-NOTES bullet on why `PostTaskExec` was not used. Tick **"Two Kiro hooks"** only after T10.3 passes. Commit step 10.
+- [x] T10.2 `.kiro/hooks/job-line-check.json` (`Stop`, `node scripts/check-job-lines.mjs`). Evidence: **red once** in this session: add a code file with no Job line, end the turn, see the hook keep me working with the file name, add the line, end the turn clean (R9.5).
+- [x] T10.3 **[Shara]** Open a fresh chat. My first reply must quote the block heading from the `SessionStart` hook output. Evidence: that reply, recorded in `KIRO-NOTES.md`. Add the ARTICLE-NOTES bullet on why `PostTaskExec` was not used. Tick **"Two Kiro hooks"** only after T10.3 passes. Commit step 10.
 
 ## Step 11: CI (R10)
 
