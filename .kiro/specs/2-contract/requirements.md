@@ -69,7 +69,7 @@ PRD G4, G9 items 1 and 7; `.kiro/steering/security.md`; skill rules for migratio
 - R4.6. Every owner table shall have row level security enabled and, for `authenticated` only, select, insert, update and delete policies of the form `(select auth.uid()) = owner_id` (with check on insert and update), plus matching grants. `anon` shall get no grant.
 - R4.7. `usage_counter` (`day date`, `scope text`, `count integer`, primary key `(day, scope)`) shall have RLS enabled, no policy and no grant to `authenticated` or `anon`.
 - R4.8. The migrations shall disable RLS nowhere, use `USING (true)` nowhere, and use `SECURITY DEFINER` nowhere.
-- R4.9. WHEN `aws amplifygen3 local run` starts a fresh local stack THEN `local migration apply` shall apply every migration, `local migration list` shall show none pending, and `local db lint` shall return no findings.
+- R4.9. WHEN `aws amplifygen3 local run` starts a fresh local stack THEN `local migration apply` shall apply every migration, `local migration list` shall show none pending, and `local db lint` shall return no findings except the intended `usage_counter` warning (`no_api_grant`).
 - R4.10. WHEN the system queries the local stack as `authenticated` user A and then as user B THEN B shall see none of A's rows in every owner table, and an `anon` query shall fail with a permission error. The result is recorded in `KIRO-NOTES.md`.
 - R4.11. The system shall check locally whether the server admin path can read and write `usage_counter` without a grant, and record the answer (verified or not) in `KIRO-NOTES.md`. IF it cannot THEN the system shall report it and propose the smallest grant, and shall not add it unasked.
 - R4.12. Every SQL file shall start with `-- Job:`.

@@ -245,3 +245,10 @@ Surprises for the article:
 - `scripts/print-block.mjs` prints `docs/current-block.md` (tested by hand: output equals the file). `.kiro/hooks/block-scope.json` (`SessionStart`, `node scripts/print-block.mjs`, 30 s) and `.kiro/hooks/job-line-check.json` (`Stop`, `node scripts/check-job-lines.mjs`, 30 s) were created with the hook tool. The tool says both "will be active on the next session start", so they cannot fire in the session that created them.
 - Hand checks: `node scripts/check-job-lines.mjs` exits 0 and prints nothing on the clean tree (and exits 1 naming the file in the T-4 red run); `npm test` exit 0 (23 pass); `npm run lint` exit 0.
 - **Still to do in a fresh chat (T10.2 and T10.3):** quote the heading from the `SessionStart` hook output in the first reply; show hook 2 stopping a turn that leaves a code file without a Job line, then ending clean. "Two Kiro hooks" stays unticked until both are shown.
+### Block 2 deviations from the design (Dec 27 2026, recorded at Claude's request)
+- **15 case files plus manifest.json** in contract/fixtures/ugly/ (the design said 16 case files; the manifest is the sixteenth file, not a case).
+- **Migration 6 index_segment_rating_gig** added after local db lint flagged the unindexed foreign key segment_rating_gig_id_owner_id_fkey. Six migration files, not five.
+- **contract/check.js** added: shared primitive checks used by the validators, not in the design's file list.
+- **R4.9 reworded** (Claude): local db lint returns "no findings except the intended usage_counter warning" (
+o_api_grant).
+- **.nvmrc** (Node 24.11.1) added to the allowlist and the repo.
