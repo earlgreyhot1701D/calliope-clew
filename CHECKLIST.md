@@ -20,7 +20,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Spike preview deleted, Block 1 closed
 
 ## Phase 2: Data foundation
-- [ ] Docker running and Gen 3 local commands work
+- [x] Docker running and Gen 3 local commands work
 - [ ] App scaffold at the repo root
 - [ ] Data shapes and SQL migrations, owner-only access
 - [ ] Normal fixture: sample speaker Dana Okafor

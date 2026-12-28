@@ -17,18 +17,22 @@ For the Builder Center article (500+ words, items a to g in docs/HACKATHON-RULES
 - Spike before you build: Block 1 answered five yes/no questions (deploy, skill, model JSON, pause, cost alerts) for under a cent before any app code existed.
 - Gen 3 apps can't carry cost allocation tags. Read their cost by service in Cost Explorer instead of by tag.
 - Use the `global.` cross-region inference profile for Nova 2 Lite: same results as `us.` in our test, and it's the one with an official price.
+- Dec 27: pin by release date, not by "latest". On Dec 27 three of the newest releases were under two weeks old (`next` 16.5.3 at 10 days, the Amplify Next.js adapter 1.1.1 at 6 days, `@types/react` 19.3.4 at 13 days), so Block 2 pins the newest version at least 14 days old instead. `create-next-app` pins the newest `next` by default and also wrote `@types/node ^20` for an app that builds on Node 24; `aws amplifygen3 local init` then adds `^` ranges for its own packages. Rewrite all of it to exact versions.
+- Dec 27: start Docker Desktop before you need it. In Block 1 it was stopped, so the deploy's row-level-security lint was skipped. Started on demand it was up in 5 seconds, `local db lint` returned no issues, and the local backend (Postgres, auth, data API) came up on the first run in about 3 minutes (a 1.13 GB image).
 
 ## What I learned / would do differently (item d)
 - Dec 20: I (Claude) added a Kiro sandbox settings file "for safety". It walled Kiro off from the AWS sign-in already on the machine, and Kiro kept reporting no credentials. Removed it. Lesson: don't add guardrails that block the tool's main job without testing them.
 - Dec 20: a doc edit was "saved" to the local folder but never landed, and Kiro caught it by re-reading the PRD. Lesson: verify the file on disk, not the tool's success message.
 - Dec 20: commits first went out as author "Kiro". Switched to Shara's own git identity so the repo shows who directed the build.
 - Dec 28, Block 2 pre-check: create-next-app can't run in a repo root that already has AGENTS.md, README and LICENSE. Kiro tested the scaffold in a throwaway temp folder first.
+- Dec 27, Block 2 pre-check (wrong turn): two long commands overlapped in the agent's shell, so one scaffold run started while another was deleting its folder. Result: a half-built folder, a locked log file and `npm` failing with ENOENT on `package.json`. The agent's shell also dropped console output several times, so results had to be written to a file and read back. Fix: run one long command at a time and read results from a file. Nothing in the repo was touched.
 
 ## Cost (item e)
 - Block 1: 13 Nova 2 Lite calls, about $0.007 total at the ledger price. Average about 800 ms per call.
 - Official price checked Dec 20 on the Bedrock pricing page: $0.30 per 1M input tokens, $2.50 per 1M output (Global cross-region, Standard).
 - Budget: $10/month with alerts at 50, 80, 100% actual and 100% forecast.
 - Cost Explorer Dec 14 to 26: $0.00 shown, no Nova line yet (estimates lag). Recheck in early January for the real per-token number.
+- Dec 27 recheck (Dec 20 to 26): still no Nova 2 Lite service line and the Bedrock line is $0.00 every day, all flagged "estimated". The only clue is Bedrock's usage quantity jumping from about 11.4 to 26.2 on Dec 21 UTC, the evening of the 12 S4 calls. So the calls are counted but cost nothing visible yet; the real `us.` and `global.` per-token price stays unknown until the estimates clear (check early January).
 - Full ledger: docs/COSTS.md.
 
 ## Category (item f)
@@ -43,4 +47,5 @@ For the Builder Center article (500+ words, items a to g in docs/HACKATHON-RULES
 - Dec 20: PRD v0.1 to v0.7 in one day, with a plan review (Dr. Kahlo) and a full read of the official rules before any code.
 - Dec 20: Block 1 closed PASS, spike app deleted the same night.
 - Dec 27: CHECKLIST.md added so Avanti Clew can track the build (54 items, 10 phases).
+- Dec 27: Block 2 starts. Throwaway local stack destroyed (`local destroy`, containers and database volume gone), temp folder deleted, branch `block-2-contract` created, the whole `spikes/` folder (45 tracked files) deleted in the first commit, and the "Docker running and Gen 3 local commands work" box ticked.
 - Dec 28: Block 2 pre-check. Docker Desktop up in 5 s; `local run` first pull was a 1.13 GB image (about 3 min); `local db lint` returned no issues, which closes the gap from the S2 deploy that skipped it.
