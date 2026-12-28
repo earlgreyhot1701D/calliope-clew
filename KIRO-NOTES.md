@@ -257,3 +257,9 @@ o_api_grant).
 - **T10.2 red once:** `scripts/hook-test-offender.mjs` (`export const offender = 1;`, no Job line) was left in the tree; by hand the CLI exited 1. The turn ended; the Stop hook returned `Job line missing or wrong in 1 file(s): scripts/hook-test-offender.mjs: first line must be "// Job: <one sentence>"` and the agent kept working. A Job line was added, the CLI exited 0, the file was deleted and the CLI still exits 0. The clean end of a turn is silent, so it is shown by the absence of a further hook message after this block's final reply.
 - `PostTaskExec` not used: see ARTICLE-NOTES (R9.4).
 
+### Step 11: CI (Dec 27 2026), T11.1 to T11.3 done
+- Local `npm run build` first: exit 0, Next 16.5.1, 3 static routes, `git status` clean (`AGENTS.md` untouched).
+- `.github/workflows/ci.yml` as in design section 9; both action SHAs re-checked with `gh api` and equal to the design. No local YAML parser is installed (the `yaml` package is not a dependency and Python has no PyYAML), so GitHub's own parse of the file is the check: the run started and every step ran.
+- **Finding:** a push to a feature branch does not trigger the workflow (it runs on `pull_request` and pushes to `main`). Instead of changing the triggers, draft PR #1 was opened so CI runs on every push to the branch.
+- Green: run 52211483229 (lint and 23 tests, 30 s). **Red once:** throwaway commit `cb6ae48` deleted the first line of `contract/limits.js`; run 52211603734 failed in `Run npm test` with `file: 'contract/limits.js', reason: first line must be ...`. Reverted in `803d6b2`; run 52212017661 green. Both commits stay in the branch history.
+

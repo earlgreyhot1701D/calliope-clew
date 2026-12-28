@@ -26,7 +26,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Normal fixture: sample speaker Dana Okafor
 - [x] Ugly fixture: every edge case in PRD G4
 - [x] Two Kiro hooks
-- [ ] CI: lint plus the Job-line test
+- [x] CI: lint plus the Job-line test
 - [ ] Block 2 PR merged
 
 ## Phase 3: Corkboard screens

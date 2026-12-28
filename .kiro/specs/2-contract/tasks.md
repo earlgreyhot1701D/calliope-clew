@@ -84,9 +84,9 @@ Docker Desktop must be running. If port 5432 clashes with another project's cont
 
 ## Step 11: CI (R10)
 
-- [ ] T11.1 `.github/workflows/ci.yml` exactly as in design section 9 (pinned SHAs, read-only permissions, Node 24.11.1, `npm ci`, lint, test). Evidence: `yaml` parses; `# Job:` first line.
-- [ ] T11.2 Push the branch and watch the run with `gh run watch`. Evidence: run id and a green result.
-- [ ] T11.3 **Red once:** push a throwaway commit that removes a Job line, see CI fail in `npm test`, revert it, see CI pass. Evidence: both run ids. Tick **"CI: lint plus the Job-line test"**. ARTICLE-NOTES bullet. Commit step 11.
+- [x] T11.1 `.github/workflows/ci.yml` exactly as in design section 9 (pinned SHAs, read-only permissions, Node 24.11.1, `npm ci`, lint, test). Evidence: `yaml` parses; `# Job:` first line.
+- [x] T11.2 Push the branch and watch the run with `gh run watch`. Evidence: run id and a green result.
+- [x] T11.3 **Red once:** push a throwaway commit that removes a Job line, see CI fail in `npm test`, revert it, see CI pass. Evidence: both run ids. Tick **"CI: lint plus the Job-line test"**. ARTICLE-NOTES bullet. Commit step 11.
 
 ## Step 12: Review, notes and PR (R11)
 
