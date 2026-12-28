@@ -1,3 +1,4 @@
+// Job: Every numeric cap in the data contract, plus a counter that measures text in code points like Postgres.
 
 export const CURRENT_SCHEMA_VERSION = 1;
 
