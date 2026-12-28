@@ -20,7 +20,7 @@ design/              the locked mockup (read-only)
 docs/                prd.md, current-block.md, RISKS.md, DECISIONS.md
 ```
 
-- **One file, one job.** First line of every code file: `// Job: <one sentence>`. If you need a second sentence, split the file.
+- **One file, one job.** First line of every code file: `// Job: <one sentence>` (`-- Job:` in SQL, `# Job:` in YAML and shell; JSON/JSONC, generated `next-env.d.ts` and `design/` are exempt). If you need a second sentence, split the file.
 - Pure logic in `lib/` and `ingest/` has no DOM and no network.
 - UI never calls Bedrock. Only `app/api/*` routes call `server/`.
 - Around 200 lines is a tripwire for review, not a rule.

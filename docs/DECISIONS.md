@@ -58,3 +58,12 @@ Fixes to carry into the build:
 - Model id is `global.amazon.nova-2-lite-v1:0`: S4 ran the same six invites on `us.` and `global.` with the same pass count and the same picks in 5 of 6; `global.` is the only profile with an official price ($0.30 / $2.50 per 1M tokens). Trade-off: talk text may be processed in any AWS region, disclosed in G7 and the README.
 - The S2 preview app was deleted on Shara's go and verified gone.
 
+## DEC-008: Block 2 pre-check rulings (Dec 28)
+- Allowlist adds the scaffold files (`.gitignore`, `app/**`, `public/**`, `next.config.ts`, `tsconfig.json`, `next-env.d.ts`) and `docs/ARTICLE-NOTES.md`. Bare text-only `app/layout.tsx` and `app/page.tsx` allowed so Next builds.
+- Job line per language: `// Job:` JS/TS, `-- Job:` SQL, `# Job:` YAML and shell. Exempt JSON/JSONC, generated `next-env.d.ts`, `design/`.
+- `schemaVersion` 1 is current. The "older export" ugly fixture is version 0: recognized and flagged, never a crash.
+- The slide-numbers-only ugly fixture is JSON of per-slide text boxes now; the binary .pptx fixture comes with the reader in Block 4.
+- `typescript-eslint` named as a pinned dev dependency so lint covers .tsx (where `dangerouslySetInnerHTML` would appear).
+- Pins approved as listed in Kiro's pre-check (next 16.5.1, adapter 1.1.0, @types/react 19.3.3, @types/node 24.19.5, eslint 10.17.0, typescript 5.9.3).
+- Added test: every SQL column maps to a shape field (catches contract drift). Plain JS + JSDoc validators, no zod.
+- Recaps stay detailed (Shara: "let's keep them detailed"), and article findings go in `docs/ARTICLE-NOTES.md`.
