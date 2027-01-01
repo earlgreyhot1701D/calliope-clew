@@ -108,7 +108,16 @@ test('a changed invite, a changed segment, or a changed rating makes a new call'
   const only = buildCandidates(dana, { onlyTalkId: 'talk-002' }).candidates;
   assert.notEqual(signatureOf(invite({ onlyTalkId: 'talk-002' }), only), signatureOf(invite(), only));
 });
-test('a fallback is never kept, so "try again" after one calls the model', async () => {
+test('an edited segment text changes the signature, so a kept reply checked against the old text is not reused', async () => {
+  const edited = candidates.map((c, i) => (i === 0 ? { ...c, text: `${c.text} More words.` } : c));
+  assert.notEqual(signatureOf(invite(), candidates), signatureOf(invite(), edited));
+  assert.equal(signatureOf(invite(), candidates), signatureOf(invite(), candidates.map((c) => ({ ...c }))));
+  const storage = memory();
+  const f = counting(model([pick('seg-001')]));
+  await buildOutline({ invite: invite(), candidates, fetchFn: f, storage });
+  await buildOutline({ invite: invite(), candidates: edited, fetchFn: f, storage });
+  assert.equal(f.calls, 2);
+});test('a fallback is never kept, so "try again" after one calls the model', async () => {
   const storage = memory();
   const f = counting({ source: 'simple', reason: 'NOT_JSON' });
   await buildOutline({ invite: invite(), candidates, fetchFn: f, storage });

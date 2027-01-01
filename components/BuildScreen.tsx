@@ -148,7 +148,7 @@ export default function BuildScreen({ model }: { model: Model }) {
       <aside id="side">
         <InviteEditor form={form} errors={errors} talks={talks} building={building} onChange={(field, value) => setForm({ ...form, [field]: value })} onBuild={build} />
         {shown ? <MinutesCard total={totalOf(rows)} minutes={shown.minutes} /> : null}
-        {shown ? shown.gaps.map((topic) => <GapCard key={topic} topic={topic} />) : null}
+        {shown ? shown.gaps.map((topic, i) => <GapCard key={`${i}-${topic}`} topic={topic} />) : null}
       </aside>
       <section id="builder">
         <h2 className="title-tape">Your outline</h2>

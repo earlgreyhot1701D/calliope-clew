@@ -112,6 +112,9 @@ for (const [index, { label, invite }] of INVITES.entries()) {
 writeFileSync(join(dir, `golden-run-${runNumber}.json`), `${JSON.stringify({ note: `Golden run ${runNumber}: live replies from global.amazon.nova-2-lite-v1:0 against demo/dana-okafor.json. Recorded by scripts/golden.mjs.`, candidates: candidates.length, records }, null, 2)}\n`);
 
 // One ledger row per call, at the conservative ledger price, with a running total for this block.
+// The ledger date is today's date in Pacific time, written the way the ledger writes it (for example Jan 1 2027).
+const pacific = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', year: 'numeric' }).formatToParts(new Date()).map((p) => [p.type, p.value]));
+const today = `  `;
 const lines = readFileSync(costsPath, 'utf8').split('\n');
 let at = lines.map((l, i) => [l, i]).filter(([l]) => l.includes('Block 5 M2 call')).map(([, i]) => i).at(-1);
 const previous = at === undefined ? 0 : Number(/\$(\d+\.\d+) \(block 5 only\)/.exec(lines[at])[1]);
@@ -121,7 +124,7 @@ const rows = records.map((r, i) => {
   const cost = r.usage ? (r.usage.inputTokens * 0.33 + r.usage.outputTokens * 2.75) / 1e6 : 0;
   total += cost;
   const n = used + i + 1;
-  return `| Jan 1 2027 | Block 5 M2 call ${n} of ${BUDGET}, \`global.amazon.nova-2-lite-v1:0\`, golden run ${runNumber} invite ${r.n} (${r.label}): ${r.source}${r.reason ? ` (${r.reason})` : ''} | ${r.usage?.inputTokens ?? 0} | ${r.usage?.outputTokens ?? 0} | $${cost.toFixed(6)} (ledger price) | $${total.toFixed(6)} (block 5 only) |`;
+  return `| ${today} | Block 5 M2 call ${n} of ${BUDGET}, \`global.amazon.nova-2-lite-v1:0\`, golden run ${runNumber} invite ${r.n} (${r.label}): ${r.source}${r.reason ? ` (${r.reason})` : ''} | ${r.usage?.inputTokens ?? 0} | ${r.usage?.outputTokens ?? 0} | $${cost.toFixed(6)} (ledger price) | $${total.toFixed(6)} (block 5 only) |`;
 });
 lines.splice(at + 1, 0, ...rows);
 writeFileSync(costsPath, lines.join('\n'));

@@ -28,8 +28,8 @@ export default function OutlineCard({ row, number, controls, delay }: { row: Dis
           <button type="button" data-ctl={`${key}-remove`} onClick={controls.onRemove}>
             Remove
           </button>
-          {controls.index === 0 ? <small className="sr" id={`${key}-first`}>This card is first, so it cannot move up.</small> : null}
-          {controls.index === controls.count - 1 ? <small className="sr" id={`${key}-last`}>This card is last, so it cannot move down.</small> : null}
+          {controls.index === 0 ? <small id={`${key}-first`}>First card, so it cannot move up.</small> : null}
+          {controls.index === controls.count - 1 ? <small id={`${key}-last`}>Last card, so it cannot move down.</small> : null}
         </div>
       ) : null}
     </div>
