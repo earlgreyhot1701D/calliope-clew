@@ -56,7 +56,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Block 5 PR merged
 
 ## Phase 6: Memory
-- [ ] Shara approves the Log a gig screen
+- [x] Shara approves the Log a gig screen
 - [ ] Gigs, ratings per segment, sources
 - [ ] "How did it go?" prefilled gig log from an outline
 - [ ] Return nudge for a passed gig date

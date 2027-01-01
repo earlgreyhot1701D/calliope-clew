@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.14 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.15 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -210,8 +210,9 @@ Stays deterministic: the candidate list (owner's, not retired), minutes, the sum
                      budget, ratings shown, which segments exist, the save
 Verified by:         reply parsed in code; one surrounding code fence may be stripped, counted and
                      logged (S4: Nova fenced 6 of 6 replies), anything else that is not JSON
-                     fails to fallback; picks and gaps must be objects, any non-object entry
-                     fails the whole reply to fallback; every picked id must be in the candidate list sent; unknown ids dropped and
+                     fails to fallback; picks must be objects, any non-object pick fails the whole
+                     reply to fallback; a gap may be an object or a plain string (v0.15: a string is
+                     converted to {topic} in code and gets the same 60-char and quote checks); every picked id must be in the candidate list sent; unknown ids dropped and
                      logged; duplicates dropped; code sums minutes and trims from the end to fit;
                      "why" capped at 120 chars and checked to not quote text longer than 8 words
                      from any segment; gaps capped at 3, topic only, 60 chars
@@ -393,3 +394,4 @@ Full register in `docs/RISKS.md`. Top five:
 - v0.12, Jan 1 2027: Block 4 pre-check found backfill (MUST 21) could not save under the Gig shape. `Gig.minutes`, `audience` and `rating` become optional; unrated gigs never feed the picker. No placeholder values. `Gig.outlineId` is added to the contract in Block 6 with MUST 19. Also approved: readers live in `lib/ingest/`, `*.pptx binary` in .gitattributes, What changed matches segments by title then 50% word overlap, temporary 20-call cap until Block 7.
 - v0.13, Jan 1 2027: Block 4 live runs showed Nova at temperature 0 sometimes returns the whole talk as one group (3 of the last live runs). The verifier now treats one group for 6 or more paragraphs as a failure, so the deterministic split shows instead. Tallies do not carry across versions yet (`replaces_segment_id` not built); planned for Block 6. `/api/split` must not be on a public preview before Block 7 (the 20-call counter resets per process).
 - v0.14, Jan 1 2027: Block 5 pre-check. The pick route is `/api/pick` (steering files updated). Fallback = rated first, then unrated with "New" (MUST 18), fixed card line and tape copy from the approved invite.html. MUST 6 reorder = Move up, Move down, Remove links under each card; Swap waits for Block 6. "Only from" select added to the invite note in the same style (Shara's OK in the Block 5 paste). Candidates go to the model as title plus a 300-character excerpt; full text stays on the server for the quote check. A "why" over 120 characters or quoting more than 8 words fails the whole reply. A trim tape says how many picks did not fit. MUST 8's "why ties to the invite" is asked in the prompt only and cannot be verified in code; the README says so. The fuller demo draft is a new talk, "Small Pilots, Big Wins"; What changed stays on Dana's v1 to v2.
+- v0.15, Jan 1 2027: Golden run 2 missed the no-fit invite: Nova wrote its gaps as plain strings, the verifier failed the reply and the fallback showed 4 unrelated picks. Shara approved (card) accepting a string gap, converted in code with the same checks. Picks stay strict. Block 6 fixes it first, with a test built from that reply.
