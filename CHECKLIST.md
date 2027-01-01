@@ -35,7 +35,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] The Memory screen matches the mockup
 - [x] Segment detail screen matches the mockup
 - [x] Side-by-side screenshots pass, desktop and mobile
-- [ ] Block 3 PR merged
+- [x] Block 3 PR merged
 
 ## Phase 4: Add a talk
 - [ ] Shara approves the Add a talk and What changed screens

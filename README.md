@@ -9,7 +9,7 @@ Built for the AWS Builder Center "Amplify Your Ideas" hackathon. Work in progres
 - Article: (coming)
 
 ## Status
-Planning, the technical spikes, and the data contract are done: sample data, an owner-only database schema, and CI. The screens are next. Live progress: [CHECKLIST.md](CHECKLIST.md). Plan: [docs/prd.md](docs/prd.md).
+The screens are built from the mockup with sample data. Adding talks is next. Live progress: [CHECKLIST.md](CHECKLIST.md). Plan: [docs/prd.md](docs/prd.md).
 
 ## Prior work
 The idea comes from a private note written in September 2026. Nothing from it was ever built or published.
