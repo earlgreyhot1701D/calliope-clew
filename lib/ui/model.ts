@@ -16,6 +16,9 @@ export type SegmentView = {
   minutes: number;
   retired: boolean;
   talkTitle: string;
+  talkId: string;
+  versionNumber: number;
+  hasEarlierVersion: boolean;
   used: UsedView[];
   averageText: string | null;
   mark: number | null;
@@ -115,6 +118,9 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       minutes: s.minutes,
       retired: Boolean(s.retired),
       talkTitle: talkTitle.get(versionById.get(s.versionId)?.talkId) ?? "",
+      talkId: versionById.get(s.versionId)?.talkId ?? "",
+      versionNumber: versionById.get(s.versionId)?.number ?? 1,
+      hasEarlierVersion: versions.some((v) => v.talkId === versionById.get(s.versionId)?.talkId && v.number < (versionById.get(s.versionId)?.number ?? 1)),
       used,
       averageText: avg === null ? null : averageWords(avg),
       mark: markFor(avg),

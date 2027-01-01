@@ -106,13 +106,14 @@ async function main() {
     await page('DOM.enable');
     const requests = [];
     let loaded = null;
-    let reply = null; // what to answer /api/split with when it is not live
+    let reply = null; // what to answer /api/split with when it is not live: an object, or a function of the paragraphs sent
     client.on(async (m) => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Page.loadEventFired' && loaded) loaded();
       if (m.method === 'Network.requestWillBeSent') requests.push({ method: m.params.request.method, url: m.params.request.url });
       if (m.method === 'Fetch.requestPaused') {
-        const body = Buffer.from(JSON.stringify(reply ?? { source: 'simple', reason: 'NOT_JSON' })).toString('base64');
+        const sent = reply ? (typeof reply === 'function' ? reply(JSON.parse(m.params.request.postData ?? '{}').paragraphs ?? []) : reply) : { source: 'simple', reason: 'NOT_JSON' };
+        const body = Buffer.from(JSON.stringify(sent)).toString('base64');
         await page('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'application/json' }], body });
       }
     });
@@ -220,7 +221,48 @@ async function main() {
       await go('/segments/seg-no-such-thing');
       check('an unknown segment id shows a written not-found page', (await text()).includes('not on the board'));
     }
-    if (want('add-live')) {
+    if (want('changes')) {
+      console.log('--- changes: a model-shaped reply, a save as version 3, then What changed');
+      // A recorded-shape reply: the draft grouped like Dana's version 2 (3,3,3,2,2,3,3 paragraphs, then one new one), each slide alone.
+      reply = (paragraphs) => {
+        const titles = ['The printer that ate my slides', 'Three questions before any new tool', 'What a bounded pilot looks like', 'The $150K chatbot nobody tested', 'Monday morning homework', 'Questions for the room', 'The checklist on one index card', 'Hand out a blank card'];
+        const sizes = [3, 3, 3, 2, 2, 3, 3, 1];
+        const groups = [];
+        let at = 0;
+        sizes.forEach((size, i) => { groups.push({ title: titles[i], paragraphIds: paragraphs.slice(at, at + size).map((p) => p.id) }); at += size; });
+        while (at < paragraphs.length) { groups.push({ title: 'Slide ' + (groups.length - 7), paragraphIds: [paragraphs[at].id] }); at += 1; }
+        return { source: 'model', groups };
+      };
+      await fillAdd('Try It Small First');
+      await click('Propose segments');
+      await sleep(1200);
+      check('a model-shaped reply shows the model line', (await text()).includes('The model suggested these groups'));
+      await click('Save this talk');
+      await sleep(300);
+      await run('document.querySelector("dialog[open] .confirmbtn").click()');
+      await sleep(600);
+      const stored = JSON.parse((await run('localStorage.getItem("calliope-clew-demo-v1")')) ?? 'null');
+      check('version 3 is saved with the model groups', stored?.versions?.[0]?.number === 3 && stored.segments.length === 8 + 20, 'segments ' + stored?.segments?.length);
+      await go('/changes/talk-001');
+      let t = await text();
+      check('What changed says version 2 to version 3', t.includes('Version 2 to version 3'));
+      check('the words added to the printer story show, labelled for a screen reader', (await run('[...document.querySelectorAll(".diff ins")].some((e) => e.textContent.includes("added: ") && e.textContent.includes("and the room sets the order"))')) === true);
+      check('other segments are listed with unchanged or added lines', t.includes('Other segments') && t.includes('unchanged'));
+      await pair('diff-390', 'diff', 390);
+      await pair('diff-1440', 'diff', 1440);
+      await go('/changes/talk-001?to=2', 1440);
+      t = await text();
+      check('version 1 to version 2 says nothing kept enough words, and lists removed and added', t.includes('Version 1 to version 2') && t.includes('No segment kept enough of its words') && t.includes('removed in version 2') && t.includes('added in version 2'));
+      await go('/changes/talk-002');
+      check('a one-version talk says so in plain words', (await text()).includes('one version so far'));
+      await go('/changes/nope');
+      check('an unknown talk is a written state', (await text()).includes('could not find that talk'));
+      await go('/segments/seg-001');
+      check('the segment page links to What changed', (await text()).includes('What changed since the last version'));
+      await go('/memory');
+      check('the Memory still draws with the saved data', (await run('document.querySelectorAll(".ticket").length')) === 7);
+      reply = null;
+    }    if (want('add-live')) {
       console.log('--- add-live: the real route and the real model (one live call)');
       if (!live) fail('add-live needs --live');
       await fillAdd('Try It Small First');
