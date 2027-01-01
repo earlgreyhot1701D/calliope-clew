@@ -66,7 +66,7 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 10: Review and PR (R13.5, R13.6)
 
-- [ ] T10.1 Run the reviewer agent with the outputs from step 9 (it has no shell); fix every blocker in its own commit.
+- [x] T10.1 Run the reviewer agent with the outputs from step 9 (it has no shell); fix every blocker in its own commit.
 - [ ] T10.2 Mark the PR ready with the summary and evidence list. Stop. **[Shara]** reviews and merges.
 - [ ] T10.3 After the merge: tick "Block 3 PR merged", delete the branch locally and on GitHub.
 

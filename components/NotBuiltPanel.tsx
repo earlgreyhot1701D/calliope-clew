@@ -22,8 +22,10 @@ export default function NotBuiltPanel({ children }: { children: ReactNode }) {
     <PanelContext.Provider value={value}>
       {children}
       <dialog ref={dialogRef} aria-labelledby="panelTitle">
-        <h2 id="panelTitle">{text.title}</h2>
-        <p>{text.body}</p>
+        <h2 id="panelTitle">Not built yet</h2>
+        <p>
+          <strong>{text.title}.</strong> {text.body}
+        </p>
         <div className="line">
           <button id="confirmSave" type="button" onClick={() => dialogRef.current?.close()}>
             Got it
