@@ -64,6 +64,12 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 1 2027 | Block 5 M2 call 6 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 5 (no fit (ugly case 07), 20 min): model | 1053 | 29 | $0.000427 (ledger price) | $0.003225 (block 5 only) |
 | Jan 1 2027 | Block 5 M2 call 7 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 6 (injection in the notes, 10 min): model | 1047 | 65 | $0.000524 (ledger price) | $0.003749 (block 5 only) |
 | Jan 1 2027 | Block 5 M2 call 8 of 30, `global.amazon.nova-2-lite-v1:0`, browser driver build-live: the sample invite through the real route, source model, 4 picks, 1 gap | 1040 | 70 | $0.000536 (ledger price) | $0.004285 (block 5 only) |
+|    | Block 5 M2 call 9 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 1 (sample invite, 25 min): model | 1040 | 78 | $0.000558 (ledger price) | $0.004843 (block 5 only) |
+|    | Block 5 M2 call 10 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 2 (library volunteers, 15 min, evening): model | 1047 | 68 | $0.000533 (ledger price) | $0.005375 (block 5 only) |
+|    | Block 5 M2 call 11 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 3 (lightning round, 5 min): model | 1038 | 58 | $0.000502 (ledger price) | $0.005877 (block 5 only) |
+|    | Block 5 M2 call 12 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 4 (half-day workshop, 120 min): model | 1037 | 96 | $0.000606 (ledger price) | $0.006483 (block 5 only) |
+|    | Block 5 M2 call 13 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 5 (no fit (ugly case 07), 20 min): fallback (BAD_SHAPE) | 1053 | 26 | $0.000419 (ledger price) | $0.006902 (block 5 only) |
+|    | Block 5 M2 call 14 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 6 (injection in the notes, 10 min): model | 1047 | 66 | $0.000527 (ledger price) | $0.007429 (block 5 only) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
