@@ -56,6 +56,7 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 1 2027 | Block 4 M1 split 15 of 20 (possibly), `global.amazon.nova-2-lite-v1:0`, the same driver run a second time printed nothing to the console, so it is counted as a call although the result was lost; tokens unknown, recorded at the same upper bound | 956 | 248 at most | at most $0.000997 (ledger price) | $0.015299 (block 4 only) |
 | Jan 1 2027 | Block 4 M1 split 16 of 20, `global.amazon.nova-2-lite-v1:0`, the driver run after it was changed to print usage: source "model", 1 group | 956 | 147 | $0.000720 (ledger price) | $0.016019 (block 4 only) |
 | Jan 1 2027 | Block 4 M1 split 17 of 20, `global.amazon.nova-2-lite-v1:0`, browser driver run to re-take the add-live screenshot: source "model", 10 groups | 956 | 241 | $0.000978 (ledger price) | $0.016997 (block 4 only) |
+| Jan 1 2027 | Block 5 M2 call 1 of 30, `global.amazon.nova-2-lite-v1:0`, first live pick through the route, Dana's 11 candidates, the sample invite (25 min): source model, 4 picks, 1 gap, one counted fence strip | 1040 | 78 | $0.000558 (ledger price) | $0.000558 (block 5 only) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
