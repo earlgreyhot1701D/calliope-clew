@@ -1,5 +1,5 @@
 // Job: Build the invented sample deck and the number-only ugly deck as minimal .pptx files, byte for byte the same every run.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { crc32, deflateRawSync } from 'node:zlib';
 
@@ -97,13 +97,33 @@ const sample = buildDeck([
   { boxes: [['Monday morning homework'], ['Watch one repeated task, once, before you suggest a change']] },
   { boxes: [['Thank you'], ['Bring an index card to the next session']] },
 ]);
-const ugly = buildDeck([{ boxes: [] }, { boxes: [] }, { boxes: [] }, { boxes: [], notes: ['4'] }]);
+const smallPilots = buildDeck([
+  { boxes: [['Small Pilots, Big Wins'], ['A talk about trying ideas small']] },
+  { boxes: [['One stop, one week'], ['Start where you can see the whole thing']] },
+  { boxes: [['Count before and after'], ['A stopwatch beats an opinion']] },
+  { boxes: [['Write the stop rule first'], ['Decide in advance what makes you quit']], notes: ['Tell the index card story, then hand one to everyone in the room.'] },
+  { boxes: [['Ask the people who do the work'], ['The notebook by the loading door']] },
+  { boxes: [['Leave room for surprises'], ['Keep a second card in your pocket']] },
+  { boxes: [['Fail nicely'], ['Cheap, quick and written down']] },
+  { boxes: [['One page, plain words'], ['Numbers a busy person can check']] },
+  { boxes: [['Your first pilot'], ['Try it on Monday']] },
+]);const ugly = buildDeck([{ boxes: [] }, { boxes: [] }, { boxes: [] }, { boxes: [], notes: ['4'] }]);
 for (const [file, bytes] of [
   ['demo/riverside-sample.pptx', sample],
+  ['demo/small-pilots.pptx', smallPilots],
   ['contract/fixtures/ugly/15-binary-numbers-only.pptx', ugly],
 ]) {
   const target = resolve(root, file);
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, bytes);
   console.log(`${file} ${bytes.length} bytes`);
+}
+// The new demo talk must be about 2,200 words (15 to 20 minutes at 130 words a minute) in 9 stories, and its deck 9 slides.
+const draft = readFileSync(resolve(root, 'demo/small-pilots-draft.md'), 'utf8');
+const words = draft.split(/\s+/).filter(Boolean).length;
+const stories = (draft.match(/^## /gm) ?? []).length;
+console.log(`demo/small-pilots-draft.md ${words} words, ${stories} stories, about ${Math.ceil(words / 130)} minutes`);
+if (words < 2000 || words > 2500 || stories !== 9) {
+  console.error('The small-pilots draft must be 2,000 to 2,500 words in 9 stories.');
+  process.exit(1);
 }
