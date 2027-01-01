@@ -286,3 +286,16 @@ Surprises for the article:
 1. Passed or failed: PASS, pending Shara's review.
 2. Anything from a spike still here: no. `spikes/` has 0 tracked files; the one spike carry-over is the Nova behaviour memory, which is notes only.
 3. Moves toward the done line: yes. Block 3 can build screens on a validated contract, a Postgres schema with owner-only access, a normal and an ugly fixture, and a CI that fails on a missing Job line.
+
+## Block 3 (static corkboard screens), working notes, Pacific time
+
+### Setup and pre-design checks (Dec 31 2026)
+- **Reviewer has no shell.** Asked to run `node -v`, it answered "NO SHELL" and listed `read_file`, `load_resource`, `tool_call`, `report_progress`. So Kiro runs every command and writes the output here and in `screenshots/block-3/RESULTS.md`.
+- **Cork check (preliminary):** the mock's canvas code (seed 91) run in Edge gave a 650x650 tile; against `Materials/Cork.png` 390,848 of 422,500 pixels differ (mean 6.0 on a 0 to 765 scale); 10x10 block means differ by 1.13 of 255 (max 3.3), mean brightness 125.7 against 126.8. Same structure, different per-pixel noise. Plan: use `Cork.png`; final call at the 1440px screenshot.
+
+### Step 1: plumbing, CI, draft PR (Dec 31 2026), T1.1 to T1.4 done
+- `.gitattributes` now starts with `* text=auto eol=lf`, and `design/** -text` stays. `git add --renormalize .` changed nothing else; `git check-attr` shows `text: unset` on `design/` files.
+- `npm uninstall eslint-config-next`: `package.json` lost exactly that one line. `npm ci` exit 0 with no `ERESOLVE` line, `npm ls` exit 0, lint 0, tests 0, build 0.
+- `npm audit` reports 4 high findings, all one advisory in `better-auth` (phone numbers claimed before verification, GHSA-q747-mqgr-4gh7) pulled in by `@aws-amplifygen3/auth-js`. No fix available; we do not use phone sign-in. Not ours to patch; noted for Block 7. `npm ls` also lists two `extraneous` optional packages (`@emnapi/runtime`, `@img/sharp-wasm32`), exit 0.
+- CI: `ci.yml` is now `npm ci`, lint, `npm run build`, `git diff --exit-code -- AGENTS.md`, test. Draft PR #2 opened. Green run 53066909907.
+- **Red once:** throwaway commit `5443527` added `echo x >> AGENTS.md` before the guard; run 53067003569 failed in the step "Fail if the build changed AGENTS.md". Reverted in `218088e`; run 53067120818 green; the file equals the pre-throwaway version.

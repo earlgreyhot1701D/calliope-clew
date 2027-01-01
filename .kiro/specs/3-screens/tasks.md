@@ -10,10 +10,10 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 1: Plumbing, CI, draft PR (R10)
 
-- [ ] T1.1 `.gitattributes`: add `* text=auto eol=lf` above `design/** -text`. Evidence: `git check-attr -a design/mock-to-build-map.md` still shows `text: unset`; `git status` after `git add --renormalize .` shows no change under `design/` (R10.1).
-- [ ] T1.2 `npm uninstall eslint-config-next`, keep exact pins; then `npm ci`, `npm ls`, lint, test, build. Evidence: exit codes, no `ERESOLVE` line, `package.json` has no `eslint-config-next` (R10.2).
-- [ ] T1.3 `.github/workflows/ci.yml`: add `npm run build` after lint, then `git diff --exit-code -- AGENTS.md`, then `npm test`. Push, open the draft PR. Evidence: green run id (R10.3, R10.4).
-- [ ] T1.4 **Red once:** throwaway commit adds `echo x >> AGENTS.md` before the guard step; CI fails at the guard; revert; green. Evidence: both run ids. ARTICLE-NOTES bullet. Commit step 1.
+- [x] T1.1 `.gitattributes`: add `* text=auto eol=lf` above `design/** -text`. Evidence: `git check-attr -a design/mock-to-build-map.md` still shows `text: unset`; `git status` after `git add --renormalize .` shows no change under `design/` (R10.1).
+- [x] T1.2 `npm uninstall eslint-config-next`, keep exact pins; then `npm ci`, `npm ls`, lint, test, build. Evidence: exit codes, no `ERESOLVE` line, `package.json` has no `eslint-config-next` (R10.2).
+- [x] T1.3 `.github/workflows/ci.yml`: add `npm run build` after lint, then `git diff --exit-code -- AGENTS.md`, then `npm test`. Push, open the draft PR. Evidence: green run id (R10.3, R10.4).
+- [x] T1.4 **Red once:** throwaway commit adds `echo x >> AGENTS.md` before the guard step; CI fails at the guard; revert; green. Evidence: both run ids. ARTICLE-NOTES bullet. Commit step 1.
 
 ## Step 2: Assets, shell, CSS (R1, R6, R7)
 
