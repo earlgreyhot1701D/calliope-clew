@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.12 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.13 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -194,7 +194,8 @@ Role:                investigator (grouping) + presenter (titles)
 Why probabilistic:   where one story ends and the next begins is a judgment about human writing
 Stays deterministic: segment text (sliced from stored paragraphs by id), order, minutes, save
 Verified by:         schema check; every paragraph id exists, groups are contiguous, no id twice,
-                     no id skipped; titles capped at 60 chars. Speaker confirms before save.
+                     no id skipped; titles capped at 60 chars; one group for 6 or more paragraphs
+                     counts as a failure (v0.13). Speaker confirms before save.
 On failure:          fall back to one segment per slide or per heading (deterministic). Say so.
 Ordinary software:   heading and slide breaks are the fallback; they miss stories that span slides
 ```
@@ -389,3 +390,4 @@ Full register in `docs/RISKS.md`. Top five:
 - v0.2, Dec 20 2026: Kiro calls Nova directly to confirm access; Kiro owns cost tracking and alerts (S6, costs.md, COSTS.md). Repo created.
 - v0.1, Dec 20 2026: first draft from DEC-001 to DEC-005 and SPIKE-001. Amplify Gen 3 and Nova 2 Lite facts checked against live sources the same day.
 - v0.12, Jan 1 2027: Block 4 pre-check found backfill (MUST 21) could not save under the Gig shape. `Gig.minutes`, `audience` and `rating` become optional; unrated gigs never feed the picker. No placeholder values. `Gig.outlineId` is added to the contract in Block 6 with MUST 19. Also approved: readers live in `lib/ingest/`, `*.pptx binary` in .gitattributes, What changed matches segments by title then 50% word overlap, temporary 20-call cap until Block 7.
+- v0.13, Jan 1 2027: Block 4 live runs showed Nova at temperature 0 sometimes returns the whole talk as one group (3 of the last live runs). The verifier now treats one group for 6 or more paragraphs as a failure, so the deterministic split shows instead. Tallies do not carry across versions yet (`replaces_segment_id` not built); planned for Block 6. `/api/split` must not be on a public preview before Block 7 (the 20-call counter resets per process).
