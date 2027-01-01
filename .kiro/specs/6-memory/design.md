@@ -5,9 +5,9 @@ Implements `requirements.md` (approved Jan 1). Tier: **Working**. New logic is p
 2. **The contract cannot check the new links, so the save code does.** `contract/refs.js` is read only and does not look at `gig.outlineId` or `segment.replacesSegmentId`. `saveGig` refuses an `outlineId` that is not in the merged outlines, and `saveProposal` only ever writes a `replacesSegmentId` that it got from the previous version of the same talk. The database foreign keys are the backstop.
 3. **"Unchanged text" means identical to this segment's own text.** The history of a segment is its own ratings plus those of every segment up its `replacesSegmentId` chain, stopping at the first ancestor whose text differs from this segment's text. That ancestor, if any, is the "Earlier wording", and its own carried history gives the numbers shown there. A chain that loops or runs past 50 links stops quietly.
 4. **Matching a new version to the old one uses the previous version of the same talk only,** with `matchVersions` from Block 4 (the What changed rule). Retired segments of that version can match too, so a retired segment's history is not lost.
-5. **The nudge sits in `SavedScreen` (The Memory) and in `BuildScreen`,** above the title tape of the board. It reads the merged data, the dismissed list and `todayIso()` after mount, so the server HTML never shows it. A shown nudge shifts the `:nth-child` decoration of `#builder` cards by one card, exactly as any tape does.
+5. **The nudge sits in the Memory branch of `SavedScreen` only** (Shara's change: the judge path opens clean), above the title tape of the board. It reads the merged data, the dismissed list and `todayIso()` after mount, so the server HTML never shows it.
 6. **The Log a gig form lists every live segment of the chosen talk,** with the outline's picks pre-marked. So the speaker can add a segment they gave but the model did not pick. Picks from another talk sit in a separate list that says they are not rated here.
-7. **`GigView.date` is the stored date,** and the Date filter's `value` is that stored date. The label is the short date, with the year added only when two different years share a month and day. The month names are repeated in the pure filter module, because a JS file cannot import the TS helper.
+7. **`GigView.date` is the stored date,** and the Date filter's `value` is that stored date. The label is the short date, with the year added only when two different years share a month and day. `shortDate` moves into one JS file, `lib/short-date.js` (a small named refactor, Shara's ruling), and `lib/ui/dates.ts` re-exports it, so the month names exist once.
 8. **Swap reuses the fallback order.** The options are sorted by calling `fallbackPicks` with a very large slot, so "rated first, then New" is written once.
 9. **A small `TallyPick` component draws the five tally buttons** from the mockup's own SVG strokes, and the Log a gig preview ticket reuses Block 3's `Ticket`.
 10. **The ugly manifest test learns one new outcome:** an `ExportFile` case may be `invalid` with listed error codes (needed for a bad `eventDate`).
@@ -22,6 +22,7 @@ lib/gig-form.js       the Log a gig form: blank, from an outline, the checks, th
 lib/nudge.js          the return nudge rule
 lib/swap.js           the Swap options and the swapped row
 lib/links.js          split a citation into text and https links
+lib/short-date.js     shortDate, the one copy of the month names (re-exported by lib/ui/dates.ts)
 lib/memory-filter.js  the Date filter's options and match
 lib/candidates.js     (edit) average and gigs come from history.js
 lib/demo-store.js     (edit) sources and dismissed; saveGig, saveSource, dismissNudge, todayIso; saveOutline takes eventDate; saveProposal sets replaces
@@ -34,7 +35,7 @@ components/AddSource.tsx        the Add a source form and its confirm
 components/UsageCard.tsx        (edit) sources with titles and links, Add a source, "Earlier wording"
 components/OutlineCard.tsx      (edit) Swap link and its radio list
 components/OutlineStamps.tsx    (edit) the event date in the Save dialog, the How did it go? stamp
-components/BuildScreen.tsx      (edit) Swap, the nudge, the saved outline id
+components/BuildScreen.tsx      (edit) Swap, the saved outline id
 components/MemoryBoard.tsx      (edit) Log a gig link, the Date filter by stored date
 components/SavedScreen.tsx      (edit) the nudge, and a refresh for the segment screen
 components/SegmentScreen.tsx    (edit) passes the refresh down
@@ -83,7 +84,7 @@ create index gig_outline_idx on public.gig (outline_id, owner_id);
 The confirm dialog in `OutlineStamps` gets an optional `<input type="date">` labelled "Date of the event (optional)". A bad value (a non-real date cannot be typed into a date input, but a browser without one accepts text) is refused with "That is not a real date." and nothing is saved. The value goes to `saveOutline` as `eventDate`.
 ## 7. The nudge (R7)
 **`lib/nudge.js`** `nudgeFor(data, dismissed, today)` returns the outline (or `null`): outlines with a string `eventDate` earlier than `today` (plain string comparison of `YYYY-MM-DD`), with no gig whose `outlineId` equals its id, whose id is not in `dismissed`; the one with the earliest `eventDate` (ties by id).
-**`components/ReturnNudge.tsx`** (client): after mount it loads the merged data and `dismissed` (through `loadAdditions`) and `todayIso()`; when `nudgeFor` returns an outline it draws `<div className="tag nudge" role="status">You gave <event> on <short date>. How did it land? <a>Log it</a> <button aria-label="Dismiss this note">x</button></div>`. "Log it" goes to `/memory/log?outline=<id>`. The x calls `dismissNudge` and removes the note. It is placed first in the board section of `BuildScreen` and of the Memory branch of `SavedScreen`.
+**`components/ReturnNudge.tsx`** (client): after mount it loads the merged data and `dismissed` (through `loadAdditions`) and `todayIso()`; when `nudgeFor` returns an outline it draws `<div className="tag nudge" role="status">You gave <event> on <short date>. How did it land? <a>Log it</a> <button aria-label="Dismiss this note">x</button></div>`. "Log it" goes to `/memory/log?outline=<id>`. The x calls `dismissNudge` and removes the note. It is placed first in the Memory branch of `SavedScreen`.
 **Fixture:** `demo/dana-okafor.json` gets `"eventDate": "2026-12-05"` on `out-001`, one line. The fixture tests must still pass, and a new assertion proves the sample outline triggers the nudge for a date after Dec 5 2026 and not on it.
 ## 8. Sources (R8)
 **`lib/links.js`** `splitLinks(text)` returns `[{ text }, { text, href }]` pieces. A candidate is `https://` followed by non-space characters, matched case-insensitively for the scheme; trailing `.,;:!?)]}'"` is trimmed off the link and stays as text; the candidate is parsed with `new URL`, and it becomes a link only when `protocol === 'https:'`, the host is non-empty, and the text has no control characters. Everything else, including `http://`, `javascript:`, `data:`, `file:`, `mailto:`, `//host` and `https:/x`, stays in a text piece.
