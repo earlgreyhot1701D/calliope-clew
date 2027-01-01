@@ -2,11 +2,12 @@
 import { createProblems, validateExportFile, validateInvite } from "../../contract/index.js";
 import { average, markFor, averageWords } from "./tally";
 import { newestFirst, shortDate, stubNumber } from "./dates";
+import { createHistory } from "../history.js";
 
 type Row = Record<string, any>;
 
 export type PickView = { number: number; segmentId: string; title: string; minutes: number; why: string; mark: number | null };
-export type GigView = { id: string; venue: string; dateText: string; minutes: number | null; audience: string | null; note: string; mark: number | null; stub: string };
+export type GigView = { id: string; venue: string; date: string; dateText: string; minutes: number | null; audience: string | null; note: string; mark: number | null; stub: string };
 export type UsedView = { gigId: string; venue: string; dateText: string; mark: number | null };
 export type SourceView = { title: string; citation: string; checkedText: string };
 export type SegmentView = {
@@ -19,6 +20,7 @@ export type SegmentView = {
   talkId: string;
   versionNumber: number;
   hasEarlierVersion: boolean;
+  earlier: { title: string; averageText: string | null; mark: number | null; gigs: number } | null;
   used: UsedView[];
   averageText: string | null;
   mark: number | null;
@@ -31,7 +33,7 @@ export type Model = {
   ownerName: string;
   invite: { event: string; audience: string; timeOfDay: string; minutes: number };
   talkCount: number;
-  outline: null | { picks: PickView[]; gaps: string[]; total: number };
+  outline: null | { id: string; picks: PickView[]; gaps: string[]; total: number };
   gigs: GigView[];
   dateOptions: string[];
   audienceOptions: string[];
@@ -60,18 +62,18 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
   const talks = list(data.talks);
   const versions = list(data.versions);
   const gigsRaw = list(data.gigs);
-  const ratings = list(data.segmentRatings);
   const segmentsRaw = list(data.segments);
 
-  const ratingsBySegment = new Map<string, Row[]>();
-  for (const r of ratings) ratingsBySegment.set(r.segmentId, [...(ratingsBySegment.get(r.segmentId) ?? []), r]);
-  const markOf = (segmentId: string) => markFor(average((ratingsBySegment.get(segmentId) ?? []).map((r) => r.rating)));
+  // Ratings and gigs carry up a segment's replaces chain while its wording is unchanged (lib/history.js).
+  const history = createHistory(data as { segments: Row[]; segmentRatings: Row[] });
+  const ratingsOf = (segmentId: string): Row[] => history.ratingRows(segmentId);
+  const markOf = (segmentId: string) => markFor(average(ratingsOf(segmentId).map((r) => r.rating)));
 
   // Stub numbers: chronological rank across all gigs, oldest = 1.
   const oldestFirst = [...gigsRaw].sort((a, b) => newestFirst(b as any, a as any));
   const rank = new Map<string, number>(oldestFirst.map((g, i) => [g.id as string, i + 1]));
   const gigs: GigView[] = [...gigsRaw].sort((a, b) => newestFirst(a as any, b as any)).map((g) => ({
-    id: g.id, venue: g.venue, dateText: shortDate(g.date), minutes: typeof g.minutes === "number" ? g.minutes : null, audience: typeof g.audience === "string" ? g.audience : null,
+    id: g.id, venue: g.venue, date: g.date, dateText: shortDate(g.date), minutes: typeof g.minutes === "number" ? g.minutes : null, audience: typeof g.audience === "string" ? g.audience : null,
     note: g.note ?? "", mark: typeof g.rating === "number" ? g.rating : null, stub: stubNumber(rank.get(g.id) ?? 0),
   }));
   const gigById = new Map<string, Row>(gigsRaw.map((g) => [g.id, g]));
@@ -98,9 +100,9 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
 
   const segments: Record<string, SegmentView> = {};
   for (const s of segmentsRaw) {
-    const given = (ratingsBySegment.get(s.id) ?? []);
-    const used: UsedView[] = given
-      .map((r) => gigById.get(r.gigId))
+    const given = ratingsOf(s.id);
+    const used: UsedView[] = [...new Set(given.map((r) => r.gigId as string))]
+      .map((gigId) => gigById.get(gigId))
       .filter((g): g is Row => Boolean(g))
       .sort((a, b) => newestFirst(a as any, b as any))
       .map((g) => ({
@@ -110,6 +112,8 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
         mark: (given.find((r) => r.gigId === g.id)?.rating ?? null) as number | null,
       }));
     const avg = average(given.map((r) => r.rating));
+    const before = history.earlier(s.id);
+    const beforeAvg = before ? average(before.ratings) : null;
     const at = liveIds.indexOf(s.id);
     segments[s.id] = {
       id: s.id,
@@ -121,6 +125,7 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       talkId: versionById.get(s.versionId)?.talkId ?? "",
       versionNumber: versionById.get(s.versionId)?.number ?? 1,
       hasEarlierVersion: versions.some((v) => v.talkId === versionById.get(s.versionId)?.talkId && v.number < (versionById.get(s.versionId)?.number ?? 1)),
+      earlier: before ? { title: before.title, averageText: beforeAvg === null ? null : averageWords(beforeAvg), mark: markFor(beforeAvg), gigs: before.gigs } : null,
       used,
       averageText: avg === null ? null : averageWords(avg),
       mark: markFor(avg),
@@ -140,7 +145,7 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       if (!seg) continue;
       picks.push({ number: picks.length + 1, segmentId: seg.id, title: seg.title, minutes: seg.minutes, why: p.why, mark: markOf(seg.id) });
     }
-    outline = { picks, gaps: list(saved.gaps).map((g) => g.topic as string), total: picks.reduce((sum, p) => sum + p.minutes, 0) };
+    outline = { id: saved.id as string, picks, gaps: list(saved.gaps).map((g) => g.topic as string), total: picks.reduce((sum, p) => sum + p.minutes, 0) };
   }
 
   const unique = (values: string[]) => [...new Set(values)];
