@@ -445,7 +445,36 @@ async function main() {
       check('Escape closes it and saves nothing', (await run('document.querySelector("dialog[open]") === null && localStorage.getItem("calliope-clew-demo-v1") === null')) === true);
       reply = null;
     }
-    if (want('build-live')) {
+    if (want('build-dayone')) {
+      console.log('--- build-dayone: a talk with zero gigs builds, its segments say New');
+      await go('/');
+      const additions = {
+        v: 1,
+        talks: [{ id: 'talk-nx', ownerId: 'speaker-dana', title: 'Small Pilots, Big Wins', createdAt: '2027-01-02T03:04:05Z' }],
+        versions: [{ id: 'ver-nx', talkId: 'talk-nx', number: 1, createdAt: '2027-01-02T03:04:05Z', sourceKind: 'draft', sourceText: 'One small story about a bus stop sign.' }],
+        paragraphs: [{ id: 'par-ver-nx-00', versionId: 'ver-nx', index: 0, text: 'One small story about a bus stop sign.', origin: 'draft' }],
+        segments: [{ id: 'seg-nx-01', versionId: 'ver-nx', title: 'The bus stop sign', paragraphIds: ['par-ver-nx-00'], text: 'One small story about a bus stop sign.', minutes: 2, retired: false }],
+        gigs: [],
+        segmentRatings: [],
+        outlines: [],
+      };
+      await run(`localStorage.clear(); localStorage.setItem('calliope-clew-demo-v1', ${JSON.stringify(JSON.stringify(additions))})`);
+      await go('/');
+      reply = { source: 'simple', reason: 'NOT_JSON' };
+      await setField('Only from', 'talk-nx');
+      await click('Build it');
+      await waitFor(async () => (await cards()) > 0, 'the cards', 30);
+      check('with no gigs at all the outline has the one new segment, marked New', (await cards()) === 1 && (await text()).includes('The bus stop sign') && (await run('document.querySelector("#builder .row")?.textContent.includes("NewNot rated yet")')) === true);
+      await setField('Only from', '');
+      await setField('Minutes', '60');
+      await click('Build it');
+      await sleep(900);
+      const news = await run('[...document.querySelectorAll("#builder .row")].filter((r) => r.textContent.includes("Not rated yet")).length');
+      const rated = await run('[...document.querySelectorAll("#builder .row")].filter((r) => r.querySelector(".tally")).length');
+      check('rated segments come first and New ones after them', news >= 2 && rated >= 5 && (await run('(() => { const rows = [...document.querySelectorAll("#builder .row")]; const firstNew = rows.findIndex((r) => r.textContent.includes("Not rated yet")); return rows.slice(firstNew).every((r) => r.textContent.includes("Not rated yet")); })()')) === true, `rated ${rated}, new ${news}`);
+      reply = null;
+    }
+    if (scenarios.includes('build-live')) {
       console.log('--- build-live: the real route and the real model (one live call)');
       if (!live) fail('build-live needs --live');
       await go('/');
