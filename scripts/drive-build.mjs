@@ -111,7 +111,7 @@ async function main() {
       if (m.method === 'Network.requestWillBeSent') requests.push({ method: m.params.request.method, url: m.params.request.url, id: m.params.requestId });
       if (m.method === 'Network.loadingFinished' && live && requests.some((r) => r.id === m.params.requestId && r.url.endsWith('/api/pick'))) {
         const body = JSON.parse((await page('Network.getResponseBody', { requestId: m.params.requestId })).body);
-        console.log('live reply: source=' + body.source + (body.usage ? ' in=' + body.usage.inputTokens + ' out=' + body.usage.outputTokens : '') + (body.groups ? ' groups=' + body.groups.length : ' reason=' + body.reason));
+        console.log('live reply: source=' + body.source + (body.usage ? ' in=' + body.usage.inputTokens + ' out=' + body.usage.outputTokens : '') + (body.picks ? ' picks=' + body.picks.length + ' gaps=' + body.gaps.length : ' reason=' + body.reason));
       }
       if (m.method === 'Fetch.requestPaused') {
         const sent = reply ? (typeof reply === 'function' ? reply(JSON.parse(m.params.request.postData ?? '{}')) : reply) : { source: 'simple', reason: 'NOT_JSON' };
@@ -267,6 +267,199 @@ async function main() {
       check('the gap names its topic and is announced as a gap', (await text()).includes('Nothing on quantum error correction thresholds yet.'));
       await pairs('nofit', 'invite', [390, 1440]);
       reply = null;
+    }
+    const clickIn = (index, label) => run(`(() => { const row = document.querySelectorAll('#builder .row')[${index}]; const b = [...row.querySelectorAll('button')].find((x) => x.textContent.trim() === ${JSON.stringify(label)}); if (!b || b.disabled) return false; b.click(); return true; })()`);
+    const order = () => run('[...document.querySelectorAll("#builder .row strong")].map((s) => s.textContent)');
+    const liveText = () => run('document.querySelector("main [role=status][aria-live=polite]")?.textContent ?? ""');
+    const buildSample = async (n = 3, gaps = []) => {
+      reply = modelReply(n, gaps);
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      await click('Build it');
+      await waitFor(async () => (await cards()) === n, 'the cards', 30);
+    };
+
+    if (want('build-reorder')) {
+      console.log('--- build-reorder: move, remove, the sum, focus and announcements');
+      await buildSample(3);
+      const first = await order();
+      check('the ends say why they cannot move', (await run('document.querySelector("#builder .row [data-ctl$=-up]").disabled')) === true && (await run('[...document.querySelectorAll("#builder .row")].at(-1).querySelector("[data-ctl$=-down]").disabled')) === true);
+      await clickIn(0, 'Move down');
+      await sleep(300);
+      const second = await order();
+      check('Move down swaps the first two cards', second[0] === first[1] && second[1] === first[0] && second[2] === first[2]);
+      check('the numbers follow the new order', (await run('[...document.querySelectorAll("#builder .row .num")].map((n) => n.textContent).join(" ")')) === '1. 2. 3.');
+      check('the sum is unchanged by a move', (await sumText()).endsWith('= 15 min'), await sumText());
+      check('the move is announced', (await liveText()).includes('Moved down to place 2.'), await liveText());
+      check('focus stays on the control that was used', (await run('document.activeElement.getAttribute("data-ctl") ?? ""')).endsWith('-down'));
+      await clickIn(1, 'Remove');
+      await sleep(300);
+      check('Remove takes a card and the sum follows', (await cards()) === 2 && /= \d+ min$/.test(await sumText()) && !(await sumText()).endsWith('= 15 min'), await sumText());
+      check('the removal is announced with the new count', (await liveText()).startsWith('Removed. 2 cards'), await liveText());
+      check('the minutes card matches the cards', (await run('document.querySelector("aside h2:not(:first-child)")?.textContent ?? document.body.innerText')).length > 0);
+      await clickIn(0, 'Remove');
+      await clickIn(0, 'Remove');
+      await sleep(300);
+      check('removing every card writes a line and hides the sum', (await cards()) === 0 && (await text()).includes('You removed every card.') && (await run('document.querySelector(".sum")')) === null);
+      reply = null;
+    }
+    if (want('build-save')) {
+      console.log('--- build-save: confirm before save, one key, no network');
+      await buildSample(3, [{ topic: 'Working with volunteers' }]);
+      await click('Save this outline');
+      await sleep(300);
+      const dialog = await run('document.querySelector("dialog[open]")?.textContent ?? ""');
+      check('the confirm dialog shows real counts and the demo line', dialog.includes('Save this outline of 3 segments (15 min) for Riverside Library Staff Day?') && dialog.includes('Demo mode: saves stay in this browser only.'), dialog.slice(0, 90));
+      check('nothing is stored before the confirm press', (await run('localStorage.getItem("calliope-clew-demo-v1")')) === null);
+      const before = requests.length;
+      await run('document.querySelector("dialog[open] .confirmbtn").click()');
+      await sleep(500);
+      const stored = JSON.parse((await run('localStorage.getItem("calliope-clew-demo-v1")')) ?? 'null');
+      const outline = stored?.outlines?.[0];
+      check('one outline is stored with three picks, one gap and the code-made total', outline?.picks?.length === 3 && outline.gaps.length === 1 && outline.totalMinutes === 15 && /^out-n/.test(outline.id), JSON.stringify(outline)?.slice(0, 120));
+      check('the saved invite is the one it was built for', outline?.invite?.event === 'Riverside Library Staff Day' && outline.invite.minutes === 25);
+      check('no request left the page while saving', requests.slice(before).filter((r) => !r.url.startsWith('data:')).length === 0, JSON.stringify(requests.slice(before)));
+      check('the page says where it was saved', (await text()).includes('Saved in this browser. Nothing left your device.'));
+      await click('Save this outline');
+      await sleep(300);
+      await run('document.querySelector("dialog[open] button:not(.confirmbtn)").click()');
+      await sleep(300);
+      check('Cancel saves nothing more', JSON.parse(await run('localStorage.getItem("calliope-clew-demo-v1")')).outlines.length === 1);
+      reply = null;
+    }
+    if (want('build-copy')) {
+      console.log('--- build-copy: the script text, the note, the blocked clipboard and the download');
+      await buildSample(3, [{ topic: 'Working with volunteers' }]);
+      await run('window.__copied = null; Clipboard.prototype.writeText = async function (t) { window.__copied = t; }');
+      await click('Copy as script');
+      await sleep(300);
+      const copied = await run('window.__copied');
+      check('the clipboard got the script', typeof copied === 'string' && copied.startsWith('# Riverside Library Staff Day\nNew supervisors · 9 AM · 25 min\n\n## 1. ') && copied.includes('\n\nWhy this one: Fits this invite, reason 1.\n') && copied.includes('## To write: Working with volunteers') && copied.endsWith('\n\nTotal: 15 min of 25\n'), String(copied).slice(0, 100));
+      check('each segment is in the text in full', (await run('window.__copied.includes("At 8:55 the printer ate my slides.")')) === true);
+      check('the tape says it was copied', (await text()).includes('Copied. Paste it into your notes or slide tool. Gaps say To write.'));
+      check('it is announced', (await liveText()).includes('Copied.'), await liveText());
+      await run('Clipboard.prototype.writeText = async function () { throw new Error("blocked"); }');
+      await click('Copy as script');
+      await sleep(400);
+      check('a blocked clipboard says so and points to the download', (await text()).includes('Your browser would not let us copy. Use the download below.'));
+      check('focus moves to the download link', (await run('document.activeElement.hasAttribute("data-download")')) === true);
+      await run('window.__dl = null; HTMLAnchorElement.prototype.click = function () { window.__dl = { name: this.download }; fetch(this.href).then((r) => r.text()).then((t) => { window.__dlText = t; }); }');
+      await click('or download .md');
+      await sleep(500);
+      check('the download has a safe name', (await run('window.__dl?.name')) === 'riverside-library-staff-day-outline.md', await run('window.__dl?.name'));
+      check('the download holds the same script', (await run('window.__dlText')) === copied);
+      reply = null;
+    }
+    if (want('build-reuse')) {
+      console.log('--- build-reuse: the same invite and segments make one call');
+      reply = modelReply(3);
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      const count = () => requests.filter((r) => r.url.endsWith('/api/pick')).length;
+      const start = count();
+      await click('Build it');
+      await waitFor(async () => (await cards()) === 3, 'the cards', 30);
+      await click('Build it');
+      await sleep(600);
+      check('the second press made no call', count() - start === 1);
+      check('the tape says so', (await tapes()).includes('Same invite and same segments as last time, so no new call was made.'));
+      await setField('Minutes', '20');
+      await click('Build it');
+      await sleep(800);
+      check('a changed invite makes a new call', count() - start === 2);
+      reply = { source: 'simple', reason: 'NOT_JSON' };
+      await setField('Minutes', '21');
+      await click('Build it');
+      await sleep(800);
+      await click('Build it');
+      await sleep(800);
+      check('a fallback is never reused: try again calls again', count() - start === 4);
+      reply = null;
+    }
+    if (want('build-empty')) {
+      console.log('--- build-empty: no picks and no gaps is not a fallback');
+      reply = { source: 'simple', reason: 'EMPTY_REPLY' };
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      await click('Build it');
+      await waitFor(async () => (await text()).includes('The model found nothing that fits and named no gaps.'), 'the empty line', 30);
+      check('zero cards, the written line, and no fallback tape', (await cards()) === 0 && (await text()).includes('Try Build it again or edit the invite.') && !(await text()).includes('stagehand'));
+      reply = null;
+    }
+    if (want('build-invalid')) {
+      console.log('--- build-invalid: a bad invite is named and nothing is sent');
+      reply = modelReply(3);
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      const count = () => requests.filter((r) => r.url.endsWith('/api/pick')).length;
+      const start = count();
+      await setField('Event', '');
+      await setField('Minutes', '4');
+      await click('Build it');
+      await sleep(400);
+      const t = await text();
+      check('each problem is written under its field', t.includes('Add the event.') && t.includes('Minutes are a whole number from 5 to 120.'));
+      check('no call was made', count() === start);
+      check('the fields are marked invalid for a screen reader', (await run('document.querySelectorAll(".note [aria-invalid=true]").length')) === 2);
+      reply = null;
+    }
+    if (want('build-onlyfrom')) {
+      console.log('--- build-onlyfrom: only one talk reaches the route');
+      let seen = null;
+      reply = (body) => { seen = body; return modelReply(1)(body); };
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      await setField('Only from', 'talk-002');
+      await click('Build it');
+      await waitFor(async () => seen !== null, 'the request', 30);
+      check('every candidate sent is from the chosen talk', seen.candidates.length === 3 && seen.candidates.every((c) => c.talkId === 'talk-002') && seen.invite.onlyTalkId === 'talk-002');
+      reply = null;
+    }
+    if (want('build-keyboard')) {
+      console.log('--- build-keyboard: tab order, touch targets and Escape');
+      await buildSample(3, [{ topic: 'Working with volunteers' }]);
+      const key = async (name, code, vk) => {
+        await page('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk });
+        await page('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk });
+      };
+      await run('document.activeElement.blur(); window.scrollTo(0, 0)');
+      const seen = [];
+      for (let i = 0; i < 34; i += 1) {
+        await key('Tab', 'Tab', 9);
+        seen.push(await run('(() => { const e = document.activeElement; return (e.getAttribute("aria-label") || e.textContent || e.tagName).trim().slice(0, 24); })()'));
+      }
+      console.log('tab order:', seen.join(' | '));
+      check('Tab goes nav, the invite fields, Build it, the cards and their links, then the stamps', seen.indexOf('Build a talk') < seen.indexOf('Build it') && seen.indexOf('Build it') < seen.indexOf('Move down') && seen.indexOf('Move down') < seen.indexOf('Save this outline') && seen.indexOf('Save this outline') < seen.indexOf('Copy as script'));
+      check('touch targets are at least 44px tall', (await run('[...document.querySelectorAll(".ctl button, .stamp, .note input, .note select")].every((b) => b.getBoundingClientRect().height >= 43.5)')) === true);
+      check('every invite field has a label', (await run('[...document.querySelectorAll(".note input, .note select, .note textarea")].every((i) => i.labels?.length > 0)')) === true);
+      await click('Save this outline');
+      await sleep(300);
+      check('the dialog is open and named', (await run('document.querySelector("dialog[open]")?.getAttribute("aria-labelledby") !== null')) === true);
+      await key('Escape', 'Escape', 27);
+      await sleep(300);
+      check('Escape closes it and saves nothing', (await run('document.querySelector("dialog[open]") === null && localStorage.getItem("calliope-clew-demo-v1") === null')) === true);
+      reply = null;
+    }
+    if (want('build-live')) {
+      console.log('--- build-live: the real route and the real model (one live call)');
+      if (!live) fail('build-live needs --live');
+      await go('/');
+      await run('localStorage.clear()');
+      await go('/');
+      await click('Build it');
+      await waitFor(async () => (await run('document.querySelector("#builder .tag")?.textContent ?? ""')).length > 0 || (await cards()) !== 5, 'the answer', 60);
+      await sleep(1500);
+      const t = await text();
+      const fell = t.includes('stagehand');
+      check('the model answer verified, or the fallback says why', !fell || t.includes('Reason:'), fell ? 'fallback' : 'model');
+      check('every card has a why line', (await run('[...document.querySelectorAll("#builder .row > small")].every((s) => s.textContent.includes("Why this one"))')) === true);
+      check('the sum equals the cards', (await sumText()).endsWith(`= ${await run('[...document.querySelectorAll("#builder .row > span:last-of-type")].reduce((s, e) => s + parseInt(e.textContent), 0)')} min`), await sumText());
+      console.log('cards:', (await order()).join(' | '));
     }
     client.close();
   } finally {

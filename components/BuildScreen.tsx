@@ -15,8 +15,8 @@ import EmptyState from "./EmptyState";
 import GapCard from "./GapCard";
 import InviteEditor, { type InviteForm } from "./InviteEditor";
 import MinutesCard from "./MinutesCard";
-import NotBuiltButton from "./NotBuiltButton";
 import OutlineCard, { type DisplayRow } from "./OutlineCard";
+import OutlineStamps from "./OutlineStamps";
 import PencilSum from "./PencilSum";
 
 type Shown = {
@@ -26,6 +26,7 @@ type Shown = {
   reason?: string;
   trimmed: number;
   minutes: number;
+  invite: any;
   fresh: boolean;
 };
 
@@ -47,7 +48,7 @@ export default function BuildScreen({ model }: { model: Model }) {
   const [tape, setTape] = useState<{ text: string; alert?: boolean } | null>(null);
   const [shown, setShown] = useState<Shown | null>(
     model.outline
-      ? { rows: model.outline.picks.map((p) => ({ segmentId: p.segmentId, title: p.title, minutes: p.minutes, why: p.why, mark: p.mark })), gaps: model.outline.gaps, source: "saved", trimmed: 0, minutes: model.invite.minutes, fresh: false }
+      ? { rows: model.outline.picks.map((p) => ({ segmentId: p.segmentId, title: p.title, minutes: p.minutes, why: p.why, mark: p.mark })), gaps: model.outline.gaps, source: "saved", trimmed: 0, minutes: model.invite.minutes, invite: sampleInviteData, fresh: false }
       : null,
   );
   const focusAfter = useRef<string | null>(null);
@@ -91,7 +92,7 @@ export default function BuildScreen({ model }: { model: Model }) {
       const built = await buildOutline({ invite, candidates: found.candidates, fetchFn: (...args) => fetch(...args), storage: window.localStorage });
       const rows: DisplayRow[] = built.rows.map((r) => ({ segmentId: r.segmentId, title: r.title, minutes: r.minutes, why: r.why, mark: markFor(r.average) }));
       const source = built.source === "none" ? "empty" : built.source;
-      setShown({ rows, gaps: built.gaps, source: source as Shown["source"], reason: built.reason, trimmed: built.trimmed, minutes: invite.minutes, fresh: true });
+      setShown({ rows, gaps: built.gaps, source: source as Shown["source"], reason: built.reason, trimmed: built.trimmed, minutes: invite.minutes, invite, fresh: true });
       setLive(
         source === "fallback"
           ? "The model did not answer, so the cards were picked by rating."
@@ -173,21 +174,10 @@ export default function BuildScreen({ model }: { model: Model }) {
           />
         ))}
         {!shown ? <EmptyState kind="no-outline" /> : null}
-        {rows.length > 0 ? (
+        {shown && (rows.length > 0 || shown.gaps.length > 0) ? (
           <div id="actions">
-            <PencilSum minutes={sum} />
-            <NotBuiltButton className="stamp" id="save" title="Save this outline" body="Saving an outline arrives in a later block. Nothing was saved.">
-              Save this outline
-            </NotBuiltButton>
-            <div className="copywrap">
-              <NotBuiltButton className="stamp copy" title="Copy as script" body="Copying your outline as a script arrives in a later block. Nothing was copied.">
-                Copy as script
-              </NotBuiltButton>
-              <NotBuiltButton className="linkish" title="Download as .md" body="Downloading your outline arrives in a later block. Nothing was downloaded.">
-                or download .md
-              </NotBuiltButton>
-            </div>
-            <div id="message" role="status" />
+            {rows.length > 0 ? <PencilSum minutes={sum} /> : null}
+            <OutlineStamps rows={rows} gaps={shown.gaps} invite={shown.invite} data={data} onAnnounce={setLive} />
           </div>
         ) : null}
       </section>
