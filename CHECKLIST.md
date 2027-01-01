@@ -30,14 +30,15 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Block 2 PR merged
 
 ## Phase 3: Corkboard screens
-- [ ] Shara approves the mock-to-build map and 4 extra screens
-- [ ] Build a talk screen matches the mockup
-- [ ] The Memory screen matches the mockup
-- [ ] Segment detail screen matches the mockup
-- [ ] Side-by-side screenshots pass, desktop and mobile
+- [x] Shara approves the mock-to-build map for the three mockup screens
+- [x] Build a talk screen matches the mockup
+- [x] The Memory screen matches the mockup
+- [x] Segment detail screen matches the mockup
+- [x] Side-by-side screenshots pass, desktop and mobile
 - [ ] Block 3 PR merged
 
 ## Phase 4: Add a talk
+- [ ] Shara approves the Add a talk and What changed screens
 - [ ] .pptx reader in the browser
 - [ ] Draft reader (paste or .md)
 - [ ] Model proposes segments, code checks every one word for word
@@ -55,6 +56,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [ ] Block 5 PR merged
 
 ## Phase 6: Memory
+- [ ] Shara approves the Log a gig screen
 - [ ] Gigs, ratings per segment, sources
 - [ ] "How did it go?" prefilled gig log from an outline
 - [ ] Return nudge for a passed gig date

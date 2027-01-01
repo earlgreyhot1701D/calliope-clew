@@ -1,4 +1,4 @@
-﻿# Job: Run lint and the Block 2 tests on every pull request and on pushes to main.
+﻿# Job: Run lint, the build, the AGENTS.md guard and the tests on every pull request and on pushes to main.
 name: CI
 on:
   pull_request:
@@ -20,4 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run build
+      - name: Fail if the build changed AGENTS.md
+        run: git diff --exit-code -- AGENTS.md
       - run: npm test

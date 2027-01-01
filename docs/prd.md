@@ -168,7 +168,7 @@ Block 2. Backend and UI both build against these shapes. A layout that survives 
 | `Talk` | `id`, `ownerId`, `title`, `createdAt` |
 | `Version` | `id`, `talkId`, `number`, `createdAt`, `sourceKind` (pptx, draft, both), `sourceText` (normalized, max 100,000 characters, same as the G6 draft cap) |
 | `Paragraph` | `id`, `versionId`, `index`, `text`, `origin` (slide n, draft) |
-| `Segment` | `id`, `versionId`, `title`, `paragraphIds` (contiguous), `text` (joined by code), `minutes` (default = word count / 130 words per minute, rounded up, minimum 1; the speaker can change it), `retired` |
+| `Segment` | `id`, `versionId`, `title`, `paragraphIds` (contiguous), `text` (joined by code), `minutes` (default = word count / 130 words per minute, rounded up, minimum 1; the speaker can change it), `retired`. A segment is **live** when it is not retired and belongs to the latest version of its talk; pickers, pagers and the model only see live segments |
 | `Gig` | `id`, `talkId`, `versionId`, `venue`, `date`, `minutes`, `audience`, `rating` (1 to 5), `note`, `outlineId` (optional, v0.11: the outline this gig was built from; set by the prefilled log) |
 | `SegmentRating` | `gigId`, `segmentId`, `rating` (1 to 5, or null). A row means "this segment was used at this gig"; null means used but not rated. "Used at N gigs" counts rows; averages skip nulls |
 | `Source` | `id`, `segmentId`, `title`, `citation`, `checkedOn` |

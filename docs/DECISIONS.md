@@ -89,3 +89,14 @@ Fixes to carry into the build:
 - MUST 20 (Block 6): in-app return nudge for a passed gig date with no linked gig. No email, no notifications.
 - MUST 21 (Block 4): "Given this before? Log those gigs" on the Add a talk confirm screen.
 - All four are code only, no model calls.
+
+## DEC-012: Block 3 build decisions (Dec 31)
+- Shipped SVGs are the mockup's own embedded drawings (equal to `design/studio-mockup/Materials/` minus a 7.7 KB provenance blob). New one/two/three tally SVGs drawn from the same strokes.
+- Cork uses `Cork.png` (near-identical to the mock's canvas tile), no canvas code.
+- Gig stub numbers are 1480 plus chronological rank.
+- Plain `<a>` links; the segment picker navigates with `window.location`.
+- Build and Memory get a hidden `h1`; the visible tape is an `h2` styled like the mock.
+- Stamps get a 3px focus ring on `:focus-visible` (the mock's outline hid focus).
+- The "Not built yet" panel covers every later-block control; no silent clicks.
+- Reviewer agent has no shell: Kiro runs commands and writes output to `screenshots/block-3/RESULTS.md`; reviewer PASS is "provisional, output supplied".
+- Open: `npm audit` reports a `better-auth` advisory with no fix yet (check in Block 7).
