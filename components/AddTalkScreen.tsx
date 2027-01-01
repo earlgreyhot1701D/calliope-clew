@@ -20,6 +20,8 @@ type Proposal = { versionId: string; paragraphs: Par[]; sourceKind: string; sour
 type Deck = { name: string; slides: number; paragraphs: Array<{ text: string; origin: string; kind: string }> };
 type Saved = { number: number; talkId: string; firstSegmentId: string; gigs: number; segments: number; title: string };
 
+// Reasons where the route was never called, so "the answer did not check out" would be wrong.
+const NOT_ASKED = new Set(["TOO_SHORT", "TOO_MANY", "TOO_LONG", "CAP"]);
 const MAX_DECK_BYTES = 20 * 1024 * 1024;
 const MAX_MD_BYTES = 400_000;
 
@@ -252,8 +254,10 @@ export default function AddTalkScreen() {
             </div>
             <div className="tag" role="status">
               {proposal.source === "model"
-                ? "The model suggested these groups. Check each one."
-                : `We used the simple split (one segment per slide or heading). The model's answer did not check out: ${reasonText(proposal.reason)}.`}
+                ? `The model suggested these groups. Check each one.${proposal.drafts.length === 1 && proposal.paragraphs.length >= 6 ? " It put everything in one segment, so use Split here to divide it." : ""}`
+                : NOT_ASKED.has(proposal.reason ?? "")
+                  ? `We used the simple split (one segment per slide or heading). The model was not asked: ${reasonText(proposal.reason)}.`
+                  : `We used the simple split (one segment per slide or heading). The model's answer did not check out: ${reasonText(proposal.reason)}.`}
             </div>
             {proposal.drafts.map((draft, i) => (
               <ProposedRow
