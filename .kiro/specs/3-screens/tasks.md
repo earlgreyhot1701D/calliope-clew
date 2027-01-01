@@ -48,9 +48,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 7: The Build screen (R3)
 
-- [ ] T7.1 `InviteNote.tsx`, `MinutesCard.tsx`, `GapCard.tsx`, `OutlineCard.tsx`, `PencilSum.tsx`, `BuildScreen.tsx`, and the real `app/page.tsx`. Evidence: build exit 0; five cards; sum 23 min (R3).
-- [ ] T7.2 Extend T-1 (five cards, "23 min", gap text, tallies 5, 5, 4, 4, 5, no `/5`). Evidence: green; **red once** (make `PencilSum` print the wrong total), restore, green.
-- [ ] T7.3 Produce `build-390` and `build-1440`; compare; confirm the stray period is gone at 390 (R9.5). Commit step 7.
+- [x] T7.1 `InviteNote.tsx`, `MinutesCard.tsx`, `GapCard.tsx`, `OutlineCard.tsx`, `PencilSum.tsx`, `BuildScreen.tsx`, and the real `app/page.tsx`. Evidence: build exit 0; five cards; sum 23 min (R3).
+- [x] T7.2 Extend T-1 (five cards, "23 min", gap text, tallies 5, 5, 4, 4, 5, no `/5`). Evidence: green; **red once** (make `PencilSum` print the wrong total), restore, green.
+- [x] T7.3 Produce `build-390` and `build-1440`; compare; confirm the stray period is gone at 390 (R9.5). Commit step 7.
 
 ## Step 8: Empty, error and accessibility checks (R8, R9)
 

@@ -73,3 +73,8 @@ nav button{display:flex;align-items:center;text-decoration:none}
 /* The mock sets the cork from script on html and makes body transparent; same values, after the base rules. */
 html{background:radial-gradient(ellipse at 28% 18%,#ffdc9714,#43190240 95%),url(/materials/Cork.png) 0 0/530px 530px}body{background:transparent}
 .logtape{justify-self:end;text-decoration:none}
+.note .stamp{margin-top:14px;font-size:24px;padding:8px 18px}
+.copywrap{display:grid;justify-items:center;gap:4px}
+.stamp.copy{font-size:22px;padding:8px 18px}
+.linkish{font:700 20px Caveat}
+@media(max-width:850px){.row .tally{grid-column:1}}

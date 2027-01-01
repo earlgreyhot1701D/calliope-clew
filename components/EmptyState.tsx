@@ -1,7 +1,7 @@
 // Job: The written empty, not-found and error states, so no screen is ever blank.
 import NotBuiltButton from "./NotBuiltButton";
 
-export type EmptyKind = "no-talks" | "no-gigs" | "no-segments" | "not-found" | "error";
+export type EmptyKind = "no-talks" | "no-outline" | "no-gigs" | "no-segments" | "not-found" | "error";
 
 export default function EmptyState({ kind }: { kind: EmptyKind }) {
   switch (kind) {
@@ -13,6 +13,13 @@ export default function EmptyState({ kind }: { kind: EmptyKind }) {
           <NotBuiltButton title="Add a talk" body="Adding a talk arrives in a later block. Nothing was added.">
             Add a talk
           </NotBuiltButton>
+        </div>
+      );
+    case "no-outline":
+      return (
+        <div className="paper pin" role="status">
+          <h2>No outline yet.</h2>
+          <p>Press Build it on the invite and your outline will show here.</p>
         </div>
       );
     case "no-gigs":

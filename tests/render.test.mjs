@@ -94,3 +94,19 @@ test('a retired segment still opens, says it is retired and has no pager; an unk
   assert.equal(page.includes('class="pager"'), false);
   assert.equal(html('SegmentScreen', { model, id: 'seg-999' }), '');
 });
+
+test('Build shows five outline rows, the sum, the minutes card, the gap and the stamps, with tally marks and no "/5"', () => {
+  const page = html('BuildScreen', { model });
+  assert.equal(count(page, 'class="paper row"'), 5);
+  assert.ok(page.indexOf('The printer that ate my slides') < page.indexOf('Monday morning homework'));
+  assert.ok(page.includes('4 + 6 + 5 + 3 + 5') && page.includes('<u>23 min</u>'));
+  assert.ok(page.includes('23 of 25 min') && page.includes('2 min remaining') && page.includes('width:92%'));
+  assert.ok(page.includes('Nothing on giving feedback yet.') && page.includes('Gap: '));
+  const marks = [...page.matchAll(/class="tally t(\d)"/g)].map((m) => Number(m[1]));
+  assert.deepEqual(marks, [5, 5, 4, 4, 5], 'tally marks follow the segment averages');
+  assert.equal(count(page, 'Why this one'), 5);
+  assert.ok(page.includes('Riverside Library Staff Day') && page.includes('New supervisors') && page.includes('9 AM · 25 minutes'));
+  for (const label of ['Build it', 'Save this outline', 'Copy as script', 'or download .md', 'Add a segment']) assert.ok(page.includes(label), label);
+  assert.ok(page.includes('<b class="num">1.</b>'), 'the number and its period stay in one element');
+  assert.equal(page.includes('/5'), false);
+});
