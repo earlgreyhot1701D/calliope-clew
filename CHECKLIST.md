@@ -44,7 +44,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Model proposes segments, code checks every one word for word
 - [x] Confirm before save, versions, what changed
 - [x] Backfill past gigs on upload
-- [ ] Block 4 PR merged
+- [x] Block 4 PR merged
 
 ## Phase 5: Build a talk
 - [ ] First live global. Nova call from the deployed app
