@@ -1,5 +1,7 @@
 # Calliope Clew: status
 
+Claude's tracker of build prompts and planning units. Not the project status: live progress is in `CHECKLIST.md`.
+
 | Unit | State |
 |---|---|
 | Pick idea | done (Dec 15) |
@@ -21,3 +23,4 @@
 | Kiro pre-check for Block 1 | done Dec 20; answers in prompts/01b-precheck-answers.md |
 | Block 1 spikes S2 to S6 | PASS, closed Dec 20 (DEC-007) |
 | Block 2 data contract | prompt ready: prompts/02-block2-contract.md |
+| Block 3 prompt (corkboard screens) | written Dec 31; prompts/03-block3-screens.md |

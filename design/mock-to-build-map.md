@@ -1,6 +1,6 @@
 # Mock-to-build map
 
-Dec 20 2026. Status: DRAFT, awaiting Shara's approval. Once approved, each UI spec copies its screen's rows.
+Dec 20 2026. Status: APPROVED by Shara for Block 3's three screens (Dec 31). Added screens are approved before their own blocks. Once approved, each UI spec copies its screen's rows.
 
 **The look is binding. The sample content is placeholder.** Calls: **keep** (build exactly as shown), **data** (same look, real data or fixture), **not yet** ("Not built yet" panel in the same materials), **drop** (do not build).
 
@@ -42,7 +42,7 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 |---|---|---|
 | Search sticky note | data | Searches venue, audience, note |
 | Date and Audience filters, Reset | data | Options built from the speaker's gigs |
-| "6 talks · Newest first" tape | data | Wording: "6 gigs · newest first" |
+| "6 talks · Newest first" tape | data | Wording: "<n> gigs · newest first", n from the data (Dana has 7) |
 | Rope with clothespins, ticket stubs | keep | |
 | Stub: venue, date, minutes, audience | data | |
 | Stub: "5/5 · Laughed at the printer story." | data | **Fix:** tally marks instead of "5/5" text |
@@ -55,12 +55,12 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 ## One segment (Desktop_segment, Mobile_segment, Mobile_back)
 | Element | Call | Notes |
 |---|---|---|
-| "Back to outline" and segment picker | data | Picker lists the speaker's segments by title, not "Segment 1" |
+| "Back to outline" and segment picker | data | Picker lists the speaker's live (not retired) segments by title, grouped by talk, not "Segment 1". Retired segments stay reachable by URL |
 | Front card: title, full text, "4 min · 4 talks · 4.5/5 average" | data | Average shown as tally plus the number in words for screen readers |
 | Flip arrow (desktop), Front/Back tabs (mobile) | keep | |
 | Back card: "Used in these talks" with tallies | data | |
 | Sources | data | Plus an "Add a source" link (same style), confirm before save |
-| Pager "1 of 5" | data | |
+| Pager "1 of 5" | data | "<i> of <n>" over the same live segments as the picker |
 | (missing) "What changed" between versions | add | Addition: `diff.html`. Reached from the segment and the talk |
 
 ## Add a talk (new screen, addition `add.html`)
