@@ -1,6 +1,7 @@
 // Job: The Save this outline and Copy as script stamps, their confirm dialog, the clipboard and download paths, and their notes.
 'use client';
 import { useState } from "react";
+import { realDate } from "../lib/backfill.js";
 import { saveOutline } from "../lib/demo-store.js";
 import { downloadName, scriptText } from "../lib/script-text.js";
 import { sampleData } from "../lib/ui/demo";
@@ -12,6 +13,7 @@ type Props = {
   gaps: string[];
   invite: { event: string; minutes: number; audience: string; timeOfDay: string; notes: string; onlyTalkId?: string };
   data: any;
+  savedOutlineId?: string | null;
   onAnnounce: (text: string) => void;
 };
 
@@ -22,8 +24,11 @@ const SAVE_ERRORS: Record<string, string> = {
   NO_OUTLINE: "There is nothing to save yet.",
 };
 
-export default function OutlineStamps({ rows, gaps, invite, data, onAnnounce }: Props) {
+export default function OutlineStamps({ rows, gaps, invite, data, savedOutlineId = null, onAnnounce }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const [eventDate, setEventDate] = useState("");
+  const [dateError, setDateError] = useState("");
+  const [outlineId, setOutlineId] = useState<string | null>(savedOutlineId);
   const [message, setMessage] = useState("");
   const [note, setNote] = useState<{ text: string; blocked: boolean } | null>(null);
   const total = rows.reduce((sum, r) => sum + r.minutes, 0);
@@ -55,12 +60,19 @@ export default function OutlineStamps({ rows, gaps, invite, data, onAnnounce }: 
     setNote({ text: `Downloaded ${link.download}.`, blocked: false });
   }
   function save() {
+    const date = eventDate.trim();
+    if (date !== "" && !realDate(date)) {
+      setDateError("That is not a real date.");
+      return;
+    }
+    setDateError("");
     setConfirm(false);
-    const result = saveOutline({ storage: window.localStorage, fixture: sampleData, invite, rows, gaps });
+    const result = saveOutline({ storage: window.localStorage, fixture: sampleData, invite, rows, gaps, eventDate: date === "" ? null : date });
     if (!result.ok) {
       setMessage(SAVE_ERRORS[result.code] ?? SAVE_ERRORS.INVALID);
       return;
     }
+    setOutlineId(result.outlineId);
     setMessage("Saved in this browser. Nothing left your device.");
     onAnnounce("Saved in this browser. Nothing left your device.");
   }
@@ -77,9 +89,19 @@ export default function OutlineStamps({ rows, gaps, invite, data, onAnnounce }: 
           or download .md
         </button>
       </div>
+      {outlineId ? (
+        <a className="stamp" href={`/memory/log?outline=${encodeURIComponent(outlineId)}`}>
+          How did it go?
+        </a>
+      ) : null}
       {note ? <div className="tag" role="status">{note.text}</div> : null}
       <div id="message" role="status">{message}</div>
       <ConfirmDialog open={confirm} title="Save this outline?" confirmLabel="Save" onConfirm={save} onCancel={() => setConfirm(false)}>
+        <label className="field">
+          <span>Date of the event (optional)</span>
+          <input type="date" value={eventDate} aria-invalid={dateError ? true : undefined} aria-describedby={dateError ? "event-date-error" : undefined} onChange={(e) => setEventDate(e.target.value)} />
+          {dateError ? <span className="flag" id="event-date-error">{dateError}</span> : null}
+        </label>
         <p>
           Save this outline of {rows.length} {rows.length === 1 ? "segment" : "segments"} ({total} min) for {invite.event}?
         </p>

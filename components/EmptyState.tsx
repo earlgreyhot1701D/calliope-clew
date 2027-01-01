@@ -1,5 +1,4 @@
 // Job: The written empty, not-found and error states, so no screen is ever blank.
-import NotBuiltButton from "./NotBuiltButton";
 
 export type EmptyKind = "no-talks" | "no-outline" | "no-gigs" | "no-segments" | "not-found" | "error";
 
@@ -26,9 +25,7 @@ export default function EmptyState({ kind }: { kind: EmptyKind }) {
           <div className="stub" role="status">
             <h3>No gigs yet.</h3>
             <p>Log your first one.</p>
-            <NotBuiltButton title="Log a gig" body="Logging a gig arrives in a later block. Nothing was saved.">
-              Log a gig
-            </NotBuiltButton>
+            <a href="/memory/log">Log a gig</a>
           </div>
         </div>
       );

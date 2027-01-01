@@ -140,6 +140,8 @@ export default function BuildScreen({ model }: { model: Model }) {
   }
   const rows = shown?.rows ?? [];
   const sum = rows.map((r) => r.minutes);
+  const savedPicks = model.outline?.picks.map((p) => p.segmentId).join(",");
+  const savedId = shown?.source === "saved" && model.outline && savedPicks === rows.map((r) => r.segmentId).join(",") ? model.outline.id : null;
   const zeroLine = !shown || rows.length > 0 ? null : shown.source === "empty" ? EMPTY_LINE : shown.source === "emptied" ? "You removed every card. Press Build it to build again." : ZERO_FIT_LINE;
   return (
     <main>
@@ -177,7 +179,7 @@ export default function BuildScreen({ model }: { model: Model }) {
         {shown && (rows.length > 0 || shown.gaps.length > 0) ? (
           <div id="actions">
             {rows.length > 0 ? <PencilSum minutes={sum} /> : null}
-            <OutlineStamps rows={rows} gaps={shown.gaps} invite={shown.invite} data={data} onAnnounce={setLive} />
+            <OutlineStamps key={rows.map((r) => r.segmentId).join(",")} rows={rows} gaps={shown.gaps} invite={shown.invite} data={data} savedOutlineId={savedId} onAnnounce={setLive} />
           </div>
         ) : null}
       </section>

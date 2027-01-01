@@ -136,3 +136,16 @@ test('a speaker with talks but no saved outline for the invite, a failed read an
   assert.ok(html('EmptyState', { kind: 'error' }).includes('could not be read'));
   assert.ok(html('EmptyState', { kind: 'not-found' }).includes('not on the board'));
 });
+test('Log a gig draws the blank form from the mockup, with tally buttons and a pressed-free rating', () => {
+  const page = html('LogGig', {});
+  for (const text of ['Log a gig', 'Venue', 'Date', 'Minutes', 'Audience', 'Talk and version', 'How did it land?', 'One line you want to remember', 'Each segment (optional)', 'Pin it to the memory', 'Logged gigs pin to the string in The Memory, newest first.', 'Try It Small First (version 2)']) {
+    assert.ok(page.includes(text), `Log a gig has "${text}"`);
+  }
+  assert.equal(count(page, 'aria-pressed="true"'), 0);
+  assert.ok(page.includes('aria-label="5 of 5"') && page.includes('aria-label="Rating for the whole gig"'));
+  assert.ok(!page.includes('/5'));
+});
+test('the Memory links to Log a gig instead of the not-built panel', () => {
+  const page = html('MemoryScreen', { model });
+  assert.ok(page.includes('href="/memory/log"'));
+});

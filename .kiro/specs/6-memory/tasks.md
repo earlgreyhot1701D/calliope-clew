@@ -11,8 +11,8 @@ Order follows `design.md` section 14 (Shara approved the order: the contract fie
 - [x] T3.1 `lib/demo-store.js`: `sources`, `dismissed`, `saveGig`, `saveSource`, `dismissNudge`, `todayIso`, `eventDate`, `saveProposal` sets `replacesSegmentId`. Tests in `tests/demo-store.test.mjs`. Red once.
 - [x] T3.2 `lib/candidates.js` and `lib/ui/model.ts` on `history` (used, average, earlier wording, source titles, `GigView.date`, `Model.outline.id`, date options). Existing tests stay green.
 ## Step 4: Log a gig, its entry points, the Save dialog's date [R4, R5, R6]
-- [ ] T4.1 `components/TallyPick.tsx`, `LogGig.tsx`, `LogGigRows.tsx`, `app/memory/log/page.tsx`, CSS if needed.
-- [ ] T4.2 The Memory tape and the no-gigs link; "How did it go?" on `OutlineStamps`; the event date in the Save dialog.
+- [x] T4.1 `components/TallyPick.tsx`, `LogGig.tsx`, `LogGigRows.tsx`, `app/memory/log/page.tsx`, CSS if needed.
+- [x] T4.2 The Memory tape and the no-gigs link; "How did it go?" on `OutlineStamps`; the event date in the Save dialog.
 ## Step 5: the nudge [R7]
 - [ ] T5.1 `components/ReturnNudge.tsx` in the Memory branch of `SavedScreen`; `demo/dana-okafor.json` gets `eventDate` on `out-001`; the fixture tests and a nudge assertion.
 ## Step 6: sources [R8]
