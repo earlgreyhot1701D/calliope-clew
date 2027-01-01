@@ -25,9 +25,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 3: Model and helpers (R2, R6)
 
-- [ ] T3.1 `lib/ui/tally.ts`, `dates.ts` (no `Date`), `model.ts`, `demo.ts`. Evidence: a stdin node check of the model for Dana: 7 gigs newest first, 11 live segments, outline tallies 5, 5, 4, 4, 5, total 23, stub numbers 01487 to 01481 (R2, B-16).
-- [ ] T3.2 Live rule in the model: not retired and in the latest version of its talk (PRD G4). Evidence: the check lists `seg-008`, `seg-010`, `seg-011` as retired and reachable by id.
-- [ ] T3.3 Commit step 3.
+- [x] T3.1 `lib/ui/tally.ts`, `dates.ts` (no `Date`), `model.ts`, `demo.ts`. Evidence: a stdin node check of the model for Dana: 7 gigs newest first, 11 live segments, outline tallies 5, 5, 4, 4, 5, total 23, stub numbers 01487 to 01481 (R2, B-16).
+- [x] T3.2 Live rule in the model: not retired and in the latest version of its talk (PRD G4). Evidence: the check lists `seg-008`, `seg-010`, `seg-011` as retired and reachable by id.
+- [x] T3.3 Commit step 3.
 
 ## Step 4: The Memory screen and T-1 (R4, R12)
 
