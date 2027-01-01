@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { combine } from '../lib/ingest/combine.js';
 import { readDraft } from '../lib/ingest/draft.js';
 import { STORE_KEY, clearAdditions, emptyAdditions, loadAdditions, loadMerged, mergeAdditions, newId, saveProposal, versionFor } from '../lib/demo-store.js';
+import { blankRow, checkRow, gigsFromRows, realDate } from '../lib/backfill.js';
 import { byIdMap, draftsFromGroups } from '../lib/segments.js';
 
 const fixture = JSON.parse(readFileSync(new URL('../demo/dana-okafor.json', import.meta.url), 'utf8'));
@@ -151,4 +152,20 @@ test('new ids carry an n and cannot collide with the sample', () => {
   const all = new Set([...fixture.talks, ...fixture.versions, ...fixture.segments, ...fixture.gigs].map((r) => r.id));
   assert.equal(all.has(id), false);
   assert.equal(byIdMap([]).size, 0);
+});
+test('backfill rows: venue and date are needed, everything else may stay blank, blank rows are skipped', () => {
+  const row = (patch) => ({ ...blankRow('r1'), ...patch });
+  assert.equal(checkRow(row({})).blank, true);
+  assert.deepEqual(checkRow(row({ venue: 'Library' })).errors, { date: 'Add the date.' });
+  assert.deepEqual(checkRow(row({ date: '2026-05-01' })).errors, { venue: 'Add the venue.' });
+  assert.deepEqual(checkRow(row({ venue: 'Library', date: '2026-02-30' })).errors, { date: 'That is not a real date.' });
+  assert.equal(realDate('2024-02-29'), true);
+  assert.equal(realDate('2026-02-29'), false);
+  assert.equal(Object.keys(checkRow(row({ venue: 'v', date: '2026-05-01', minutes: '241', audience: 'a'.repeat(61), note: 'n'.repeat(281) })).errors).join(), 'minutes,audience,note');
+  const fine = checkRow(row({ venue: ' Library ', date: '2026-05-01' }));
+  assert.deepEqual(fine.gig, { venue: 'Library', date: '2026-05-01', minutes: null, audience: null, rating: null, note: '', used: [] });
+  const many = gigsFromRows([row({ key: 'a' }), row({ key: 'b', venue: 'x', date: '2026-05-01', rating: 3, used: { s1: { marked: true, rating: null }, s2: { marked: false, rating: 4 } } })]);
+  assert.equal(many.ok, true);
+  assert.deepEqual(many.gigs.map((g) => [g.venue, g.rating, g.used]), [['x', 3, [{ key: 's1', rating: null }]]]);
+  assert.deepEqual(Object.keys(gigsFromRows([row({ key: 'c', venue: 'x' })]).errors), ['c']);
 });
