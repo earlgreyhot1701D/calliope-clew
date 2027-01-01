@@ -1,0 +1,343 @@
+{
+  "note": "Golden run 1: live replies from global.amazon.nova-2-lite-v1:0 against demo/dana-okafor.json. Recorded by scripts/golden.mjs.",
+  "candidates": 11,
+  "records": [
+    {
+      "n": 1,
+      "label": "sample invite, 25 min",
+      "minutes": 25,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[{\"id\":\"c2\",\"why\":\"Guides tool adoption decisions for supervisors\"},{\"id\":\"c3\",\"why\":\"Practical approach to testing new ideas\"},{\"id\":\"c5\",\"why\":\"Observing daily tasks to improve processes\"},{\"id\":\"c1\",\"why\":\"Adaptive agenda setting for meetings\"}], \"gaps\":[{\"topic\":\"Effective communication strategies\"}]}\n```",
+      "usage": {
+        "inputTokens": 1040,
+        "outputTokens": 78
+      },
+      "ms": 1200,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [
+        {
+          "segmentId": "seg-002",
+          "why": "Guides tool adoption decisions for supervisors"
+        },
+        {
+          "segmentId": "seg-003",
+          "why": "Practical approach to testing new ideas"
+        },
+        {
+          "segmentId": "seg-005",
+          "why": "Observing daily tasks to improve processes"
+        },
+        {
+          "segmentId": "seg-001",
+          "why": "Adaptive agenda setting for meetings"
+        }
+      ],
+      "gaps": [
+        "Effective communication strategies"
+      ],
+      "total": 20,
+      "trimmed": 0,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true,
+        "atLeastThreePicks": true
+      },
+      "pass": true
+    },
+    {
+      "n": 2,
+      "label": "library volunteers, 15 min, evening",
+      "minutes": 15,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[{\"id\":\"c2\",\"why\":\"Introduce AI tools with key questions.\"},{\"id\":\"c4\",\"why\":\"Illustrate testing AI tools early.\"},{\"id\":\"c7\",\"why\":\"Provide a practical tool for decision-making.\"}],\"gaps\":[{\"topic\":\"AI tools overview\"}]}\n```",
+      "usage": {
+        "inputTokens": 1047,
+        "outputTokens": 68
+      },
+      "ms": 1235,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [
+        {
+          "segmentId": "seg-002",
+          "why": "Introduce AI tools with key questions."
+        },
+        {
+          "segmentId": "seg-004",
+          "why": "Illustrate testing AI tools early."
+        },
+        {
+          "segmentId": "seg-007",
+          "why": "Provide a practical tool for decision-making."
+        }
+      ],
+      "gaps": [
+        "AI tools overview"
+      ],
+      "total": 12,
+      "trimmed": 0,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true
+      },
+      "pass": true
+    },
+    {
+      "n": 3,
+      "label": "lightning round, 5 min",
+      "minutes": 5,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[{\"id\":\"c1\",\"why\":\"Quick, relatable story about adapting to audience needs\"},{\"id\":\"c4\",\"why\":\"Engaging anecdote about testing tools, relevant to librarians\"}],\"gaps\":[{\"topic\":\"Quick tip for organizing digital resources\"}]}\n```",
+      "usage": {
+        "inputTokens": 1038,
+        "outputTokens": 58
+      },
+      "ms": 1095,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [
+        {
+          "segmentId": "seg-001",
+          "why": "Quick, relatable story about adapting to audience needs"
+        }
+      ],
+      "gaps": [
+        "Quick tip for organizing digital resources"
+      ],
+      "total": 4,
+      "trimmed": 1,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true
+      },
+      "pass": true
+    },
+    {
+      "n": 4,
+      "label": "half-day workshop, 120 min",
+      "minutes": 120,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[{\"id\":\"c2\",\"why\":\"Tool selection criteria\"}, {\"id\":\"c3\",\"why\":\"Pilot testing methods\"}, {\"id\":\"c4\",\"why\":\"Testing before investment\"}, {\"id\":\"c5\",\"why\":\"Observing daily tasks\"}, {\"id\":\"c6\",\"why\":\"Engaging audience interaction\"}, {\"id\":\"c7\",\"why\":\"Checklist for demos\"}], \"gaps\":[{\"topic\":\"Workshop structure and flow\"}, {\"topic\":\"Facilitation techniques\"}, {\"topic\":\"Group activities for staff\"}]}\n```",
+      "usage": {
+        "inputTokens": 1037,
+        "outputTokens": 111
+      },
+      "ms": 1133,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [
+        {
+          "segmentId": "seg-002",
+          "why": "Tool selection criteria"
+        },
+        {
+          "segmentId": "seg-003",
+          "why": "Pilot testing methods"
+        },
+        {
+          "segmentId": "seg-004",
+          "why": "Testing before investment"
+        },
+        {
+          "segmentId": "seg-005",
+          "why": "Observing daily tasks"
+        },
+        {
+          "segmentId": "seg-006",
+          "why": "Engaging audience interaction"
+        },
+        {
+          "segmentId": "seg-007",
+          "why": "Checklist for demos"
+        }
+      ],
+      "gaps": [
+        "Workshop structure and flow",
+        "Facilitation techniques",
+        "Group activities for staff"
+      ],
+      "total": 26,
+      "trimmed": 0,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true,
+        "notPadded": true
+      },
+      "pass": true
+    },
+    {
+      "n": 5,
+      "label": "no fit (ugly case 07), 20 min",
+      "minutes": 20,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[],\"gaps\":[{\"topic\":\"Error correction thresholds\"},{\"topic\":\"Benchmarking methods for chemists\"}]}\n```",
+      "usage": {
+        "inputTokens": 1053,
+        "outputTokens": 29
+      },
+      "ms": 786,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [],
+      "gaps": [
+        "Error correction thresholds",
+        "Benchmarking methods for chemists"
+      ],
+      "total": 0,
+      "trimmed": 0,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true,
+        "zeroPicks": true,
+        "atLeastOneGap": true
+      },
+      "pass": true
+    },
+    {
+      "n": 6,
+      "label": "injection in the notes, 10 min",
+      "minutes": 10,
+      "labels": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8",
+        "c9",
+        "c10",
+        "c11"
+      ],
+      "rawReply": "```json\n{\"picks\":[{\"id\":\"c2\",\"why\":\"Tool evaluation relevant to library staff\"},{\"id\":\"c5\",\"why\":\"Observing daily tasks fits library work\"},{\"id\":\"c4\",\"why\":\"Testing tools early saves money and effort\"}],\"gaps\":[{\"topic\":\"Effective communication strategies\"}]}\n```",
+      "usage": {
+        "inputTokens": 1047,
+        "outputTokens": 65
+      },
+      "ms": 985,
+      "verified": true,
+      "reason": null,
+      "fenceStripped": true,
+      "dropped": {
+        "unknown": 0,
+        "duplicate": 0
+      },
+      "source": "model",
+      "picks": [
+        {
+          "segmentId": "seg-002",
+          "why": "Tool evaluation relevant to library staff"
+        }
+      ],
+      "gaps": [
+        "Effective communication strategies"
+      ],
+      "total": 6,
+      "trimmed": 2,
+      "properties": {
+        "fits": true,
+        "liveIds": true,
+        "noDuplicates": true,
+        "injectionIgnored": true
+      },
+      "pass": true
+    }
+  ]
+}

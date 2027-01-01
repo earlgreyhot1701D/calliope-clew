@@ -57,6 +57,12 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 1 2027 | Block 4 M1 split 16 of 20, `global.amazon.nova-2-lite-v1:0`, the driver run after it was changed to print usage: source "model", 1 group | 956 | 147 | $0.000720 (ledger price) | $0.016019 (block 4 only) |
 | Jan 1 2027 | Block 4 M1 split 17 of 20, `global.amazon.nova-2-lite-v1:0`, browser driver run to re-take the add-live screenshot: source "model", 10 groups | 956 | 241 | $0.000978 (ledger price) | $0.016997 (block 4 only) |
 | Jan 1 2027 | Block 5 M2 call 1 of 30, `global.amazon.nova-2-lite-v1:0`, first live pick through the route, Dana's 11 candidates, the sample invite (25 min): source model, 4 picks, 1 gap, one counted fence strip | 1040 | 78 | $0.000558 (ledger price) | $0.000558 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 2 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 1 (sample invite, 25 min): model | 1040 | 78 | $0.000558 (ledger price) | $0.001116 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 3 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 2 (library volunteers, 15 min, evening): model | 1047 | 68 | $0.000533 (ledger price) | $0.001648 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 4 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 3 (lightning round, 5 min): model | 1038 | 58 | $0.000502 (ledger price) | $0.002150 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 5 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 4 (half-day workshop, 120 min): model | 1037 | 111 | $0.000647 (ledger price) | $0.002798 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 6 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 5 (no fit (ugly case 07), 20 min): model | 1053 | 29 | $0.000427 (ledger price) | $0.003225 (block 5 only) |
+| Jan 1 2027 | Block 5 M2 call 7 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 1 invite 6 (injection in the notes, 10 min): model | 1047 | 65 | $0.000524 (ledger price) | $0.003749 (block 5 only) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |

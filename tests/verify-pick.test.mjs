@@ -119,7 +119,27 @@ test('real recorded replies from the live route verify against their own labels'
     assert.equal(out.ok ? 'ok' : out.reason, live.expect, file);
   }
 });
-test('the verifier never throws, whatever it is given', () => {
+test('every recorded golden-run reply verifies the way it did live, and the final outline fits and uses only live segments', () => {
+  const dir = new URL('./fixtures/pick/', import.meta.url);
+  const runs = readdirSafe(dir).filter((f) => /^golden-run-\d+\.json$/.test(f));
+  assert.equal(runs.length > 0, true, 'at least one recorded golden run');
+  const liveIds = new Set(danaCandidates.map((c) => c.id));
+  const minutesOf = new Map(danaCandidates.map((c) => [c.id, c.minutes]));
+  for (const file of runs) {
+    const run = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    for (const r of run.records) {
+      assert.deepEqual(r.labels, danaLabels, `${file} invite ${r.n} labels`);
+      if (r.rawReply !== null) {
+        const out = verifyPick(r.rawReply, danaCandidates, r.labels);
+        assert.equal(out.ok, r.verified, `${file} invite ${r.n} verdict`);
+        if (!out.ok) assert.equal(out.reason, r.reason, `${file} invite ${r.n} reason`);
+      }
+      assert.equal(r.picks.every((p) => liveIds.has(p.segmentId)), true, `${file} invite ${r.n} live ids`);
+      assert.equal(r.picks.reduce((sum, p) => sum + minutesOf.get(p.segmentId), 0), r.total, `${file} invite ${r.n} total is the sum of the stored minutes`);
+      assert.equal(r.total <= r.minutes, true, `${file} invite ${r.n} fits`);
+    }
+  }
+});test('the verifier never throws, whatever it is given', () => {
   for (const raw of [undefined, null, 5, {}, [], 'x', 'a'.repeat(1_100_000), '{"picks":[null],"gaps":[]}']) assert.equal(verifyPick(raw, cands, labels).ok, false);
   for (const bad of [undefined, null, [], 'c1']) assert.equal(verifyPick(json({ picks: [], gaps: [{ topic: 'x' }] }), bad, labels).ok, false);
   assert.equal(verifyPick(json({ picks: [], gaps: [{ topic: 'x' }] }), cands, ['c1']).ok, false, 'labels and candidates must match');
