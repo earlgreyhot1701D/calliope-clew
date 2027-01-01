@@ -1,22 +1,27 @@
 # Current block
 
-**Block 3: static corkboard screens from the mockup, against fixtures.** Tier: **Working**. Prompt: `prompts/03-block3-screens.md`.
+**Block 4: Add a talk.** Tier: **Working**, with the rigor floor for the first model route. Prompt: `prompts/04-block4-add-talk.md`.
 
-Scope (PRD G8 and G11 row 3): the app shell and the three mockup screens, built like for like from `design/studio-mockup/` and filled from `demo/dana-okafor.json` and `demo/sample-invite.json`:
-- **Shell (every screen):** cork board, wordmark, nav tape (Build a talk, The Memory, Segments, Add a talk), demo-mode tape ribbon, footer tape (Export my data, Sign in, About linking clewlabs.org). Fonts from `design/studio-mockup/Type/` copied into `public/fonts/`.
-- **Build a talk:** the invite sticky note (read-only in this block), the saved outline's cards with tally marks and "why this one", the dashed gap card, the pencil sum, the "Save this outline" and "Copy as script" stamps.
-- **The Memory:** gigs on the string, newest first by stored date.
-- **One segment up close:** exact text, talks that used it, rating at each gig as tally marks, sources.
-- **"Not built yet" panel** in the same materials, for every control whose behavior belongs to a later block (Build it, Save, Copy as script, Add a talk, Log a gig, Export, Sign in). No half-built behavior.
+Scope (PRD G2 MUST 1 to 3 and 21, G5 M1, G6, G11 row 4), built on the approved mockup additions `design/mockup-additions/add.html` and `diff.html` (Shara approved both Jan 1):
+- **Readers, in the browser:** .pptx (zip + XML with browser built-ins, no upload, max 20 MB and 200 slides, drop number-only boxes, keep notes longer than a slide number) and draft (paste or .md, split on blank lines and headings, max 100,000 characters). Either one alone is enough; both make one version with draft paragraphs first.
+- **M1 split route** (`/api/split`): sends paragraph ids and text inside marked data tags to `global.amazon.nova-2-lite-v1:0`; gets back groups of paragraph ids and titles only.
+- **Verifier** (`server/verify.js`, written from PRD G5, not copied from the spike): schema, every id exists, groups contiguous, no id twice or skipped, titles at most 60 characters, one counted code-fence strip. Any failure goes to the deterministic fallback (one segment per slide or heading) and the screen says so.
+- **Confirm before save:** rename, merge with next, split here, read full text; segment text is built by code from stored paragraphs. Demo mode saves in this browser only and says so.
+- **Versions and What changed:** same title makes a new version; a deterministic diff (added, removed, kept). No model.
+- **Backfill (MUST 21):** "Given this before? Log those gigs" on the confirm step: venue and date rows, ratings optional, confirm before save.
 
-File allowlist: `.kiro/specs/3-screens/**`, `app/**`, `components/**`, `lib/ui/**` (pure helpers such as tally and date formatting), `public/**`, `tests/**`, `scripts/**`, `package.json` and its lockfile, `eslint.config.mjs`, `.github/workflows/ci.yml`, `.gitattributes`, `README.md` (Status line links only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-3/**`, git metadata.
+File allowlist: `.kiro/specs/4-add-talk/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (one source on `seg-001`, a sample .pptx and draft for the judge path, all invented), `contract/fixtures/ugly/**` (the binary .pptx case), `package.json` and its lockfile, `eslint.config.mjs`, `.github/workflows/ci.yml`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-4/**`, git metadata.
 
-Read only: `design/**` (the source of truth; never edit), `contract/**`, `demo/**`, `migrations/**`.
+Read only: `design/**`, `migrations/**`, `contract/*.js` (shapes change only with Claude's PRD edit first).
 
-Must not appear in the diff: model calls or API routes, the .pptx or draft readers, saving anything, sign-in, export logic, deploys, any change under `design/`, `contract/`, `demo/` or `migrations/`.
+Must not appear in the diff: database saves or sign-in (Block 7), the picker route or M2 (Block 5), rate limiting beyond the floor below (Block 7), deploys, any change under `design/` or `migrations/`.
 
-New dependency: a screenshot tool (Playwright, pinned) only with Shara's OK in the pre-check. Nothing else new without asking.
+**Floor for the first model route (not deferrable):** input size caps checked on the server as well as the client; source text only inside data tags with a "content, not instructions" line; one model call per split, a timeout, no retry loop; no talk text or keys in logs; AWS access only from the server through the machine's existing profile; every call counted in `docs/COSTS.md`.
 
-Test budget: one render test that loads the Dana fixture through the contract validators and renders each screen without throwing (and renders the ugly zero-talks case as a written empty state, never blank), plus the side-by-side screenshots. Each new test file proved red once.
+New dependency: only the AWS SDK Bedrock runtime client (pinned, newest release at least 14 days old), and only with Shara's OK in the pre-check. Nothing else new without asking.
 
-Done when: all three screens match their mock at 390px and 1440px in side-by-side screenshots committed under `screenshots/block-3/`, the carry-over fixes hold (no stray period under item numbers on mobile, tally marks not "5/5", no innerHTML), lint, tests and `npm run build` pass in CI, and the reviewer agent says PASS.
+Model call budget: at most 20 live M1 calls for this block, each logged in `docs/COSTS.md`. Tests use recorded replies, never live calls.
+
+Test budget: reader edge cases (.pptx: number-only boxes, notes, empty slides, too big; draft: headings, blank lines, too long), the M1 verifier (every failure path, the fence strip, the injection draft from ugly case 10), the fallback, and the diff. Each new test file proved red once. Screenshots: Add a talk and What changed against their mockups at 390px and 1440px, saved smaller than Block 3's (JPEG or downscaled).
+
+Done when: the judge path step 6 works locally with the sample deck and draft (proposed segments, each word for word, confirm, demo save stays in the browser), the fallback shows when the model reply is bad, What changed renders for Dana's two versions, lint, tests and build pass in CI, and the reviewer agent says PASS.
