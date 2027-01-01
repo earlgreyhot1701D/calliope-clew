@@ -110,7 +110,11 @@ async function main() {
     client.on(async (m) => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Page.loadEventFired' && loaded) loaded();
-      if (m.method === 'Network.requestWillBeSent') requests.push({ method: m.params.request.method, url: m.params.request.url });
+      if (m.method === 'Network.requestWillBeSent') requests.push({ method: m.params.request.method, url: m.params.request.url, id: m.params.requestId });
+      if (m.method === 'Network.loadingFinished' && live && requests.some((r) => r.id === m.params.requestId && r.url.endsWith('/api/split'))) {
+        const body = JSON.parse((await page('Network.getResponseBody', { requestId: m.params.requestId })).body);
+        console.log('live reply: source=' + body.source + (body.usage ? ' in=' + body.usage.inputTokens + ' out=' + body.usage.outputTokens : '') + (body.groups ? ' groups=' + body.groups.length : ' reason=' + body.reason));
+      }
       if (m.method === 'Fetch.requestPaused') {
         const sent = reply ? (typeof reply === 'function' ? reply(JSON.parse(m.params.request.postData ?? '{}').paragraphs ?? []) : reply) : { source: 'simple', reason: 'NOT_JSON' };
         const body = Buffer.from(JSON.stringify(sent)).toString('base64');
@@ -196,10 +200,21 @@ async function main() {
       check('one segment for the draft and one per slide', rows === 10, `rows ${rows}`);
       check('every row says "Word for word from"', (await run('[...document.querySelectorAll(".row")].every((r) => r.textContent.includes("Word for word from"))')) === true);
       check('the nav has Add a talk second and marks it current', (await run('[...document.querySelectorAll("nav a")].map((a) => a.textContent).join("|")')) === 'Build a talk|Add a talk|The Memory|Segments');
+    }
+    if (want('add-shots')) {
+      console.log('--- add-shots: four model-shaped groups, like the mock, saved next to it');
+      reply = (paragraphs) => {
+        const per = Math.ceil(paragraphs.length / 4);
+        return { source: 'model', groups: ['The printer that ate my slides', 'Three questions before any new tool', 'What a bounded pilot looks like', 'Monday morning homework'].map((title, i) => ({ title, paragraphIds: paragraphs.slice(i * per, (i + 1) * per).map((p) => p.id) })).filter((g) => g.paragraphIds.length > 0) };
+      };
+      await fillAdd('Try It Small First');
+      await click('Propose segments');
+      await sleep(1200);
+      check('four proposed segments are drawn', (await run('document.querySelectorAll(".row").length')) === 4);
       await pair('add-390', 'add', 390);
       await pair('add-1440', 'add', 1440);
-    }
-    if (want('add-save')) {
+      reply = null;
+    }    if (want('add-save')) {
       console.log('--- add-save: confirm, then the save stays in this browser');
       await fillAdd('Try It Small First');
       await click('Propose segments');
@@ -262,6 +277,59 @@ async function main() {
       await go('/memory');
       check('the Memory still draws with the saved data', (await run('document.querySelectorAll(".ticket").length')) === 7);
       reply = null;
+    }    if (want('keyboard')) {
+      console.log('--- keyboard: tab order, touch targets, and Escape on the confirm dialog');
+      reply = (paragraphs) => ({ source: 'model', groups: [{ title: 'All of it', paragraphIds: paragraphs.map((p) => p.id) }] });
+      await fillAdd('Try It Small First');
+      const key = async (name, code, vk) => {
+        await page('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk });
+        await page('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk });
+      };
+      await click('Propose segments');
+      await sleep(1200);
+      await run('document.activeElement.blur(); window.scrollTo(0, 0)');
+      const order = [];
+      for (let i = 0; i < 40; i += 1) {
+        await key('Tab', 'Tab', 9);
+        order.push(await run('(() => { const e = document.activeElement; return (e.getAttribute("aria-label") || e.textContent || e.name || e.tagName).trim().slice(0, 28); })()'));
+      }
+      console.log('tab order:', order.join(' | '));
+      check('Tab reaches the nav, the title, the deck, the draft and the row controls in reading order', ['Build a talk', 'Add a talk', 'Rename', 'Save this talk'].every((label) => order.some((o) => o.startsWith(label))) && order.indexOf('Build a talk') < order.indexOf('Add a talk'));
+      check('no element uses a positive tabindex', (await run("[...document.querySelectorAll('[tabindex]')].every((e) => e.tabIndex <= 0)")) === true);
+      check('row controls and stamps are at least 44px tall', (await run('[...document.querySelectorAll(".ctl button, .stamp")].every((b) => b.getBoundingClientRect().height >= 43.5)')) === true);
+      check('every text input has an accessible name', (await run('[...document.querySelectorAll("input:not([type=file]), textarea")].every((i) => i.labels?.length > 0 || i.getAttribute("aria-label"))')) === true);
+      await click('Save this talk');
+      await sleep(300);
+      check('the confirm dialog is open and named', (await run('document.querySelector("dialog[open]")?.getAttribute("aria-labelledby") !== null')) === true);
+      await key('Escape', 'Escape', 27);
+      await sleep(300);
+      check('Escape closes the confirm dialog and nothing is saved', (await run('document.querySelector("dialog[open]") === null && localStorage.getItem("calliope-clew-demo-v1") === null')) === true);
+      reply = null;
+    }    if (want('backfill')) {
+      console.log('--- backfill: log a past gig on the confirm step');
+      await fillAdd('Try It Small First');
+      await click('Propose segments');
+      await sleep(1200);
+      await click('Given this before? Log those gigs');
+      await sleep(300);
+      await setValue('#backfill fieldset input:not([type=date])', 'Backfill Library', 'HTMLInputElement');
+      await click('Save this talk');
+      await sleep(400);
+      let t = await text();
+      check('a half-filled gig blocks the save and says what is missing', t.includes('Add the date.') && (await run('document.querySelector("dialog[open]") === null')) === true);
+      await setValue('#backfill input[type=date]', '2026-03-14', 'HTMLInputElement');
+      await click('Save this talk');
+      await sleep(400);
+      check('the confirm dialog counts the gig', (await run('document.querySelector("dialog[open]")?.textContent ?? ""')).includes('and 1 gig'));
+      check('each gig row is labelled with its version', (await text()).includes('Attached to version 3'));
+      await run('document.querySelector("dialog[open] .confirmbtn").click()');
+      await sleep(600);
+      const stored = JSON.parse((await run('localStorage.getItem("calliope-clew-demo-v1")')) ?? 'null');
+      const gig = stored?.gigs?.[0];
+      check('the gig is saved with blanks as null and attached to the new version', gig?.venue === 'Backfill Library' && gig.minutes === null && gig.audience === null && gig.rating === null && gig.versionId === stored.versions[0].id, JSON.stringify(gig));
+      await go('/memory');
+      t = await text();
+      check('the Memory shows 8 stubs, the new one without a tally or a crash', t.includes('Backfill Library') && (await run('document.querySelectorAll(".ticket").length')) === 8);
     }    if (want('add-live')) {
       console.log('--- add-live: the real route and the real model (one live call)');
       if (!live) fail('add-live needs --live');

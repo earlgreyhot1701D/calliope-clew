@@ -52,6 +52,9 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 1 2027 | Block 4 M1 split 11 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid | 956 | 200 | $0.000865 (ledger price) | $0.011441 (block 4 only) |
 | Jan 1 2027 | Block 4 M1 split 12 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid (recorded as tests/fixtures/split/live-01.json) | 956 | 200 | $0.000865 (ledger price) | $0.012306 (block 4 only) |
 | Jan 1 2027 | Block 4 M1 split 13 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, via /api/split (the real route): source "model", 10 groups, one counted fence strip | 956 | 248 | $0.000997 (ledger price) | $0.013304 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 14 of 20, `global.amazon.nova-2-lite-v1:0`, via the browser driver (scripts/drive-browser.mjs add-live --live), sample deck and draft, source "model"; the driver did not yet print the token counts, so the output is recorded as at most the largest seen so far (248) | 956 | 248 at most | at most $0.000997 (ledger price) | $0.014301 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 15 of 20 (possibly), `global.amazon.nova-2-lite-v1:0`, the same driver run a second time printed nothing to the console, so it is counted as a call although the result was lost; tokens unknown, recorded at the same upper bound | 956 | 248 at most | at most $0.000997 (ledger price) | $0.015299 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 16 of 20, `global.amazon.nova-2-lite-v1:0`, the driver run after it was changed to print usage: source "model", 1 group | 956 | 147 | $0.000720 (ledger price) | $0.016019 (block 4 only) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |

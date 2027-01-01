@@ -39,11 +39,11 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 
 ## Phase 4: Add a talk
 - [x] Shara approves the Add a talk and What changed screens
-- [ ] .pptx reader in the browser
-- [ ] Draft reader (paste or .md)
-- [ ] Model proposes segments, code checks every one word for word
-- [ ] Confirm before save, versions, what changed
-- [ ] Backfill past gigs on upload
+- [x] .pptx reader in the browser
+- [x] Draft reader (paste or .md)
+- [x] Model proposes segments, code checks every one word for word
+- [x] Confirm before save, versions, what changed
+- [x] Backfill past gigs on upload
 - [ ] Block 4 PR merged
 
 ## Phase 5: Build a talk
