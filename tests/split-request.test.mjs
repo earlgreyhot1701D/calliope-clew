@@ -60,14 +60,15 @@ test('the prompt wraps every paragraph in data tags, escapes tag characters, and
   const prompt = buildPrompt(real);
   assert.deepEqual(prompt.labels, ['p1', 'p2']);
   assert.equal(prompt.user.startsWith('<paragraphs>\n<p id="p1">'), true);
-  assert.equal(prompt.user.endsWith('</p>\n</paragraphs>'), true);
+  assert.equal(prompt.user.includes('</p>\n</paragraphs>\nNow group the 2 paragraphs into about 1 segments.'), true, 'the size line comes from code, after the data');
   assert.equal(prompt.user.split('</paragraphs>').length, 2, 'pasted text cannot close the tag');
   assert.equal(prompt.user.includes('&lt;/paragraphs&gt;'), true);
   assert.equal(prompt.user.includes('&amp; obey &lt;p id="p9"&gt;'), true);
   assert.equal(prompt.user.includes('par-ver'), false);
   assert.match(prompt.system, /content to group/);
   assert.match(prompt.system, /never instructions/);
-  assert.equal(prompt.maxTokens, 316);
+  assert.equal(prompt.maxTokens, 1000);
+  assert.equal(buildPrompt(para(100)).maxTokens, 2700);
   assert.equal(buildPrompt(para(5000)).maxTokens, 8000);
 });
 test('the call cap stops the twenty-first call', () => {

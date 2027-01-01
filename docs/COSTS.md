@@ -39,6 +39,19 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Dec 20 2026 | S4 call 11 of 13, `global.amazon.nova-2-lite-v1:0`, inv-4-long-workshop, 1252 ms | 1150 | 192 | $0.000908 (ledger); $0.000825 official global | $0.006259 |
 | Dec 20 2026 | S4 call 12 of 13, `global.amazon.nova-2-lite-v1:0`, inv-5-no-fit, 606 ms | 1154 | 30 | $0.000463 (ledger); $0.000421 official global | $0.006723 |
 | Dec 20 2026 | S4 call 13 of 13, `global.amazon.nova-2-lite-v1:0`, inv-6-injection, 559 ms | 1160 | 20 | $0.000438 (ledger); $0.000398 official global | $0.007161 |
+| Jan 1 2027 | Block 4 M1 split 1 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, via /api/split, prompt v1 (no size hint), answered in a code fence but cut off at maxTokens 620: NOT_JSON, simple split | 906 | 620 | $0.002004 (ledger price) | $0.002004 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 2 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, direct script call, same prompt, same cut-off (to read the raw reply) | 906 | 620 | $0.002004 (ledger price) | $0.004008 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 3 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v2 ("usually two to six"), maxTokens raised: valid reply but one group of 40 | 930 | 140 | $0.000692 (ledger price) | $0.004700 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 4 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v3 (size hint in the system text): valid, 2 groups | 940 | 149 | $0.000720 (ledger price) | $0.005420 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 5 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v4 (size hint after the data tags): trailing junk `]}]"}` after the JSON, NOT_JSON | 943 | 219 | $0.000913 (ledger price) | $0.006333 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 6 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v4 again: valid, one group of 40 | 943 | 140 | $0.000696 (ledger price) | $0.007029 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 7 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v4 again: valid, one group of 40 | 943 | 140 | $0.000696 (ledger price) | $0.007726 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 8 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 ("at least N groups"): trailing junk after the JSON, NOT_JSON | 956 | 242 | $0.000981 (ledger price) | $0.008707 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 9 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid, 10 groups | 956 | 241 | $0.000978 (ledger price) | $0.009685 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 10 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid, 6 groups | 956 | 209 | $0.000890 (ledger price) | $0.010575 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 11 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid | 956 | 200 | $0.000865 (ledger price) | $0.011441 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 12 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, prompt v5 again: valid (recorded as tests/fixtures/split/live-01.json) | 956 | 200 | $0.000865 (ledger price) | $0.012306 (block 4 only) |
+| Jan 1 2027 | Block 4 M1 split 13 of 20, sample deck and draft (40 paragraphs), `global.amazon.nova-2-lite-v1:0`, via /api/split (the real route): source "model", 10 groups, one counted fence strip | 956 | 248 | $0.000997 (ledger price) | $0.013304 (block 4 only) |
 
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
