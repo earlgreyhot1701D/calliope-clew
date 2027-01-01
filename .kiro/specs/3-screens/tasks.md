@@ -37,8 +37,8 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 5: Screenshot script and Memory pairs (R11)
 
-- [ ] T5.1 `scripts/screenshots.mjs` (Edge over DevTools, no package). Evidence: it exits 1 with a message when Edge is missing (run with `EDGE_PATH` set to a wrong path) and writes images when present (R11.5).
-- [ ] T5.2 Produce `memory-390.png` and `memory-1440.png`; look at both next to the committed mock PNGs; fix real differences in CSS or markup, list the known ones in `RESULTS.md`. Commit step 5.
+- [x] T5.1 `scripts/screenshots.mjs` (Edge over DevTools, no package). Evidence: it exits 1 with a message when Edge is missing (run with `EDGE_PATH` set to a wrong path) and writes images when present (R11.5).
+- [x] T5.2 Produce `memory-390.png` and `memory-1440.png`; look at both next to the committed mock PNGs; fix real differences in CSS or markup, list the known ones in `RESULTS.md`. Commit step 5.
 
 ## Step 6: The Segment screen (R5)
 
