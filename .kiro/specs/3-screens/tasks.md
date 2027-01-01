@@ -17,11 +17,11 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 2: Assets, shell, CSS (R1, R6, R7)
 
-- [ ] T2.1 Cork result recorded (done in design). Copy the five fonts and three OFL files into `public/fonts/`; copy the 12 SVGs and `Cork.png` into `public/materials/`. Evidence: file list, and a hash check that each of the mock's 12 embedded SVGs equals its file in `Materials/` (R1.1, R1.2).
-- [ ] T2.2 Draw `one.svg`, `two.svg`, `three.svg` from the tally strokes. Evidence: an Edge screenshot of a throwaway page (not committed) showing 1 to 5 side by side (R6.2).
-- [ ] T2.3 Port the CSS into `app/globals.css` with a throwaway extractor. Evidence: a diff against the mock's `<style>` showing only the eight edits of design section 2 (R1.3).
-- [ ] T2.4 `app/layout.tsx`, `components/Shell.tsx`, `NavMenu.tsx`, `NotBuiltPanel.tsx`, `NotBuiltButton.tsx`, `app/not-found.tsx`, `components/EmptyState.tsx`, and a temporary Build page that shows only the shell. Evidence: `npm run build` exit 0, a screenshot of the shell at 390 and 1440 (R1.5 to R1.8, R7).
-- [ ] T2.5 `npm run lint`, Job-line check, commit step 2.
+- [x] T2.1 Cork result recorded (done in design). Copy the five fonts and three OFL files into `public/fonts/`; copy the 12 SVGs and `Cork.png` into `public/materials/`. Evidence: file list, and a hash check that each of the mock's 12 embedded SVGs equals its file in `Materials/` (R1.1, R1.2).
+- [x] T2.2 Draw `one.svg`, `two.svg`, `three.svg` from the tally strokes. Evidence: an Edge screenshot of a throwaway page (not committed) showing 1 to 5 side by side (R6.2).
+- [x] T2.3 Port the CSS into `app/globals.css` with a throwaway extractor. Evidence: a diff against the mock's `<style>` showing only the eight edits of design section 2 (R1.3).
+- [x] T2.4 `app/layout.tsx`, `components/Shell.tsx`, `NavMenu.tsx`, `NotBuiltPanel.tsx`, `NotBuiltButton.tsx`, `app/not-found.tsx`, `components/EmptyState.tsx`, and a temporary Build page that shows only the shell. Evidence: `npm run build` exit 0, a screenshot of the shell at 390 and 1440 (R1.5 to R1.8, R7).
+- [x] T2.5 `npm run lint`, Job-line check, commit step 2.
 
 ## Step 3: Model and helpers (R2, R6)
 

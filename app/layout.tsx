@@ -1,6 +1,7 @@
-// Job: Root layout that wraps every page in the plain placeholder shell (screens arrive in Block 3).
+// Job: Root layout that loads the global styles and sets the page language for every screen.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Calliope Clew",

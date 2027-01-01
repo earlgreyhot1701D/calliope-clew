@@ -1,8 +1,14 @@
-// Job: Placeholder home page so Next builds; the real screens are built in Block 3.
+// Job: Build a talk page (shell only for now; the screen body is added in a later step of Block 3).
+import Shell from "../components/Shell";
+
 export default function Page() {
   return (
-    <main>
-      <p>Calliope Clew. The screens are built in Block 3.</p>
-    </main>
+    <Shell current="build" ownerName="Dana Okafor">
+      <main>
+        <section>
+          <h1>Your outline</h1>
+        </section>
+      </main>
+    </Shell>
   );
 }
