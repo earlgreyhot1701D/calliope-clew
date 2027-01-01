@@ -107,3 +107,6 @@ label.linkish{cursor:pointer;display:inline-block;padding:10px 0}
 label.linkish:focus-within{outline:3px solid #006587;outline-offset:2px}
 .entry a{display:inline-flex;align-items:center;min-height:44px}
 .entry{align-items:center}
+@keyframes pin-in{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){.pin-in{animation:pin-in .35s ease both}}
+.stamp:disabled{opacity:.6;cursor:progress}
