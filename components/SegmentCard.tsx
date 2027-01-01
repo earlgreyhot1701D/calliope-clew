@@ -21,6 +21,11 @@ export default function SegmentCard({ segment }: { segment: SegmentView }) {
         )}
       </p>
       {segment.retired ? <p className="stats">Retired. This segment is no longer in your talk.</p> : null}
+      {segment.hasEarlierVersion ? (
+        <p className="stats">
+          <a href={`/changes/${encodeURIComponent(segment.talkId)}?to=${segment.versionNumber}&segment=${encodeURIComponent(segment.id)}`}>What changed since the last version</a>
+        </p>
+      ) : null}
     </article>
   );
 }

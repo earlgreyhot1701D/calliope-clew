@@ -6,7 +6,7 @@ import { newestFirst, shortDate, stubNumber } from "./dates";
 type Row = Record<string, any>;
 
 export type PickView = { number: number; segmentId: string; title: string; minutes: number; why: string; mark: number | null };
-export type GigView = { id: string; venue: string; dateText: string; minutes: number; audience: string; note: string; mark: number | null; stub: string };
+export type GigView = { id: string; venue: string; dateText: string; minutes: number | null; audience: string | null; note: string; mark: number | null; stub: string };
 export type UsedView = { gigId: string; venue: string; dateText: string; mark: number | null };
 export type SourceView = { title: string; citation: string; checkedText: string };
 export type SegmentView = {
@@ -16,6 +16,9 @@ export type SegmentView = {
   minutes: number;
   retired: boolean;
   talkTitle: string;
+  talkId: string;
+  versionNumber: number;
+  hasEarlierVersion: boolean;
   used: UsedView[];
   averageText: string | null;
   mark: number | null;
@@ -68,7 +71,7 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
   const oldestFirst = [...gigsRaw].sort((a, b) => newestFirst(b as any, a as any));
   const rank = new Map<string, number>(oldestFirst.map((g, i) => [g.id as string, i + 1]));
   const gigs: GigView[] = [...gigsRaw].sort((a, b) => newestFirst(a as any, b as any)).map((g) => ({
-    id: g.id, venue: g.venue, dateText: shortDate(g.date), minutes: g.minutes, audience: g.audience,
+    id: g.id, venue: g.venue, dateText: shortDate(g.date), minutes: typeof g.minutes === "number" ? g.minutes : null, audience: typeof g.audience === "string" ? g.audience : null,
     note: g.note ?? "", mark: typeof g.rating === "number" ? g.rating : null, stub: stubNumber(rank.get(g.id) ?? 0),
   }));
   const gigById = new Map<string, Row>(gigsRaw.map((g) => [g.id, g]));
@@ -115,6 +118,9 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       minutes: s.minutes,
       retired: Boolean(s.retired),
       talkTitle: talkTitle.get(versionById.get(s.versionId)?.talkId) ?? "",
+      talkId: versionById.get(s.versionId)?.talkId ?? "",
+      versionNumber: versionById.get(s.versionId)?.number ?? 1,
+      hasEarlierVersion: versions.some((v) => v.talkId === versionById.get(s.versionId)?.talkId && v.number < (versionById.get(s.versionId)?.number ?? 1)),
       used,
       averageText: avg === null ? null : averageWords(avg),
       mark: markFor(avg),
@@ -147,7 +153,7 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       outline,
       gigs,
       dateOptions: unique(gigs.map((g) => g.dateText)),
-      audienceOptions: unique(gigs.map((g) => g.audience)),
+      audienceOptions: unique(gigs.flatMap((g) => (g.audience ? [g.audience] : []))),
       groups,
       liveIds,
       segments,

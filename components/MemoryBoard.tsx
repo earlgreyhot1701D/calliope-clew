@@ -14,7 +14,7 @@ export default function MemoryBoard({ gigs, dateOptions, audienceOptions }: Prop
   const needle = query.toLowerCase().trim();
   const shown = gigs.filter(
     (g) =>
-      `${g.venue} ${g.dateText} ${g.audience} ${g.note}`.toLowerCase().includes(needle) &&
+      `${g.venue} ${g.dateText} ${g.audience ?? ""} ${g.note}`.toLowerCase().includes(needle) &&
       (!date || g.dateText === date) &&
       (!audience || g.audience === audience),
   );

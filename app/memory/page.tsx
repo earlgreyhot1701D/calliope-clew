@@ -1,9 +1,8 @@
-// Job: The Memory page: loads the sample speaker and draws the gig stubs inside the shell.
+﻿// Job: The Memory page: loads the sample speaker and draws the gig stubs, plus this browser's saved talks, inside the shell.
 import EmptyState from "../../components/EmptyState";
-import MemoryScreen from "../../components/MemoryScreen";
+import SavedScreen from "../../components/SavedScreen";
 import Shell from "../../components/Shell";
 import { loadDemo } from "../../lib/ui/demo";
-
 export default function Page() {
   const result = loadDemo();
   if (!result.ok) {
@@ -20,7 +19,7 @@ export default function Page() {
   }
   return (
     <Shell current="memory" ownerName={result.model.ownerName} segmentsHref={result.model.segmentsHref}>
-      <MemoryScreen model={result.model} />
+      <SavedScreen screen="memory" initial={result.model} />
     </Shell>
   );
 }

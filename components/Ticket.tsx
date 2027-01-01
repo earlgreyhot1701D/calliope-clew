@@ -8,7 +8,7 @@ export default function Ticket({ gig }: { gig: GigView }) {
       <div className="stub">
         <h3>{gig.venue}</h3>
         <p>
-          {gig.dateText} · {gig.minutes} min · {gig.audience}
+          {[gig.dateText, gig.minutes === null ? null : `${gig.minutes} min`, gig.audience].filter((part) => part).join(" · ")}
         </p>
         <p className="reaction">
           {gig.mark !== null ? <Tally mark={gig.mark} /> : null}

@@ -1,8 +1,9 @@
 // Job: T-2: every ugly fixture file is in the manifest and gives exactly its stated outcome and extra fact.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import fs, { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { chars, createProblems, validateExportFile, validateInvite } from '../contract/index.js';
+import { readPptx, slidesToParagraphs } from '../lib/ingest/pptx.js';
 
 const root = new URL('../', import.meta.url);
 const dir = new URL('contract/fixtures/ugly/', root);
@@ -52,12 +53,17 @@ const extra = {
   },
   '13': (d) => d.schemaVersion === 0 && !('sources' in d),
   '14': (d) => typeof d.onlyTalkId === 'string' && !danaTalkIds.has(d.onlyTalkId),
+  '15': async (bytes) => {
+    const result = await readPptx(bytes);
+    return bytes[0] === 0x50 && bytes[1] === 0x4b && result.ok && result.slides.length === 4 && slidesToParagraphs(result.slides).length === 0;
+  },
 };
-
-const load = (entry) => (entry.kind === 'Draft' || entry.kind === 'RawText' ? text(entry.file) : json(entry.file));
-
-test('the manifest lists the fourteen cases, with unique ids and the required keys', () => {
-  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14']);
+const load = (entry) => {
+  if (entry.kind === 'Binary') return new Uint8Array(fs.readFileSync(new URL(entry.file, dir)));
+  return entry.kind === 'Draft' || entry.kind === 'RawText' ? text(entry.file) : json(entry.file);
+};
+test('the manifest lists the fifteen cases, with unique ids and the required keys', () => {
+  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15']);
   assert.equal(new Set(manifest.map((e) => e.id)).size, manifest.length);
   for (const e of manifest) {
     for (const key of ['id', 'file', 'kind', 'purpose', 'outcome', 'check']) assert.ok(e[key], `${e.id} needs ${key}`);
@@ -93,9 +99,9 @@ test('each case gives exactly its stated outcome', () => {
   }
 });
 
-test("each case's one extra fact holds (the reason the case exists)", () => {
+test("each case's one extra fact holds (the reason the case exists)", async () => {
   for (const entry of manifest) {
     assert.equal(typeof extra[entry.id], 'function', `${entry.id} needs an extra check`);
-    assert.equal(extra[entry.id](load(entry)), true, `${entry.id}: ${entry.check}`);
+    assert.equal(await extra[entry.id](load(entry)), true, `${entry.id}: ${entry.check}`);
   }
 });

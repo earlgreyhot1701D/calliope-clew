@@ -10,9 +10,7 @@ export default function EmptyState({ kind }: { kind: EmptyKind }) {
         <div className="paper pin" role="status">
           <h2>No talks yet.</h2>
           <p>Add a talk and your outline will build here.</p>
-          <NotBuiltButton title="Add a talk" body="Adding a talk arrives in a later block. Nothing was added.">
-            Add a talk
-          </NotBuiltButton>
+          <a href="/add">Add a talk</a>
         </div>
       );
     case "no-outline":
