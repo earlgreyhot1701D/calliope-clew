@@ -5,8 +5,8 @@ Order follows `design.md` section 14 (Shara approved the order: the contract fie
 - [x] T1.2 Two new migrations. Start Docker and `aws amplifygen3 local run` in the background; prove them (R2.4), the Postgres version, and `local db lint`.
 - [x] T1.3 Ugly cases 19 to 22 with manifest entries; the manifest test learns the invalid `ExportFile` outcome. Red once.
 ## Step 2: the pure modules and their tests [R7, R8, R10, R11, R12, R4]
-- [ ] T2.1 `lib/short-date.js` (the named refactor: `lib/ui/dates.ts` re-exports it), `lib/memory-filter.js`, `lib/links.js`, `lib/history.js`, `lib/nudge.js`, `lib/swap.js`, `lib/gig-form.js`.
-- [ ] T2.2 `tests/memory-filter.test.mjs`, `links`, `history`, `nudge`, `swap`, `gig-form`. Red once each. (The gig-form save tests join step 3.)
+- [x] T2.1 `lib/short-date.js` (the named refactor: `lib/ui/dates.ts` re-exports it), `lib/memory-filter.js`, `lib/links.js`, `lib/history.js`, `lib/nudge.js`, `lib/swap.js`, `lib/gig-form.js`.
+- [x] T2.2 `tests/memory-filter.test.mjs`, `links`, `history`, `nudge`, `swap`, `gig-form`. Red once each. (The gig-form save tests join step 3.)
 ## Step 3: the demo store and the model [R3, R9, R10]
 - [ ] T3.1 `lib/demo-store.js`: `sources`, `dismissed`, `saveGig`, `saveSource`, `dismissNudge`, `todayIso`, `eventDate`, `saveProposal` sets `replacesSegmentId`. Tests in `tests/demo-store.test.mjs`. Red once.
 - [ ] T3.2 `lib/candidates.js` and `lib/ui/model.ts` on `history` (used, average, earlier wording, source titles, `GigView.date`, `Model.outline.id`, date options). Existing tests stay green.
