@@ -31,9 +31,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 4: The Memory screen and T-1 (R4, R12)
 
-- [ ] T4.1 `components/Tally.tsx`, `Ticket.tsx`, `MemoryBoard.tsx`, `MemoryScreen.tsx`, `app/memory/page.tsx`. Evidence: build exit 0; the page lists 7 tickets (R4).
-- [ ] T4.2 `tests/render.test.mjs` with the compile path and the Memory and Shell assertions. Evidence: green run.
-- [ ] T4.3 **Red once:** break the ticket count or a stub number, see the named failure, restore, green. Commit step 4.
+- [x] T4.1 `components/Tally.tsx`, `Ticket.tsx`, `MemoryBoard.tsx`, `MemoryScreen.tsx`, `app/memory/page.tsx`. Evidence: build exit 0; the page lists 7 tickets (R4).
+- [x] T4.2 `tests/render.test.mjs` with the compile path and the Memory and Shell assertions. Evidence: green run.
+- [x] T4.3 **Red once:** break the ticket count or a stub number, see the named failure, restore, green. Commit step 4.
 
 ## Step 5: Screenshot script and Memory pairs (R11)
 
