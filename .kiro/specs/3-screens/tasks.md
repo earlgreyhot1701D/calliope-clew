@@ -42,9 +42,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 6: The Segment screen (R5)
 
-- [ ] T6.1 `components/SegmentCard.tsx`, `UsageCard.tsx`, `SegmentViewer.tsx`, `SegmentScreen.tsx`, `app/segments/page.tsx`, `app/segments/[id]/page.tsx`. Evidence: build lists every segment id as a static route; an unknown id gives the not-found page (R5.7).
-- [ ] T6.2 Extend T-1 (exact text, retired tag, pager "1 of 11"). Evidence: green; **red once** (change the stored text assertion source, or drop a paragraph in the component), restore, green.
-- [ ] T6.3 Produce `segment-390`, `segment-1440`, `segment-back-390`; compare and fix. Commit step 6.
+- [x] T6.1 `components/SegmentCard.tsx`, `UsageCard.tsx`, `SegmentViewer.tsx`, `SegmentScreen.tsx`, `app/segments/page.tsx`, `app/segments/[id]/page.tsx`. Evidence: build lists every segment id as a static route; an unknown id gives the not-found page (R5.7).
+- [x] T6.2 Extend T-1 (exact text, retired tag, pager "1 of 11"). Evidence: green; **red once** (change the stored text assertion source, or drop a paragraph in the component), restore, green.
+- [x] T6.3 Produce `segment-390`, `segment-1440`, `segment-back-390`; compare and fix. Commit step 6.
 
 ## Step 7: The Build screen (R3)
 

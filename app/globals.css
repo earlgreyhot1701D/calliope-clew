@@ -68,7 +68,7 @@ header{justify-content:space-between;gap:8px}#menu{background:var(--mask) center
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .row .num{flex:none;white-space:nowrap}
-.reaction .tally{background-size:32px;width:42px;min-height:28px;vertical-align:middle}
+.reaction .tally,.stats .tally{background-size:32px;width:42px;min-height:28px;vertical-align:middle}
 nav button{display:flex;align-items:center;text-decoration:none}
 /* The mock sets the cork from script on html and makes body transparent; same values, after the base rules. */
 html{background:radial-gradient(ellipse at 28% 18%,#ffdc9714,#43190240 95%),url(/materials/Cork.png) 0 0/530px 530px}body{background:transparent}

@@ -68,3 +68,29 @@ test('the Memory shows 7 stubs newest first, with tally marks and no "/5" text',
   assert.equal(page.includes('/5'), false);
   assert.ok(page.includes('Log a gig'));
 });
+
+const escapeHtml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
+const dana = read('demo/dana-okafor.json');
+
+test('a segment shows its exact stored words, its stats, tallies, sources and the pager', () => {
+  const stored = dana.segments.find((s) => s.id === 'seg-002');
+  const page = html('SegmentScreen', { model, id: 'seg-002' });
+  for (const paragraph of stored.text.split('\n\n')) assert.ok(page.includes(escapeHtml(paragraph)), 'the stored paragraph is on the card');
+  assert.ok(page.includes('Three questions before any new tool'));
+  assert.ok(page.includes('6 min') && page.includes('2 talks'));
+  assert.ok(page.includes('2 of 11'), 'pager counts live segments');
+  assert.ok(page.includes('href="/segments/seg-001"') && page.includes('href="/segments/seg-003"'));
+  assert.ok(page.includes('Used in these talks') && page.includes('Nov 12 · Fresno Library'));
+  assert.ok(page.includes('Choosing tools with staff') && page.includes('checked Oct 2'));
+  assert.ok(page.includes('Front · Text') && page.includes('Back · Usage'));
+  assert.ok(page.includes('Try It Small First') && page.includes('Pollinator Gardens on a Budget'), 'picker is grouped by talk');
+  assert.equal(page.includes('/5'), false);
+  assert.equal(page.includes('Retired'), false);
+});
+
+test('a retired segment still opens, says it is retired and has no pager; an unknown id draws nothing', () => {
+  const page = html('SegmentScreen', { model, id: 'seg-008' });
+  assert.ok(page.includes('Why the first pilot was cancelled') && page.includes('Retired'));
+  assert.equal(page.includes('class="pager"'), false);
+  assert.equal(html('SegmentScreen', { model, id: 'seg-999' }), '');
+});
