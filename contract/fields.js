@@ -7,15 +7,15 @@ export const TABLE_SHAPES = Object.freeze({
   Paragraph: { table: 'paragraph', fields: ['id', 'versionId', 'index', 'text', 'origin'] },
   Segment: {
     table: 'segment',
-    fields: ['id', 'versionId', 'title', 'paragraphIds', 'text', 'minutes', 'retired'],
+    fields: ['id', 'versionId', 'title', 'paragraphIds', 'text', 'minutes', 'retired', 'replacesSegmentId'],
   },
   Gig: {
     table: 'gig',
-    fields: ['id', 'talkId', 'versionId', 'venue', 'date', 'minutes', 'audience', 'rating', 'note'],
+    fields: ['id', 'talkId', 'versionId', 'venue', 'date', 'minutes', 'audience', 'rating', 'note', 'outlineId'],
   },
   SegmentRating: { table: 'segment_rating', fields: ['gigId', 'segmentId', 'rating'] },
   Source: { table: 'source', fields: ['id', 'segmentId', 'title', 'citation', 'checkedOn'] },
-  Outline: { table: 'outline', fields: ['id', 'invite', 'picks', 'gaps', 'totalMinutes', 'createdAt'] },
+  Outline: { table: 'outline', fields: ['id', 'invite', 'picks', 'gaps', 'totalMinutes', 'createdAt', 'eventDate'] },
   UsageCounter: { table: 'usage_counter', fields: ['day', 'scope', 'count'] },
 });
 

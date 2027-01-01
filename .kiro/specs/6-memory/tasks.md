@@ -1,9 +1,9 @@
 # Block 6 tasks
 Order follows `design.md` section 14 (Shara approved the order: the contract fields first, then the fixture date). One commit per step. Each new guard is shown red once, restored, shown green (B-9). Tests for touched files while iterating; the full suite (`npm run lint`, `npm test`, `npm run build`, `npm run check:job-lines`) before each commit. Requirement ids in brackets. Done before these tasks: R1 (the gap fix and golden run 3, commits `280bcbd` and `a0ed08c`). Changes from Shara since the design: the nudge shows on The Memory only; `shortDate` moves into one JS file that the TS helper re-exports.
 ## Step 1: contract, fields, migrations, ugly cases [R2]
-- [ ] T1.1 `contract/gig.js`, `segment.js`, `outline.js` and `fields.js`: the three optional fields. Guard tests in `tests/`; red once.
-- [ ] T1.2 Two new migrations. Start Docker and `aws amplifygen3 local run` in the background; prove them (R2.4), the Postgres version, and `local db lint`.
-- [ ] T1.3 Ugly cases 19 to 22 with manifest entries; the manifest test learns the invalid `ExportFile` outcome. Red once.
+- [x] T1.1 `contract/gig.js`, `segment.js`, `outline.js` and `fields.js`: the three optional fields. Guard tests in `tests/`; red once.
+- [x] T1.2 Two new migrations. Start Docker and `aws amplifygen3 local run` in the background; prove them (R2.4), the Postgres version, and `local db lint`.
+- [x] T1.3 Ugly cases 19 to 22 with manifest entries; the manifest test learns the invalid `ExportFile` outcome. Red once.
 ## Step 2: the pure modules and their tests [R7, R8, R10, R11, R12, R4]
 - [ ] T2.1 `lib/short-date.js` (the named refactor: `lib/ui/dates.ts` re-exports it), `lib/memory-filter.js`, `lib/links.js`, `lib/history.js`, `lib/nudge.js`, `lib/swap.js`, `lib/gig-form.js`.
 - [ ] T2.2 `tests/memory-filter.test.mjs`, `links`, `history`, `nudge`, `swap`, `gig-form`. Red once each. (The gig-form save tests join step 3.)

@@ -49,6 +49,8 @@ function parseTables(text) {
     }
     tables.set(m[1], columns);
   }
+  // Block 6: later migrations add columns with alter table.
+  for (const a of text.matchAll(/alter table public\.(\w+) add column (\w+)/g)) tables.get(a[1])?.add(a[2]);
   return tables;
 }
 

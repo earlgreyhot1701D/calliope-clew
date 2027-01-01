@@ -1,0 +1,708 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T00:00:00Z",
+  "owner": {
+    "id": "speaker-dana",
+    "displayName": "Dana Okafor"
+  },
+  "talks": [
+    {
+      "id": "talk-001",
+      "ownerId": "speaker-dana",
+      "title": "Try It Small First",
+      "createdAt": "2026-01-10T17:00:00Z"
+    },
+    {
+      "id": "talk-002",
+      "ownerId": "speaker-dana",
+      "title": "Pollinator Gardens on a Budget",
+      "createdAt": "2026-06-20T17:00:00Z"
+    }
+  ],
+  "versions": [
+    {
+      "id": "ver-001-1",
+      "talkId": "talk-001",
+      "number": 1,
+      "createdAt": "2026-01-12T17:00:00Z",
+      "sourceKind": "draft",
+      "sourceText": "Open by asking the room what they need.\n\nThen show the tool.\n\nThen ask three questions about it.\n\nEnd with homework."
+    },
+    {
+      "id": "ver-001-2",
+      "talkId": "talk-001",
+      "number": 2,
+      "createdAt": "2026-04-18T17:00:00Z",
+      "sourceKind": "both",
+      "sourceText": "At 8:55 the printer ate my slides.\n\nAt nine I asked the room what they needed to solve by Friday. Their answers became the agenda.\n\nI still bring slides. I always ask the question first.\n\nWhat problem are we solving? Who will use this every day?\n\nHow will we know it helped?\n\nWrite down those answers before you watch the demo.\n\nPick one team, one task and two weeks.\n\nCount the corrections before and after.\n\nDecide in advance what would make you stop.\n\nImagine spending $150,000 before asking the front desk to try the chatbot.\n\nWhat would your staff ask it first? Start your test there.\n\nOn Monday, ask a teammate to show you one task they repeat every day.\n\nWatch once before suggesting a change.\n\nStop after each story and ask one question.\n\nWho has seen this happen in their own branch?\n\nWrite the answers on a card and keep them for the next session.\n\nWrite the three questions on one index card.\n\nKeep it in your badge holder.\n\nPull it out before any demo or sales call.\n\nOur first pilot ran for two weeks and nobody wrote down what success meant.\n\nWe cancelled it and learned to define the stop rule first.\n\nIf the room is quiet, hand out index cards before you say anything.\n\nAsk for one word that describes the last tool they tried."
+    },
+    {
+      "id": "ver-002-1",
+      "talkId": "talk-002",
+      "number": 1,
+      "createdAt": "2026-06-22T17:00:00Z",
+      "sourceKind": "draft",
+      "sourceText": "Leave one corner of the yard unmowed.\n\nBees nest in bare soil and dry stems.\n\nPick plants that bloom in late summer.\n\nNative plants need less water once they settle.\n\nAsk the nursery which ones survived last year.\n\nLabel every packet with a name and a year.\n\nTake what you will plant."
+    }
+  ],
+  "paragraphs": [
+    {
+      "id": "par-001-1-00",
+      "versionId": "ver-001-1",
+      "index": 0,
+      "text": "Open by asking the room what they need.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-1-01",
+      "versionId": "ver-001-1",
+      "index": 1,
+      "text": "Then show the tool.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-1-02",
+      "versionId": "ver-001-1",
+      "index": 2,
+      "text": "Then ask three questions about it.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-1-03",
+      "versionId": "ver-001-1",
+      "index": 3,
+      "text": "End with homework.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-00",
+      "versionId": "ver-001-2",
+      "index": 0,
+      "text": "At 8:55 the printer ate my slides.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-01",
+      "versionId": "ver-001-2",
+      "index": 1,
+      "text": "At nine I asked the room what they needed to solve by Friday. Their answers became the agenda.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-02",
+      "versionId": "ver-001-2",
+      "index": 2,
+      "text": "I still bring slides. I always ask the question first.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-03",
+      "versionId": "ver-001-2",
+      "index": 3,
+      "text": "What problem are we solving? Who will use this every day?",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-04",
+      "versionId": "ver-001-2",
+      "index": 4,
+      "text": "How will we know it helped?",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-05",
+      "versionId": "ver-001-2",
+      "index": 5,
+      "text": "Write down those answers before you watch the demo.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-06",
+      "versionId": "ver-001-2",
+      "index": 6,
+      "text": "Pick one team, one task and two weeks.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-07",
+      "versionId": "ver-001-2",
+      "index": 7,
+      "text": "Count the corrections before and after.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-08",
+      "versionId": "ver-001-2",
+      "index": 8,
+      "text": "Decide in advance what would make you stop.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-09",
+      "versionId": "ver-001-2",
+      "index": 9,
+      "text": "Imagine spending $150,000 before asking the front desk to try the chatbot.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-10",
+      "versionId": "ver-001-2",
+      "index": 10,
+      "text": "What would your staff ask it first? Start your test there.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-11",
+      "versionId": "ver-001-2",
+      "index": 11,
+      "text": "On Monday, ask a teammate to show you one task they repeat every day.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-12",
+      "versionId": "ver-001-2",
+      "index": 12,
+      "text": "Watch once before suggesting a change.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-13",
+      "versionId": "ver-001-2",
+      "index": 13,
+      "text": "Stop after each story and ask one question.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-14",
+      "versionId": "ver-001-2",
+      "index": 14,
+      "text": "Who has seen this happen in their own branch?",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-15",
+      "versionId": "ver-001-2",
+      "index": 15,
+      "text": "Write the answers on a card and keep them for the next session.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-16",
+      "versionId": "ver-001-2",
+      "index": 16,
+      "text": "Write the three questions on one index card.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-17",
+      "versionId": "ver-001-2",
+      "index": 17,
+      "text": "Keep it in your badge holder.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-18",
+      "versionId": "ver-001-2",
+      "index": 18,
+      "text": "Pull it out before any demo or sales call.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-001-2-19",
+      "versionId": "ver-001-2",
+      "index": 19,
+      "text": "Our first pilot ran for two weeks and nobody wrote down what success meant.",
+      "origin": "slide:4"
+    },
+    {
+      "id": "par-001-2-20",
+      "versionId": "ver-001-2",
+      "index": 20,
+      "text": "We cancelled it and learned to define the stop rule first.",
+      "origin": "slide:5"
+    },
+    {
+      "id": "par-001-2-21",
+      "versionId": "ver-001-2",
+      "index": 21,
+      "text": "If the room is quiet, hand out index cards before you say anything.",
+      "origin": "slide:6"
+    },
+    {
+      "id": "par-001-2-22",
+      "versionId": "ver-001-2",
+      "index": 22,
+      "text": "Ask for one word that describes the last tool they tried.",
+      "origin": "slide:6"
+    },
+    {
+      "id": "par-002-1-00",
+      "versionId": "ver-002-1",
+      "index": 0,
+      "text": "Leave one corner of the yard unmowed.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-01",
+      "versionId": "ver-002-1",
+      "index": 1,
+      "text": "Bees nest in bare soil and dry stems.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-02",
+      "versionId": "ver-002-1",
+      "index": 2,
+      "text": "Pick plants that bloom in late summer.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-03",
+      "versionId": "ver-002-1",
+      "index": 3,
+      "text": "Native plants need less water once they settle.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-04",
+      "versionId": "ver-002-1",
+      "index": 4,
+      "text": "Ask the nursery which ones survived last year.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-05",
+      "versionId": "ver-002-1",
+      "index": 5,
+      "text": "Label every packet with a name and a year.",
+      "origin": "draft"
+    },
+    {
+      "id": "par-002-1-06",
+      "versionId": "ver-002-1",
+      "index": 6,
+      "text": "Take what you will plant.",
+      "origin": "draft"
+    }
+  ],
+  "segments": [
+    {
+      "id": "seg-010",
+      "versionId": "ver-001-1",
+      "title": "Ask the room first",
+      "paragraphIds": [
+        "par-001-1-00"
+      ],
+      "text": "Open by asking the room what they need.",
+      "minutes": 2,
+      "retired": true
+    },
+    {
+      "id": "seg-011",
+      "versionId": "ver-001-1",
+      "title": "Three questions, first draft",
+      "paragraphIds": [
+        "par-001-1-01",
+        "par-001-1-02"
+      ],
+      "text": "Then show the tool.\n\nThen ask three questions about it.",
+      "minutes": 4,
+      "retired": true
+    },
+    {
+      "id": "seg-001",
+      "versionId": "ver-001-2",
+      "title": "The printer that ate my slides",
+      "paragraphIds": [
+        "par-001-2-00",
+        "par-001-2-01",
+        "par-001-2-02"
+      ],
+      "text": "At 8:55 the printer ate my slides.\n\nAt nine I asked the room what they needed to solve by Friday. Their answers became the agenda.\n\nI still bring slides. I always ask the question first.",
+      "minutes": 4,
+      "retired": false
+    },
+    {
+      "id": "seg-002",
+      "versionId": "ver-001-2",
+      "title": "Three questions before any new tool",
+      "paragraphIds": [
+        "par-001-2-03",
+        "par-001-2-04",
+        "par-001-2-05"
+      ],
+      "text": "What problem are we solving? Who will use this every day?\n\nHow will we know it helped?\n\nWrite down those answers before you watch the demo.",
+      "minutes": 6,
+      "retired": false
+    },
+    {
+      "id": "seg-003",
+      "versionId": "ver-001-2",
+      "title": "What a bounded pilot looks like",
+      "paragraphIds": [
+        "par-001-2-06",
+        "par-001-2-07",
+        "par-001-2-08"
+      ],
+      "text": "Pick one team, one task and two weeks.\n\nCount the corrections before and after.\n\nDecide in advance what would make you stop.",
+      "minutes": 5,
+      "retired": false
+    },
+    {
+      "id": "seg-004",
+      "versionId": "ver-001-2",
+      "title": "The $150K chatbot nobody tested",
+      "paragraphIds": [
+        "par-001-2-09",
+        "par-001-2-10"
+      ],
+      "text": "Imagine spending $150,000 before asking the front desk to try the chatbot.\n\nWhat would your staff ask it first? Start your test there.",
+      "minutes": 3,
+      "retired": false
+    },
+    {
+      "id": "seg-005",
+      "versionId": "ver-001-2",
+      "title": "Monday morning homework",
+      "paragraphIds": [
+        "par-001-2-11",
+        "par-001-2-12"
+      ],
+      "text": "On Monday, ask a teammate to show you one task they repeat every day.\n\nWatch once before suggesting a change.",
+      "minutes": 5,
+      "retired": false
+    },
+    {
+      "id": "seg-006",
+      "versionId": "ver-001-2",
+      "title": "Questions for the room",
+      "paragraphIds": [
+        "par-001-2-13",
+        "par-001-2-14",
+        "par-001-2-15"
+      ],
+      "text": "Stop after each story and ask one question.\n\nWho has seen this happen in their own branch?\n\nWrite the answers on a card and keep them for the next session.",
+      "minutes": 4,
+      "retired": false
+    },
+    {
+      "id": "seg-007",
+      "versionId": "ver-001-2",
+      "title": "The checklist on one index card",
+      "paragraphIds": [
+        "par-001-2-16",
+        "par-001-2-17",
+        "par-001-2-18"
+      ],
+      "text": "Write the three questions on one index card.\n\nKeep it in your badge holder.\n\nPull it out before any demo or sales call.",
+      "minutes": 3,
+      "retired": false
+    },
+    {
+      "id": "seg-008",
+      "versionId": "ver-001-2",
+      "title": "Why the first pilot was cancelled",
+      "paragraphIds": [
+        "par-001-2-19",
+        "par-001-2-20"
+      ],
+      "text": "Our first pilot ran for two weeks and nobody wrote down what success meant.\n\nWe cancelled it and learned to define the stop rule first.",
+      "minutes": 4,
+      "retired": true
+    },
+    {
+      "id": "seg-009",
+      "versionId": "ver-001-2",
+      "title": "Warm-up for a quiet room",
+      "paragraphIds": [
+        "par-001-2-21",
+        "par-001-2-22"
+      ],
+      "text": "If the room is quiet, hand out index cards before you say anything.\n\nAsk for one word that describes the last tool they tried.",
+      "minutes": 2,
+      "retired": false
+    },
+    {
+      "id": "seg-101",
+      "versionId": "ver-002-1",
+      "title": "Why bees need messy corners",
+      "paragraphIds": [
+        "par-002-1-00",
+        "par-002-1-01"
+      ],
+      "text": "Leave one corner of the yard unmowed.\n\nBees nest in bare soil and dry stems.",
+      "minutes": 3,
+      "retired": false
+    },
+    {
+      "id": "seg-102",
+      "versionId": "ver-002-1",
+      "title": "Choosing plants that survive August",
+      "paragraphIds": [
+        "par-002-1-02",
+        "par-002-1-03",
+        "par-002-1-04"
+      ],
+      "text": "Pick plants that bloom in late summer.\n\nNative plants need less water once they settle.\n\nAsk the nursery which ones survived last year.",
+      "minutes": 4,
+      "retired": false
+    },
+    {
+      "id": "seg-103",
+      "versionId": "ver-002-1",
+      "title": "Seed swap etiquette",
+      "paragraphIds": [
+        "par-002-1-05",
+        "par-002-1-06"
+      ],
+      "text": "Label every packet with a name and a year.\n\nTake what you will plant.",
+      "minutes": 2,
+      "retired": false
+    }
+  ],
+  "gigs": [
+    {
+      "id": "gig-001",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Fresno Library",
+      "date": "2026-11-12",
+      "minutes": 25,
+      "audience": "New supervisors",
+      "rating": 5,
+      "note": "Laughed at the printer story.",
+      "outlineId": "out-001"
+    },
+    {
+      "id": "gig-002",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Oakland City Hall",
+      "date": "2026-10-09",
+      "minutes": 25,
+      "audience": "Team leads",
+      "rating": 5,
+      "note": "Asked for the checklist."
+    },
+    {
+      "id": "gig-003",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Ventura College",
+      "date": "2026-09-06",
+      "minutes": 30,
+      "audience": "Faculty and staff",
+      "rating": 4,
+      "note": "Good discussion on pilots."
+    },
+    {
+      "id": "gig-004",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Long Beach Library",
+      "date": "2026-08-08",
+      "minutes": 25,
+      "audience": "New supervisors",
+      "rating": 4,
+      "note": "Wanted more practice time."
+    },
+    {
+      "id": "gig-005",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Pasadena City Hall",
+      "date": "2026-06-04",
+      "minutes": 25,
+      "audience": "Managers",
+      "rating": 3,
+      "note": "Start with an example next time."
+    },
+    {
+      "id": "gig-006",
+      "talkId": "talk-001",
+      "versionId": "ver-001-2",
+      "venue": "Santa Barbara Library",
+      "date": "2026-05-02",
+      "minutes": 25,
+      "audience": "Library staff",
+      "rating": 4,
+      "note": "The opening got a laugh."
+    },
+    {
+      "id": "gig-007",
+      "talkId": "talk-002",
+      "versionId": "ver-002-1",
+      "venue": "Riverside Garden Club",
+      "date": "2026-07-18",
+      "minutes": 40,
+      "audience": "Garden club members",
+      "rating": 4,
+      "note": "Everyone wanted the plant list."
+    }
+  ],
+  "segmentRatings": [
+    {
+      "gigId": "gig-001",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-002",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-004",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-006",
+      "segmentId": "seg-001",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-002",
+      "segmentId": "seg-002",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-001",
+      "segmentId": "seg-002",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-003",
+      "segmentId": "seg-003",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-004",
+      "segmentId": "seg-003",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-003",
+      "segmentId": "seg-004",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-006",
+      "segmentId": "seg-004",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-001",
+      "segmentId": "seg-005",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-002",
+      "segmentId": "seg-005",
+      "rating": 5
+    },
+    {
+      "gigId": "gig-003",
+      "segmentId": "seg-006",
+      "rating": 3
+    },
+    {
+      "gigId": "gig-005",
+      "segmentId": "seg-008",
+      "rating": 2
+    },
+    {
+      "gigId": "gig-004",
+      "segmentId": "seg-009",
+      "rating": null
+    },
+    {
+      "gigId": "gig-007",
+      "segmentId": "seg-101",
+      "rating": 4
+    },
+    {
+      "gigId": "gig-007",
+      "segmentId": "seg-102",
+      "rating": 5
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-001",
+      "segmentId": "seg-002",
+      "title": "Choosing tools with staff",
+      "citation": "Example Library Association, Choosing tools with staff (https://example.org/choosing-tools)",
+      "checkedOn": "2026-10-02"
+    },
+    {
+      "id": "src-002",
+      "segmentId": "seg-003",
+      "title": "A two week pilot template",
+      "citation": "Example Civic Lab, Pilot template v2 (https://example.org/pilot-template)",
+      "checkedOn": "2026-09-20"
+    },
+    {
+      "id": "src-003",
+      "segmentId": "seg-004",
+      "title": "Cost of an untested rollout",
+      "citation": "Example Civic Technology Notes, issue 12 (https://example.org/civic-notes/12)",
+      "checkedOn": "2026-09-21"
+    },
+    {
+      "id": "src-004",
+      "segmentId": "seg-004",
+      "title": "Front desk testing checklist",
+      "citation": "Example Public Library staff handbook, section 4 (https://example.org/handbook/front-desk)",
+      "checkedOn": "2026-10-05"
+    },
+    {
+      "id": "src-005",
+      "segmentId": "seg-001",
+      "title": "What to do when the tools fail",
+      "citation": "Example Library Association, Backup plans for staff days (https://example.org/backup-plans)",
+      "checkedOn": "2026-10-08"
+    }
+  ],
+  "outlines": [
+    {
+      "id": "out-001",
+      "invite": {
+        "event": "Riverside Library Staff Day",
+        "minutes": 25,
+        "audience": "New supervisors",
+        "timeOfDay": "9 AM",
+        "notes": ""
+      },
+      "picks": [
+        {
+          "segmentId": "seg-001",
+          "why": "A quick laugh to open the morning."
+        },
+        {
+          "segmentId": "seg-002",
+          "why": "Gives new supervisors a practical checklist."
+        },
+        {
+          "segmentId": "seg-003",
+          "why": "Shows how to test an idea on a small scale."
+        },
+        {
+          "segmentId": "seg-004",
+          "why": "Makes the cost of skipping a pilot concrete."
+        },
+        {
+          "segmentId": "seg-005",
+          "why": "Leaves everyone with one action to try."
+        }
+      ],
+      "gaps": [
+        {
+          "topic": "Giving feedback"
+        }
+      ],
+      "totalMinutes": 23,
+      "createdAt": "2026-11-30T18:00:00Z"
+    }
+  ]
+}

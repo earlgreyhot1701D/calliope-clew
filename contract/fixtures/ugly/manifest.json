@@ -160,5 +160,40 @@
     "purpose": "A valid pick reply wrapped in a json code fence, as Nova wraps every reply",
     "outcome": "not-an-export",
     "check": "starts with a json fence, and the JSON inside has picks and gaps lists"
+  },
+  {
+    "id": "19",
+    "file": "19-gig-with-outline-id.json",
+    "kind": "ExportFile",
+    "purpose": "A gig that names the outline it was built from (Block 6)",
+    "outcome": "valid",
+    "check": "a gig with an outlineId that is an outline in the file"
+  },
+  {
+    "id": "20",
+    "file": "20-outline-with-event-date.json",
+    "kind": "ExportFile",
+    "purpose": "An outline with the date of its event (Block 6)",
+    "outcome": "valid",
+    "check": "an outline with an eventDate written as YYYY-MM-DD"
+  },
+  {
+    "id": "21",
+    "file": "21-segment-replaces-older.json",
+    "kind": "ExportFile",
+    "purpose": "A segment that replaces an older segment of the same talk (Block 6)",
+    "outcome": "valid",
+    "check": "a segment whose replacesSegmentId is another segment in the file"
+  },
+  {
+    "id": "22",
+    "file": "22-outline-bad-event-date.json",
+    "kind": "ExportFile",
+    "purpose": "An outline whose event date is not a real date",
+    "outcome": "invalid",
+    "errors": [
+      "BAD_DATE"
+    ],
+    "check": "an outline eventDate of 2026-13-45"
   }
 ]
