@@ -10,11 +10,11 @@ Scope (PRD G2 MUST 1 to 3 and 21, G5 M1, G6, G11 row 4), built on the approved m
 - **Versions and What changed:** same title makes a new version; a deterministic diff (added, removed, kept). No model.
 - **Backfill (MUST 21):** "Given this before? Log those gigs" on the confirm step: venue and date rows, ratings optional, confirm before save.
 
-File allowlist: `.kiro/specs/4-add-talk/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (one source on `seg-001`, a sample .pptx and draft for the judge path, all invented), `contract/fixtures/ugly/**` (the binary .pptx case), `package.json` and its lockfile, `eslint.config.mjs`, `.github/workflows/ci.yml`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-4/**`, git metadata.
+File allowlist: `.kiro/specs/4-add-talk/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (one source on `seg-001`, a sample .pptx and draft for the judge path, all invented), `contract/fixtures/ugly/**` (the binary .pptx case), `contract/gig.js` and its tests (PRD v0.12 only: `minutes`, `audience`, `rating` optional), one NEW migration file making those Gig columns nullable (never edit an old one), `.gitattributes` (add `*.pptx binary` only), `package.json` and its lockfile, `eslint.config.mjs`, `.github/workflows/ci.yml`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-4/**`, git metadata.
 
-Read only: `design/**`, `migrations/**`, `contract/*.js` (shapes change only with Claude's PRD edit first).
+Read only: `design/**`, existing `migrations/**` files, other `contract/*.js` (shapes change only with Claude's PRD edit first).
 
-Must not appear in the diff: database saves or sign-in (Block 7), the picker route or M2 (Block 5), rate limiting beyond the floor below (Block 7), deploys, any change under `design/` or `migrations/`.
+Must not appear in the diff: database saves or sign-in (Block 7), the picker route or M2 (Block 5), rate limiting beyond the floor below (Block 7), deploys, any change under `design/`, any edit to an existing migration.
 
 **Floor for the first model route (not deferrable):** input size caps checked on the server as well as the client; source text only inside data tags with a "content, not instructions" line; one model call per split, a timeout, no retry loop; no talk text or keys in logs; AWS access only from the server through the machine's existing profile; every call counted in `docs/COSTS.md`.
 
