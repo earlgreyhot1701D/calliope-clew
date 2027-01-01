@@ -45,7 +45,7 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 | "6 talks · Newest first" tape | data | Wording: "<n> gigs · newest first", n from the data (Dana has 7) |
 | Rope with clothespins, ticket stubs | keep | |
 | Stub: venue, date, minutes, audience | data | |
-| Stub: "5/5 · Laughed at the printer story." | data | **Fix:** tally marks instead of "5/5" text |
+| Stub: "5/5 · Laughed at the printer story." | data | **Fix:** tally marks instead of "5/5" text, on the stub's reaction line beside the note, with a hidden "5 of 5" label |
 | Stub number "No. 01486" | data | Sequential per speaker |
 | (missing) "Log a gig" | add | Addition: `gig.html`. Reached from a "Log a gig" tape on this screen, and (v0.11) from a "How did it go?" stamp on a saved outline, which opens it prefilled: event, audience, minutes, and the picked segments with optional one-tap stars |
 | (missing) Return nudge | add (MUST 20) | A tag-tape note at the top of the board on open: "You gave <event> on <date>. How did it land?" with a "Log it" link and an "x". Shows once per outline |
@@ -56,7 +56,7 @@ Locked mockup: `design/studio-mockup/`. Additions for screens the mockup did not
 | Element | Call | Notes |
 |---|---|---|
 | "Back to outline" and segment picker | data | Picker lists the speaker's live (not retired) segments by title, grouped by talk, not "Segment 1". Retired segments stay reachable by URL |
-| Front card: title, full text, "4 min · 4 talks · 4.5/5 average" | data | Average shown as tally plus the number in words for screen readers |
+| Front card: title, full text, "4 min · 4 talks · 4.5/5 average" | data | Average shown as tally plus "4.5 average" (no "/5"), and the number in words for screen readers |
 | Flip arrow (desktop), Front/Back tabs (mobile) | keep | |
 | Back card: "Used in these talks" with tallies | data | |
 | Sources | data | Plus an "Add a source" link (same style), confirm before save |
