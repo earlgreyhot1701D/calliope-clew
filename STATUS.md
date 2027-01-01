@@ -25,3 +25,4 @@ Claude's tracker of build prompts and planning units. Not the project status: li
 | Block 2 data contract | prompt ready: prompts/02-block2-contract.md |
 | Block 3 prompt (corkboard screens) | written Dec 31; prompts/03-block3-screens.md |
 | Block 4 prompt (Add a talk) | written Jan 1; prompts/04-block4-add-talk.md |
+| Block 5 prompt (Build a talk) | written Jan 1; prompts/05-block5-build.md |

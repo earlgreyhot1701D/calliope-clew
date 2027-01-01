@@ -1,27 +1,31 @@
 # Current block
 
-**Block 4: Add a talk.** Tier: **Working**, with the rigor floor for the first model route. Prompt: `prompts/04-block4-add-talk.md`.
+**Block 5: Build a talk.** Tier: **Full for the picker's logic** (golden set, verifier, fallback), with the same model-route floor as Block 4. Sign-in, rate limiting and deploys stay in Blocks 7 and 8. Prompt: `prompts/05-block5-build.md`.
 
-Scope (PRD G2 MUST 1 to 3 and 21, G5 M1, G6, G11 row 4), built on the approved mockup additions `design/mockup-additions/add.html` and `diff.html` (Shara approved both Jan 1):
-- **Readers, in the browser:** .pptx (zip + XML with browser built-ins, no upload, max 20 MB and 200 slides, drop number-only boxes, keep notes longer than a slide number) and draft (paste or .md, split on blank lines and headings, max 100,000 characters). Either one alone is enough; both make one version with draft paragraphs first.
-- **M1 split route** (`/api/split`): sends paragraph ids and text inside marked data tags to `global.amazon.nova-2-lite-v1:0`; gets back groups of paragraph ids and titles only.
-- **Verifier** (`server/verify.js`, written from PRD G5, not copied from the spike): schema, every id exists, groups contiguous, no id twice or skipped, titles at most 60 characters, one counted code-fence strip. Any failure goes to the deterministic fallback (one segment per slide or heading) and the screen says so.
-- **Confirm before save:** rename, merge with next, split here, read full text; segment text is built by code from stored paragraphs. Demo mode saves in this browser only and says so.
-- **Versions and What changed:** same title makes a new version; a deterministic diff (added, removed, kept). No model.
-- **Backfill (MUST 21):** "Given this before? Log those gigs" on the confirm step: venue and date rows, ratings optional, confirm before save.
+Scope (PRD G2 MUST 6, 7, 8, 17, 18; G5 M2 and the golden set; G11 row 5), built on the approved mockup addition `design/mockup-additions/invite.html` (Shara approved Jan 1, on a card):
+- **Invite editor:** the yellow note becomes editable: event, minutes, audience, time of day, anything else, optional "Only from" talk (`onlyTalkId`), "Build it" stamp. Caps from PRD G4, checked on the client and the server.
+- **Candidates in code:** live segments only (PRD G4 "live"), filtered by `onlyTalkId` when set. An unknown `onlyTalkId` shows a written message (ugly case 14).
+- **M2 pick route** (`/api/pick`): candidates go to `global.amazon.nova-2-lite-v1:0` as short labels inside data tags with the "content, not instructions" line; the reply is picks (label, why) and gaps (topic) only.
+- **Verifier** (`server/verify-pick.js`, from PRD G5 M2): one counted fence strip; picks and gaps must be objects or the whole reply fails; unknown and duplicate ids dropped and logged; "why" at most 120 characters and never quotes more than 8 words of any segment; at most 3 gaps, topic only, 60 characters.
+- **Fit in code:** code sums minutes and trims from the end to fit the invite. Never pad. A short outline shows the shortfall in the pencil sum; gaps are empty cards that name the topic (MUST 7). An invite that fits nothing shows zero picks and its gaps.
+- **Day-one picks (MUST 18):** unrated segments can be picked on fit and carry a "New" label.
+- **Fallback:** highest rated segments that fit the time (unrated ones after rated ones, labeled "New"), no "why" lines, with the tape "Picked by rating, the model did not answer" from the mockup.
+- **Save this outline:** confirm before save; demo saves go in the same browser store as Block 4.
+- **Copy as script (MUST 17):** the small stamp beside "Save this outline" copies the outline to the clipboard and offers a `.md` download (invite line, each segment in order with title, minutes, full text and why, each gap as "To write: <topic>", then the total). If the clipboard is blocked, the note says so and offers the download. Built by code, no model.
+- **Golden set:** 6 invites against Dana's fixture with expected properties (fits time, no unknown ids, at least one gap on the no-fit invite, injection line ignored). A script runs it on demand, with live calls; it is not part of `npm test`.
 
-File allowlist: `.kiro/specs/4-add-talk/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (one source on `seg-001`, a sample .pptx and draft for the judge path, all invented), `contract/fixtures/ugly/**` (the binary .pptx case), `contract/gig.js` and its tests (PRD v0.12 only: `minutes`, `audience`, `rating` optional), one NEW migration file making those Gig columns nullable (never edit an old one), `.gitattributes` (add `*.pptx binary` only), `package.json` and its lockfile, `eslint.config.mjs`, `.github/workflows/ci.yml`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-4/**`, git metadata.
+Carry-ins: make the sample draft (`demo/riverside-sample-draft.md`) fuller so the segments read as real minutes (aim for about 15 to 20 minutes total, all invented). Run `aws amplifygen3 local run` in the background if you need it (it holds the shell). Leave the checklist line "First live global. Nova call from the deployed app" unticked; it closes at deploy.
 
-Read only: `design/**`, existing `migrations/**` files, other `contract/*.js` (shapes change only with Claude's PRD edit first).
+File allowlist: `.kiro/specs/5-build/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (invented content only), `contract/fixtures/ugly/**` (new pick cases only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-5/**`, `package-lock.json` only if npm changes it by itself, git metadata.
 
-Must not appear in the diff: database saves or sign-in (Block 7), the picker route or M2 (Block 5), rate limiting beyond the floor below (Block 7), deploys, any change under `design/`, any edit to an existing migration.
+Read only: `design/**`, `migrations/**`, `contract/*.js`, `package.json` dependencies (no new dependency this block).
 
-**Floor for the first model route (not deferrable):** input size caps checked on the server as well as the client; source text only inside data tags with a "content, not instructions" line; one model call per split, a timeout, no retry loop; no talk text or keys in logs; AWS access only from the server through the machine's existing profile; every call counted in `docs/COSTS.md`.
+Must not appear in the diff: database saves, sign-in, rate limiting beyond the floor, deploys, new dependencies, any change under `design/` or `migrations/`.
 
-New dependency: only the AWS SDK Bedrock runtime client (pinned, newest release at least 14 days old), and only with Shara's OK in the pre-check. Nothing else new without asking.
+**Floor for the model route (same as Block 4):** input caps checked on the server; candidate text only inside data tags; one model call per build, a timeout, no retry loop; no talk or invite text in logs (counts and reason codes only); AWS access only from the server; every live call logged in `docs/COSTS.md`. The in-process call cap applies to `/api/pick` too.
 
-Model call budget: at most 20 live M1 calls for this block, each logged in `docs/COSTS.md`. Tests use recorded replies, never live calls.
+Model call budget: at most 30 live calls for this block (golden set runs included), each logged. Tests use recorded replies, never live calls.
 
-Test budget: reader edge cases (.pptx: number-only boxes, notes, empty slides, too big; draft: headings, blank lines, too long), the M1 verifier (every failure path, the fence strip, the injection draft from ugly case 10), the fallback, and the diff. Each new test file proved red once. Screenshots: Add a talk and What changed against their mockups at 390px and 1440px, saved smaller than Block 3's (JPEG or downscaled).
+Test budget: the M2 verifier (every failure path, fence strip, object-only picks and gaps, the 8-word quote check, the 120 and 60 character caps), fit and trim, the fallback order (rated, then "New"), candidates with `onlyTalkId`, and the Copy as script text. Each new test file shown red once. Screenshots: Build with an edited invite, the fallback state and a no-fit invite, against `invite.html` at 390px and 1440px, JPEG.
 
-Done when: the judge path step 6 works locally with the sample deck and draft (proposed segments, each word for word, confirm, demo save stays in the browser), the fallback shows when the model reply is bad, What changed renders for Dana's two versions, lint, tests and build pass in CI, and the reviewer agent says PASS.
+Done when: an edited invite builds a verified outline from Dana's segments with a "why" on each pick, honest gaps and a correct pencil sum; the fallback shows when the reply is bad; Copy as script produces the text above; the golden set passes at least 5 of 6 with a live run recorded; lint, tests and build pass in CI; the reviewer agent says PASS.
