@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { combine } from '../lib/ingest/combine.js';
 import { readDraft } from '../lib/ingest/draft.js';
-import { STORE_KEY, clearAdditions, emptyAdditions, loadAdditions, loadMerged, mergeAdditions, newId, saveProposal, versionFor } from '../lib/demo-store.js';
+import { STORE_KEY, clearAdditions, emptyAdditions, loadAdditions, loadMerged, mergeAdditions, newId, saveOutline, saveProposal, versionFor } from '../lib/demo-store.js';
+import { CACHE_KEY } from '../lib/pick-cache.js';
 import { blankRow, checkRow, gigsFromRows, realDate } from '../lib/backfill.js';
 import { byIdMap, draftsFromGroups } from '../lib/segments.js';
 
@@ -168,4 +169,71 @@ test('backfill rows: venue and date are needed, everything else may stay blank, 
   assert.equal(many.ok, true);
   assert.deepEqual(many.gigs.map((g) => [g.venue, g.rating, g.used]), [['x', 3, [{ key: 's1', rating: null }]]]);
   assert.deepEqual(Object.keys(gigsFromRows([row({ key: 'c', venue: 'x' })]).errors), ['c']);
+});
+const outlineInput = (over = {}) => ({
+  invite: { event: 'Library night', minutes: 15, audience: 'Volunteers', timeOfDay: 'Evening', notes: '' },
+  rows: [{ segmentId: 'seg-001', minutes: 4, why: 'Opens warmly.' }, { segmentId: 'seg-002', minutes: 6, why: 'Practical checklist.' }],
+  gaps: ['Giving feedback'],
+  clock,
+  random,
+  ...over,
+});
+test('saving an outline validates the whole export, writes once, sums the minutes in code, and sends nothing', () => {
+  const original = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = () => {
+    calls += 1;
+    throw new Error('the outline save must not call fetch');
+  };
+  const storage = fakeStorage();
+  let result;
+  try {
+    result = saveOutline({ storage, fixture, ...outlineInput() });
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.equal(result.ok, true);
+  assert.equal(calls, 0);
+  assert.deepEqual(storage.log, [['set', STORE_KEY]]);
+  const stored = JSON.parse(storage.data.get(STORE_KEY));
+  assert.deepEqual(stored.outlines.map((o) => [o.totalMinutes, o.createdAt, o.picks.length, o.gaps]), [[10, '2027-01-02T03:04:05Z', 2, [{ topic: 'Giving feedback' }]]]);
+  assert.match(stored.outlines[0].id, /^out-n[0-9a-f]{8}$/);
+});
+test('an outline that names a segment that does not exist, or nothing at all, is refused and writes nothing', () => {
+  const storage = fakeStorage();
+  const missing = saveOutline({ storage, fixture, ...outlineInput({ rows: [{ segmentId: 'seg-nope', minutes: 3, why: 'x' }] }) });
+  assert.deepEqual([missing.ok, missing.code], [false, 'INVALID']);
+  assert.deepEqual(saveOutline({ storage, fixture, ...outlineInput({ rows: [], gaps: [] }) }), { ok: false, code: 'NO_OUTLINE' });
+  assert.equal(storage.log.length, 0);
+  const tooLong = saveOutline({ storage, fixture, ...outlineInput({ rows: [{ segmentId: 'seg-001', minutes: 4, why: 'w'.repeat(121) }] }) });
+  assert.equal(tooLong.code, 'INVALID');
+});
+test('an outline with zero picks and a gap saves, as an invite that fits nothing should', () => {
+  const storage = fakeStorage();
+  assert.equal(saveOutline({ storage, fixture, ...outlineInput({ rows: [], gaps: ['Quantum error correction'] }) }).ok, true);
+  assert.equal(JSON.parse(storage.data.get(STORE_KEY)).outlines[0].totalMinutes, 0);
+});
+test('data saved by Block 4 (no outlines list) still loads, and an outline save adds to it', () => {
+  const old = { v: 1, talks: [], versions: [], paragraphs: [], segments: [], gigs: [], segmentRatings: [] };
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify(old) });
+  assert.equal(loadAdditions(storage).ignored, false);
+  assert.deepEqual(loadAdditions(storage).additions.outlines, []);
+  assert.equal(saveOutline({ storage, fixture, ...outlineInput() }).ok, true);
+  assert.equal(JSON.parse(storage.data.get(STORE_KEY)).outlines.length, 1);
+  const bad = fakeStorage({ [STORE_KEY]: JSON.stringify({ ...old, outlines: 'x' }) });
+  assert.equal(loadAdditions(bad).ignored, true);
+  assert.deepEqual(saveOutline({ storage: bad, fixture, ...outlineInput() }), { ok: false, code: 'UNREADABLE' });
+});
+test('clearing what was added also clears the kept pick reply', () => {
+  const storage = fakeStorage({ [STORE_KEY]: JSON.stringify(emptyAdditions()), [CACHE_KEY]: '{"signature":"x"}' });
+  assert.equal(clearAdditions(storage), true);
+  assert.equal(storage.data.size, 0);
+});
+test('a full storage fails an outline save with STORAGE and keeps nothing half written', () => {
+  const storage = fakeStorage();
+  storage.setItem = () => {
+    throw Object.assign(new Error('full'), { name: 'QuotaExceededError' });
+  };
+  assert.deepEqual(saveOutline({ storage, fixture, ...outlineInput() }), { ok: false, code: 'STORAGE' });
+  assert.equal(storage.data.size, 0);
 });
