@@ -54,9 +54,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 8: Empty, error and accessibility checks (R8, R9)
 
-- [ ] T8.1 Extend T-1 with the zero-talks case (ugly case 01) for all three screens, and the model error state. Evidence: green; **red once** (blank out one empty sentence), restore, green.
-- [ ] T8.2 Contrast: measure the red pencil text on cream and the 14px stub line; put the ratios in `screenshots/block-3/RESULTS.md`. Report any miss; do not restyle.
-- [ ] T8.3 Keyboard and a11y check on the running app through Edge (tab order, focus ring, dialog Escape and focus return, hamburger `aria-expanded`), recorded. Commit step 8.
+- [x] T8.1 Extend T-1 with the zero-talks case (ugly case 01) for all three screens, and the model error state. Evidence: green; **red once** (blank out one empty sentence), restore, green.
+- [x] T8.2 Contrast: measure the red pencil text on cream and the 14px stub line; put the ratios in `screenshots/block-3/RESULTS.md`. Report any miss; do not restyle.
+- [x] T8.3 Keyboard and a11y check on the running app through Edge (tab order, focus ring, dialog Escape and focus return, hamburger `aria-expanded`), recorded. Commit step 8.
 
 ## Step 9: README, notes, ticks (R10.5, R13)
 

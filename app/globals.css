@@ -78,3 +78,5 @@ html{background:radial-gradient(ellipse at 28% 18%,#ffdc9714,#43190240 95%),url(
 .stamp.copy{font-size:22px;padding:8px 18px}
 .linkish{font:700 20px Caveat}
 @media(max-width:850px){.row .tally{grid-column:1}}
+/* The mock's stamp outline hides the focus ring; show the 3px ring with a 2px offset when a stamp has keyboard focus. */
+.stamp:focus-visible{outline:3px solid #006587;outline-offset:2px}

@@ -110,3 +110,28 @@ test('Build shows five outline rows, the sum, the minutes card, the gap and the 
   assert.ok(page.includes('<b class="num">1.</b>'), 'the number and its period stay in one element');
   assert.equal(page.includes('/5'), false);
 });
+
+const zero = buildModel(read('contract/fixtures/ugly/01-zero-talks.json'), invite);
+
+test('with zero talks every screen writes an empty state and none is blank', () => {
+  assert.equal(zero.ok, true);
+  const build = html('BuildScreen', { model: zero.model });
+  assert.ok(build.includes('No talks yet.') && build.includes('Add a talk and your outline will build here.'));
+  const memory = html('MemoryScreen', { model: zero.model });
+  assert.ok(memory.includes('No gigs yet.') && memory.includes('Log your first one.'));
+  const segments = html('EmptyState', { kind: 'no-segments' });
+  assert.ok(segments.includes('No segments yet.'));
+  assert.equal(zero.model.segmentsHref, '/segments');
+  for (const page of [build, memory, segments]) assert.ok(page.replace(/<[^>]*>/g, '').trim().length > 20, 'the page has visible words');
+  assert.equal(html('SegmentScreen', { model: zero.model, id: 'seg-001' }), '', 'a segment id that is not there draws nothing, and the page calls notFound');
+});
+
+test('a speaker with talks but no saved outline for the invite, a failed read and a missing page each write a message', () => {
+  const other = buildModel(dana, { ...invite, event: 'A different day' });
+  assert.equal(other.ok, true);
+  assert.ok(html('BuildScreen', { model: other.model }).includes('No outline yet.'));
+  const broken = buildModel({}, invite);
+  assert.equal(broken.ok, false);
+  assert.ok(html('EmptyState', { kind: 'error' }).includes('could not be read'));
+  assert.ok(html('EmptyState', { kind: 'not-found' }).includes('not on the board'));
+});
