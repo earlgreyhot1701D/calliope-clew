@@ -1,0 +1,7 @@
+build-390.png  820x2083  mock 390x1914  build 390x2025
+build-1440.png  2920x1026  mock 1440x935  build 1440x968
+memory-390.png  820x2447  mock 390x2060  build 390x2389
+memory-1440.png  2920x1249  mock 1440x900  build 1440x1191
+segment-390.png  820x997  mock 390x900  build 390x939
+segment-1440.png  2920x958  mock 1440x900  build 1440x900
+segment-back-390.png  820x961  mock 390x900  build 390x903

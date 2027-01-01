@@ -31,10 +31,10 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 
 ## Phase 3: Corkboard screens
 - [x] Shara approves the mock-to-build map for the three mockup screens
-- [ ] Build a talk screen matches the mockup
-- [ ] The Memory screen matches the mockup
-- [ ] Segment detail screen matches the mockup
-- [ ] Side-by-side screenshots pass, desktop and mobile
+- [x] Build a talk screen matches the mockup
+- [x] The Memory screen matches the mockup
+- [x] Segment detail screen matches the mockup
+- [x] Side-by-side screenshots pass, desktop and mobile
 - [ ] Block 3 PR merged
 
 ## Phase 4: Add a talk

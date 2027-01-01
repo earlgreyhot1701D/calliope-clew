@@ -60,9 +60,9 @@ Done so far: `a0c95d5` requirements, `8d1800b` Claude's checklist, `2fcb4e2` des
 
 ## Step 9: README, notes, ticks (R10.5, R13)
 
-- [ ] T9.1 README: two relative links in the Status line, nothing else.
-- [ ] T9.2 `KIRO-NOTES.md` "Block 3" section and `RESULTS.md` (known differences, Edge version, cork verdict, contrast). Tick the four Phase 3 screen and screenshot boxes only where the images show it.
-- [ ] T9.3 Final: `npm ci`, lint, test, build, Job-line check, diff scope check (no changes under `design/` from this block, `contract/`, `demo/`, `migrations/`), `git status` for `AGENTS.md`. Write the output to `KIRO-NOTES.md`. Commit step 9.
+- [x] T9.1 README: two relative links in the Status line, nothing else.
+- [x] T9.2 `KIRO-NOTES.md` "Block 3" section and `RESULTS.md` (known differences, Edge version, cork verdict, contrast). Tick the four Phase 3 screen and screenshot boxes only where the images show it.
+- [x] T9.3 Final: `npm ci`, lint, test, build, Job-line check, diff scope check (no changes under `design/` from this block, `contract/`, `demo/`, `migrations/`), `git status` for `AGENTS.md`. Write the output to `KIRO-NOTES.md`. Commit step 9.
 
 ## Step 10: Review and PR (R13.5, R13.6)
 
