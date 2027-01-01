@@ -22,3 +22,4 @@ export function loadSaved(storage: Storage): { result: ModelResult; added: boole
 }
 export const sampleData = dana;
 export { versionFor };
+export const sampleInviteData = sampleInvite;

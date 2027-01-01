@@ -27,7 +27,7 @@ function codeFor(error) {
  * @param {{send?: (command: unknown, options: {abortSignal: AbortSignal}) => Promise<any>, timeoutMs?: number}} [options]
  * @returns {Promise<{ok: true, text: string, usage: {inputTokens: number, outputTokens: number}} | {ok: false, code: string}>}
  */
-export async function converseSplit({ system, user, maxTokens }, { send, timeoutMs = TIMEOUT_MS } = {}) {
+export async function converse({ system, user, maxTokens }, { send, timeoutMs = TIMEOUT_MS } = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -53,3 +53,6 @@ export async function converseSplit({ system, user, maxTokens }, { send, timeout
     clearTimeout(timer);
   }
 }
+
+// Block 4's name for the same call, kept so its route and tests do not change.
+export const converseSplit = converse;

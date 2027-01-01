@@ -7,7 +7,7 @@ Proposed map. Spec 2's design.md confirms it against what the Amplify skill gene
 
 ```
 app/                 Next.js routes and screens (build, memory, segment, add)
-app/api/build-talk/  validate invite, filter candidates, call Nova (M2), verify, fit
+app/api/pick/        validate invite, filter candidates, call Nova (M2), verify, fit
 app/api/split/       validate source, call Nova (M1), verify paragraph ids
 components/          corkboard pieces: Card, GapCard, Tally, PencilSum, Tape, Pin, Ticket
 ingest/              pptx.js, draft.js (browser only, pure)

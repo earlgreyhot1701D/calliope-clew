@@ -12,13 +12,14 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'package.json'), '{"type":"commonjs"}');
 
-// Screens and helpers only; lib/ui/demo.ts imports JSON and is used by pages, not by this test.
+// Screens and helpers. lib/ui/demo.ts imports JSON, so the compile resolves JSON modules and copies them next to the output.
 const sources = [
   ...readdirSync(join(root, 'components')).map((f) => join(root, 'components', f)),
-  ...readdirSync(join(root, 'lib', 'ui')).filter((f) => f !== 'demo.ts').map((f) => join(root, 'lib', 'ui', f)),
+  ...readdirSync(join(root, 'lib', 'ui')).map((f) => join(root, 'lib', 'ui', f)),
 ];
 const program = ts.createProgram(sources, {
   allowJs: true,
+  resolveJsonModule: true,
   jsx: ts.JsxEmit.ReactJSX,
   module: ts.ModuleKind.CommonJS,
   moduleResolution: ts.ModuleResolutionKind.Node10,
@@ -105,7 +106,7 @@ test('Build shows five outline rows, the sum, the minutes card, the gap and the 
   const marks = [...page.matchAll(/class="tally t(\d)"/g)].map((m) => Number(m[1]));
   assert.deepEqual(marks, [5, 5, 4, 4, 5], 'tally marks follow the segment averages');
   assert.equal(count(page, 'Why this one'), 5);
-  assert.ok(page.includes('Riverside Library Staff Day') && page.includes('New supervisors') && page.includes('9 AM · 25 minutes'));
+  assert.ok(page.includes('The invite') && page.includes('value="Riverside Library Staff Day"') && page.includes('value="New supervisors"') && page.includes('value="25"') && page.includes('<option value="9 AM"') && page.includes('Anything else'), 'the invite note is a form filled from the sample');
   for (const label of ['Build it', 'Save this outline', 'Copy as script', 'or download .md', 'Add a segment']) assert.ok(page.includes(label), label);
   assert.ok(page.includes('<b class="num">1.</b>'), 'the number and its period stay in one element');
   assert.equal(page.includes('/5'), false);

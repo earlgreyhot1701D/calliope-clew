@@ -7,6 +7,8 @@ import { combine } from '../lib/ingest/combine.js';
 import { readDraft } from '../lib/ingest/draft.js';
 import { decodeEntities, readPptx, slidesToParagraphs } from '../lib/ingest/pptx.js';
 import { inflateEntry, readZip } from '../lib/ingest/zip.js';
+import { fallbackDrafts } from '../lib/segments.js';
+import { versionFor } from '../lib/demo-store.js';
 
 /** Build a zip. Each file is [name, text or Buffer, options]; options.method 0 stores, options.declare overrides the size field. */
 function makeZip(files) {
@@ -162,4 +164,25 @@ test('combine: draft paragraphs come first, ids are in order, and the source kin
   assert.equal(wide.paragraphs[100].id, 'par-v-100');
   const half = { text: 'a'.repeat(60000), origin: 'draft', kind: 'text' };
   assert.deepEqual(combine({ draft: [half], deck: [{ ...half, origin: 'slide:1' }], versionId: 'v' }), { ok: false, code: 'TOO_LONG_COMBINED' });
+});
+test('the new demo talk: a 9-slide deck, a draft of 9 stories that runs 15 to 20 minutes, and it is a new talk for Dana', async () => {
+  const deck = await readPptx(new Uint8Array(readFileSync(new URL('../demo/small-pilots.pptx', import.meta.url))));
+  assert.equal(deck.slides.length, 9);
+  assert.equal(deck.slides[3].notes.startsWith('Tell the index card story'), true);
+  const draft = readDraft(readFileSync(new URL('../demo/small-pilots-draft.md', import.meta.url), 'utf8'));
+  assert.equal(draft.paragraphs.filter((p) => p.kind === 'heading').length, 9);
+  const combined = combine({ draft: draft.paragraphs, deck: null, versionId: 'ver-n1' });
+  const drafts = fallbackDrafts(combined.paragraphs);
+  const minutes = drafts.reduce((sum, d) => sum + d.minutes, 0);
+  assert.equal(drafts.length, 9);
+  assert.equal(minutes >= 15 && minutes <= 20, true, `the talk runs ${minutes} minutes`);
+  const dana = JSON.parse(readFileSync(new URL('../demo/dana-okafor.json', import.meta.url), 'utf8'));
+  assert.deepEqual([versionFor(dana, 'Small Pilots, Big Wins').talk, versionFor(dana, 'Small Pilots, Big Wins').number], [null, 1]);
+  const words = (s) => new Set(s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []);
+  const own = draft.paragraphs.map((p) => p.text).join(' ');
+  const danaText = dana.segments.map((s) => s.text).join(' ');
+  const windows = (s) => { const w = s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []; return new Set(w.slice(0, Math.max(0, w.length - 5)).map((_, i) => w.slice(i, i + 6).join(' '))); };
+  const shared = [...windows(own)].filter((x) => windows(danaText).has(x));
+  assert.deepEqual(shared, [], 'no run of 6 words is shared with Dana\'s talk');
+  assert.equal(words(own).size > 200, true);
 });

@@ -48,11 +48,11 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 
 ## Phase 5: Build a talk
 - [ ] First live global. Nova call from the deployed app
-- [ ] Picks verified, time fit, honest gaps
-- [ ] Day-one picks with zero gigs ("New" labels)
-- [ ] Fallback when the model fails
-- [ ] Copy as script: outline to clipboard and .md for the next deck
-- [ ] Golden set of 6 invites passes
+- [x] Picks verified, time fit, honest gaps
+- [x] Day-one picks with zero gigs ("New" labels)
+- [x] Fallback when the model fails
+- [x] Copy as script: outline to clipboard and .md for the next deck
+- [x] Golden set of 6 invites passes
 - [ ] Block 5 PR merged
 
 ## Phase 6: Memory

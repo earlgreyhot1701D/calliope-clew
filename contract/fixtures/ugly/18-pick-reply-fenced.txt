@@ -1,0 +1,3 @@
+```json
+{"picks":[{"id":"c1","why":"A light opening for staff."},{"id":"c2","why":"Gives a practical checklist."}],"gaps":[{"topic":"Giving feedback"}]}
+```

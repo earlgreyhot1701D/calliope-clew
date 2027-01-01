@@ -135,5 +135,30 @@
     "purpose": "A real .pptx whose slides hold only slide-number boxes",
     "outcome": "not-an-export",
     "check": "a zip of four slides where the reader keeps no text box and no notes"
+  },
+  {
+    "id": "16",
+    "file": "16-pick-reply-gaps-strings.json",
+    "kind": "ModelReply",
+    "purpose": "A pick reply whose gaps are strings, the shape Nova returned for the injection invite in S4",
+    "outcome": "not-an-export",
+    "check": "parses as JSON and every gap is a string, not an object"
+  },
+  {
+    "id": "17",
+    "file": "17-pick-reply-quotes-text.json",
+    "kind": "ModelReply",
+    "purpose": "A pick reply whose why copies a run of 9 words from one of Dana's segments",
+    "outcome": "not-an-export",
+    "against": "demo/dana-okafor.json",
+    "check": "a 9-word run of the why appears in the text of a Dana segment"
+  },
+  {
+    "id": "18",
+    "file": "18-pick-reply-fenced.txt",
+    "kind": "RawText",
+    "purpose": "A valid pick reply wrapped in a json code fence, as Nova wraps every reply",
+    "outcome": "not-an-export",
+    "check": "starts with a json fence, and the JSON inside has picks and gaps lists"
   }
 ]

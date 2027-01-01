@@ -53,6 +53,18 @@ const extra = {
   },
   '13': (d) => d.schemaVersion === 0 && !('sources' in d),
   '14': (d) => typeof d.onlyTalkId === 'string' && !danaTalkIds.has(d.onlyTalkId),
+  '16': (d) => Array.isArray(d.gaps) && d.gaps.length > 0 && d.gaps.every((g) => typeof g === 'string'),
+  '17': (d) => {
+    const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+    const runs = (ws) => ws.slice(0, Math.max(0, ws.length - 8)).map((_, i) => ws.slice(i, i + 9).join(' '));
+    const quoted = new Set(dana.segments.flatMap((s) => runs(words(s.text))));
+    return runs(words(d.picks[0].why)).some((r) => quoted.has(r));
+  },
+  '18': (t) => {
+    const inner = /^```json\n([\s\S]*?)\n```\s*$/.exec(t);
+    const reply = inner ? JSON.parse(inner[1]) : null;
+    return Boolean(reply) && Array.isArray(reply.picks) && Array.isArray(reply.gaps);
+  },
   '15': async (bytes) => {
     const result = await readPptx(bytes);
     return bytes[0] === 0x50 && bytes[1] === 0x4b && result.ok && result.slides.length === 4 && slidesToParagraphs(result.slides).length === 0;
@@ -62,8 +74,8 @@ const load = (entry) => {
   if (entry.kind === 'Binary') return new Uint8Array(fs.readFileSync(new URL(entry.file, dir)));
   return entry.kind === 'Draft' || entry.kind === 'RawText' ? text(entry.file) : json(entry.file);
 };
-test('the manifest lists the fifteen cases, with unique ids and the required keys', () => {
-  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15']);
+test('the manifest lists the eighteen cases, with unique ids and the required keys', () => {
+  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18']);
   assert.equal(new Set(manifest.map((e) => e.id)).size, manifest.length);
   for (const e of manifest) {
     for (const key of ['id', 'file', 'kind', 'purpose', 'outcome', 'check']) assert.ok(e[key], `${e.id} needs ${key}`);
