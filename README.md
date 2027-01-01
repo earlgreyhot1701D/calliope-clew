@@ -9,7 +9,7 @@ Built for the AWS Builder Center "Amplify Your Ideas" hackathon. Work in progres
 - Article: (coming)
 
 ## Status
-Adding talks works in demo mode: drop a deck or paste a draft, check the proposed segments, save. Building a talk for an invite is next. Live progress: [CHECKLIST.md](CHECKLIST.md). Plan: [docs/prd.md](docs/prd.md).
+Building a talk works in demo mode: edit the invite, get picks with a why for each, honest gaps, copy the script. The Memory (gigs, ratings, sources) is next. Live progress: [CHECKLIST.md](CHECKLIST.md). Plan: [docs/prd.md](docs/prd.md).
 
 ## Prior work
 The idea comes from a private note written in September 2026. Nothing from it was ever built or published.

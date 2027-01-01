@@ -53,7 +53,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Fallback when the model fails
 - [x] Copy as script: outline to clipboard and .md for the next deck
 - [x] Golden set of 6 invites passes
-- [ ] Block 5 PR merged
+- [x] Block 5 PR merged
 
 ## Phase 6: Memory
 - [ ] Shara approves the Log a gig screen
