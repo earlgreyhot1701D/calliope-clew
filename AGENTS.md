@@ -24,5 +24,6 @@ Calliope Clew remembers every talk a speaker gives, so the next one lands. AWS "
 - `CHECKLIST.md` is the progress tracker (read by Avanti Clew). Tick a box only when that work is verified, in the same commit. Never add, remove or reword items without Shara's OK.
 - `docs/ARTICLE-NOTES.md` is the raw material for the Builder Center and dev.to articles. When something surprises you, breaks, costs money, or changes the plan, add a dated bullet there in the same commit: what happened, the evidence (command, number, file), and what we did about it. Keep wrong turns; the correction is the interesting part.
 - **Draft PR as soon as CI is first needed.** The CI workflow runs on pull requests and pushes to main, not on plain branch pushes, so open a draft PR to get a run (Block 2).
+- Claude's current-block.md lands on main in its own commit before a block branches.
 - Recaps are detailed: per step, say what you ran, what came back (numbers, versions, commit hashes), what is unverified, and what is waiting on Shara. Use headings and bullets like the Block 2 pre-check.
 - End every reply with a short recap Shara can paste back to Claude, followed by "Suggestions and feedback": your own numbered ideas for improvements, risks you see, or anything in the plan you would change (Shara marks each incorporate or ignore).
