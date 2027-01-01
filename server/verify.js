@@ -3,6 +3,7 @@ import { chars } from '../contract/limits.js';
 
 const MAX_REPLY = 1_000_000;
 const TITLE_MAX = 60;
+const ONE_GROUP_AT = 6;
 const FENCE = /^```[A-Za-z0-9_-]*[ \t]*\r?\n([\s\S]*?)\r?\n?```$/;
 
 const isPlain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -58,6 +59,8 @@ export function verifySplit(rawText, labels) {
       }
     }
     if (next < labels.length) return fail('SKIPPED_ID');
+    // PRD v0.13: one group for a talk of 6 or more paragraphs is not a split, so the deterministic split shows instead.
+    if (groups.length === 1 && labels.length >= ONE_GROUP_AT) return fail('ONE_GROUP');
     return {
       ok: true,
       groups: groups.map((g) => ({ title: g.title.trim(), labels: [...g.ids] })),

@@ -159,18 +159,29 @@ async function main() {
       writeFileSync(file, Buffer.from(data, 'base64'));
       return height;
     }
-    /** The built screen (already on the page) next to its mock, saved as one JPEG. */
-    async function pair(label, mockKey, width) {
-      const buildFile = join(WORK, `${label}-build.jpg`);
-      const mockFile = join(WORK, `${label}-mock.jpg`);
-      const buildHeight = await shoot(null, width, buildFile);
-      const mockHeight = await shoot(pathToFileURL(MOCKS[mockKey]).href, width, mockFile);
-      const figure = (title, file) => `<figure style="margin:0"><figcaption style="padding:6px 0;font:700 16px sans-serif;color:#fff">${title}</figcaption><img src="${pathToFileURL(file).href}" width="${width}"></figure>`;
-      const compare = join(WORK, `${label}.html`);
-      writeFileSync(compare, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#262626"><div style="display:flex;gap:16px;padding:12px;align-items:flex-start">${figure('Mock', mockFile)}${figure('Build', buildFile)}</div></body>`);
-      const out = join(OUT, `${label}.jpg`);
-      const height = await shoot(pathToFileURL(compare).href, width * 2 + 40, out);
-      console.log(`saved ${label}.jpg ${width * 2 + 40}x${height} (mock ${width}x${mockHeight}, build ${width}x${buildHeight})`);
+    /**
+     * The built screen (already on the page, with its state) next to its mock, one JPEG per width.
+     * Every width of the build is shot first, while the page is still open: a navigation would lose the state,
+     * and shooting a later width from the comparison page of an earlier one shows the wrong layout.
+     */
+    async function pairs(base, mockKey, widths) {
+      const builds = new Map();
+      for (const width of widths) {
+        const buildFile = join(WORK, `${base}-${width}-build.jpg`);
+        builds.set(width, { file: buildFile, height: await shoot(null, width, buildFile), layout: await run('({ hamburger: getComputedStyle(document.querySelector("#menu")).display, columns: getComputedStyle(document.querySelector("main")).display, width: document.documentElement.clientWidth })') });
+      }
+      for (const width of widths) {
+        const build = builds.get(width);
+        const mockFile = join(WORK, `${base}-${width}-mock.jpg`);
+        const mockHeight = await shoot(pathToFileURL(MOCKS[mockKey]).href, width, mockFile);
+        const figure = (title, file) => `<figure style="margin:0"><figcaption style="padding:6px 0;font:700 16px sans-serif;color:#fff">${title}</figcaption><img src="${pathToFileURL(file).href}" width="${width}"></figure>`;
+        const compare = join(WORK, `${base}-${width}.html`);
+        writeFileSync(compare, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#262626"><div style="display:flex;gap:16px;padding:12px;align-items:flex-start">${figure('Mock', mockFile)}${figure('Build', build.file)}</div></body>`);
+        const out = join(OUT, `${base}-${width}.jpg`);
+        const height = await shoot(pathToFileURL(compare).href, width * 2 + 40, out);
+        console.log(`saved ${base}-${width}.jpg ${width * 2 + 40}x${height} (mock ${width}x${mockHeight}, build ${width}x${build.height}; build page width ${build.layout.width}, hamburger ${build.layout.hamburger})`);
+        check(`${base}-${width}: the build side is the ${width}px layout`, build.layout.width === width && (width >= 851 ? build.layout.hamburger === 'none' : build.layout.hamburger !== 'none'));
+      }
     }
     const fillAdd = async (title) => {
       await go('/add');
@@ -211,8 +222,7 @@ async function main() {
       await click('Propose segments');
       await sleep(1200);
       check('four proposed segments are drawn', (await run('document.querySelectorAll(".row").length')) === 4);
-      await pair('add-390', 'add', 390);
-      await pair('add-1440', 'add', 1440);
+      await pairs('add', 'add', [390, 1440]);
       reply = null;
     }    if (want('add-save')) {
       console.log('--- add-save: confirm, then the save stays in this browser');
@@ -263,8 +273,7 @@ async function main() {
       check('What changed says version 2 to version 3', t.includes('Version 2 to version 3'));
       check('the words added to the printer story show, labelled for a screen reader', (await run('[...document.querySelectorAll(".diff ins")].some((e) => e.textContent.includes("added: ") && e.textContent.includes("and the room sets the order"))')) === true);
       check('other segments are listed with unchanged or added lines', t.includes('Other segments') && t.includes('unchanged'));
-      await pair('diff-390', 'diff', 390);
-      await pair('diff-1440', 'diff', 1440);
+      await pairs('diff', 'diff', [390, 1440]);
       await go('/changes/talk-001?to=2', 1440);
       t = await text();
       check('version 1 to version 2 says nothing kept enough words, and lists removed and added', t.includes('Version 1 to version 2') && t.includes('No segment kept enough of its words') && t.includes('removed in version 2') && t.includes('added in version 2'));
@@ -338,7 +347,7 @@ async function main() {
       await waitFor(async () => (await run('document.querySelectorAll(".row").length')) > 0, 'the proposal', 60);
       const t = await text();
       check('the model split shows (or the fallback says why)', t.includes('The model suggested these groups') || t.includes('We used the simple split'), t.includes('The model suggested') ? 'model' : 'simple');
-      await pair('add-live-1440', 'add', 1440);
+      await pairs('add-live', 'add', [1440]);
     }
     client.close();
   } finally {

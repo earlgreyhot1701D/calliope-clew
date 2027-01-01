@@ -103,7 +103,10 @@ export default function WhatChanged({ talkId, initial }: { talkId: string; initi
           <h2>Other segments</h2>
           {others.map((pair) => (
             <div className="entry" key={pair.new.id}>
-              <a href={`/changes/${encodeURIComponent(talkId)}?to=${result.toNumber}&segment=${encodeURIComponent(pair.new.id)}`}>{pair.new.title}</a> · <Summary pair={pair} />
+              <span>
+                <a href={`/changes/${encodeURIComponent(talkId)}?to=${result.toNumber}&segment=${encodeURIComponent(pair.new.id)}`}>{pair.new.title}</a> ·{pair.summary.same ? " unchanged" : ""}
+              </span>
+              {pair.summary.same ? null : <Summary pair={pair} />}
             </div>
           ))}
           {result.added.map((s) => (

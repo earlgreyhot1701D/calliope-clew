@@ -105,3 +105,5 @@ input[type=radio],input[type=checkbox]{width:auto;min-height:0;margin:0 8px 0 0}
 .drop:focus-within{outline:3px solid #006587;outline-offset:-10px}
 label.linkish{cursor:pointer;display:inline-block;padding:10px 0}
 label.linkish:focus-within{outline:3px solid #006587;outline-offset:2px}
+.entry a{display:inline-flex;align-items:center;min-height:44px}
+.entry{align-items:center}

@@ -1,7 +1,7 @@
 // Job: The plain sentences the Add a talk screen shows for reader errors, simple-split reasons and save errors.
 export const READER_ERRORS: Record<string, string> = {
   TOO_BIG: "That file is over 20 MB. Save it smaller and try again.",
-  TOO_MANY_SLIDES: "That deck has more than 200 slides.",
+  TOO_MANY_SLIDES: "That deck has more than 200 slides. Save a shorter copy and try again.",
   NOT_PPTX: "That file is not a .pptx we can read.",
   NOT_ZIP: "That file is not a .pptx we can read.",
   CORRUPT: "That file is not a .pptx we can read.",
@@ -19,6 +19,7 @@ export const SPLIT_REASONS: Record<string, string> = {
   DUPLICATE_ID: "the answer could not be checked",
   SKIPPED_ID: "the answer could not be checked",
   NOT_CONTIGUOUS: "the answer could not be checked",
+  ONE_GROUP: "it put the whole talk in one segment",
   BAD_GROUPS: "the answer could not be checked",
   BAD_RESPONSE: "the answer could not be checked",
   NO_TEXT: "the answer was empty",

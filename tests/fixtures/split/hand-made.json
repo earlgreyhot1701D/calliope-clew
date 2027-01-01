@@ -20,7 +20,7 @@
       "fenceStripped": true
     },
     "fencedPlain": {
-      "text": "```\n{\"groups\":[{\"title\":\"All\",\"ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\",\"p6\"]}]}\n```",
+      "text": "```\n{\"groups\":[{\"title\":\"First\",\"ids\":[\"p1\",\"p2\",\"p3\"]},{\"title\":\"Second\",\"ids\":[\"p4\",\"p5\",\"p6\"]}]}\n```",
       "expect": "ok",
       "fenceStripped": true
     },
@@ -100,6 +100,11 @@
       "text": "{\"groups\":[{\"title\":\"All\",\"ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\",\"p6\"]}]}]\"}",
       "expect": "NOT_JSON",
       "note": "Seen live: Nova 2 Lite twice ended a valid JSON object with extra characters (for example ]}]\"}). The verifier fails it on purpose."
+    },
+    "oneGroup": {
+      "text": "{\"groups\":[{\"title\":\"All\",\"ids\":[\"p1\",\"p2\",\"p3\",\"p4\",\"p5\",\"p6\"]}]}",
+      "expect": "ONE_GROUP",
+      "note": "Seen live three times: the whole talk in one group. PRD v0.13 treats it as a failure."
     }
   }
 }

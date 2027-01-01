@@ -254,7 +254,7 @@ export default function AddTalkScreen() {
             </div>
             <div className="tag" role="status">
               {proposal.source === "model"
-                ? `The model suggested these groups. Check each one.${proposal.drafts.length === 1 && proposal.paragraphs.length >= 6 ? " It put everything in one segment, so use Split here to divide it." : ""}`
+                ? "The model suggested these groups. Check each one."
                 : NOT_ASKED.has(proposal.reason ?? "")
                   ? `We used the simple split (one segment per slide or heading). The model was not asked: ${reasonText(proposal.reason)}.`
                   : `We used the simple split (one segment per slide or heading). The model's answer did not check out: ${reasonText(proposal.reason)}.`}

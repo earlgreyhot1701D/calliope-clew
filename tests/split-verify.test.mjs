@@ -48,3 +48,12 @@ test('real recorded replies from the live route verify against their own labels'
     assert.equal(result.ok, live.expect === 'ok', file);
   }
 });
+test('PRD v0.13: one group for 6 or more paragraphs fails, and five paragraphs in one group is still fine', () => {
+  const one = (n) => verifySplit(JSON.stringify({ groups: [{ title: 'All', ids: Array.from({ length: n }, (_, i) => `p${i + 1}`) }] }), Array.from({ length: n }, (_, i) => `p${i + 1}`));
+  assert.equal(one(5).ok, true);
+  assert.deepEqual(one(6), { ok: false, reason: 'ONE_GROUP' });
+  assert.deepEqual(one(40), { ok: false, reason: 'ONE_GROUP' });
+  const two = verifySplit('{"groups":[{"title":"A","ids":["p1","p2","p3"]},{"title":"B","ids":["p4","p5","p6"]}]}', ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']);
+  assert.equal(two.ok, true);
+  assert.deepEqual(verifySplit('{"groups":[{"title":"All","ids":["p1","p2"]}]}', ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']), { ok: false, reason: 'SKIPPED_ID' }, 'a skipped id still wins over the one-group rule');
+});
