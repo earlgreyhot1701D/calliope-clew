@@ -654,6 +654,13 @@
       "title": "Front desk testing checklist",
       "citation": "Example Public Library staff handbook, section 4 (https://example.org/handbook/front-desk)",
       "checkedOn": "2026-10-05"
+    },
+    {
+      "id": "src-005",
+      "segmentId": "seg-001",
+      "title": "What to do when the tools fail",
+      "citation": "Example Library Association, Backup plans for staff days (https://example.org/backup-plans)",
+      "checkedOn": "2026-10-08"
     }
   ],
   "outlines": [

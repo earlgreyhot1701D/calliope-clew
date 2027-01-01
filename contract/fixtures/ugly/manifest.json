@@ -127,5 +127,13 @@
     ],
     "against": "demo/dana-okafor.json",
     "check": "the onlyTalkId is not a talk of the sample speaker"
+  },
+  {
+    "id": "15",
+    "file": "15-binary-numbers-only.pptx",
+    "kind": "Binary",
+    "purpose": "A real .pptx whose slides hold only slide-number boxes",
+    "outcome": "not-an-export",
+    "check": "a zip of four slides where the reader keeps no text box and no notes"
   }
 ]
