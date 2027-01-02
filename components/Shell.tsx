@@ -10,14 +10,14 @@ type Props = {
   current: NavCurrent;
   ownerName?: string;
   segmentsHref?: string;
-  /** The signed-in speaker's name; absent in demo mode. */
-  account?: { name: string } | null;
+  /** The signed-in speaker: id, name and their own data (null when it could not load); absent in demo mode. */
+  account?: { id?: string; name: string; data?: any } | null;
   children: ReactNode;
 };
 export default function Shell({ current, ownerName, segmentsHref = "/segments", account = null, children }: Props) {
   // Read at request time on the server: the URL and the publishable key are safe in a browser; nothing else is passed.
   const backend = backendEnv();
-  const mode = { mode: account ? ("account" as const) : ("demo" as const), name: account ? account.name : null, backend };
+  const mode = { mode: account ? ("account" as const) : ("demo" as const), name: account ? account.name : null, id: account?.id ?? null, backend, data: account?.data ?? null };
   return (
     <ModeProvider value={mode}>
       <NotBuiltPanel>

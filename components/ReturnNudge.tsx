@@ -1,29 +1,34 @@
 // Job: The one "How did it land?" note at the top of The Memory for an outline whose event date has passed and has no gig yet.
 'use client';
 import { useEffect, useState } from "react";
+import { accountDismissed, dismissForAccount } from "../lib/account-nudge.js";
 import { dismissNudge, loadAdditions, loadMerged, todayIso } from "../lib/demo-store.js";
 import { nudgeFor } from "../lib/nudge.js";
 import { shortDate } from "../lib/ui/dates";
 import { sampleData } from "../lib/ui/demo";
+import { useMode } from "./ModeProvider";
 type Due = { id: string; event: string; eventDate: string };
 export default function ReturnNudge() {
+  const { mode, id: speakerId, data: accountData } = useMode();
+  const account = mode === "account" && accountData && speakerId;
   const [due, setDue] = useState<Due | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     try {
-      const { additions } = loadAdditions(window.localStorage);
-      const data = loadMerged(sampleData, window.localStorage).data;
-      const found = nudgeFor(data, additions.dismissed, todayIso());
-      if (found) setDue({ id: found.id, event: found.invite.event, eventDate: found.eventDate });
+      // Signed in, the outlines and gigs are the speaker's own; the dismissed list stays in this browser either way.
+      const data = account ? accountData : loadMerged(sampleData, window.localStorage).data;
+      const dismissed = account ? accountDismissed(window.localStorage, speakerId) : loadAdditions(window.localStorage).additions.dismissed;
+      const found = nudgeFor(data, dismissed, todayIso());
+      setDue(found ? { id: found.id, event: found.invite.event, eventDate: found.eventDate } : null);
     } catch {
       // No storage, no nudge. The Memory itself still draws.
     }
-  }, []);
+  }, [account, accountData, speakerId]);
   if (!due) return null;
   function dismiss() {
     let saved = false;
     try {
-      saved = dismissNudge({ storage: window.localStorage, fixture: sampleData, outlineId: due!.id }).ok;
+      saved = account ? dismissForAccount(window.localStorage, speakerId as string, due!.id) : dismissNudge({ storage: window.localStorage, fixture: sampleData, outlineId: due!.id }).ok;
     } catch {
       saved = false;
     }

@@ -9,6 +9,7 @@ import { moveRow, removeRow } from "../lib/outline-rows.js";
 import { buildOutline } from "../lib/pick-client.js";
 import { swapOptions, swapRow } from "../lib/swap.js";
 import { ERROR_TAPE, EMPTY_LINE, FALLBACK_TAPE, REUSED_TAPE, ZERO_FIT_LINE, guardTape, reasonOf, trimmedTape } from "../lib/ui/pick-copy";
+import { inviteFor } from "../lib/starter-invite.js";
 import { sampleData, sampleInviteData } from "../lib/ui/demo";
 import type { Model } from "../lib/ui/model";
 import { markFor } from "../lib/ui/tally";
@@ -16,6 +17,7 @@ import EmptyState from "./EmptyState";
 import GapCard from "./GapCard";
 import InviteEditor, { type InviteForm } from "./InviteEditor";
 import MinutesCard from "./MinutesCard";
+import { useMode } from "./ModeProvider";
 import OutlineCard, { type DisplayRow, type SwapOption } from "./OutlineCard";
 import OutlineStamps from "./OutlineStamps";
 import PencilSum from "./PencilSum";
@@ -41,20 +43,28 @@ const toForm = (invite: any): InviteForm => ({
 });
 
 export default function BuildScreen({ model }: { model: Model }) {
-  const [form, setForm] = useState<InviteForm>(toForm(sampleInviteData));
+  const { mode, data: accountData } = useMode();
+  const account = mode === "account" && accountData;
+  // Signed in, the invite and the data are the speaker's own; in demo mode, the sample invite and the sample plus this browser's saves.
+  const startInvite = account ? inviteFor(accountData) : sampleInviteData;
+  const [form, setForm] = useState<InviteForm>(toForm(startInvite));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [data, setData] = useState<any>(sampleData);
+  const [data, setData] = useState<any>(account ? accountData : sampleData);
   const [building, setBuilding] = useState(false);
   const [live, setLive] = useState("");
   const [tape, setTape] = useState<{ text: string; alert?: boolean } | null>(null);
   const [shown, setShown] = useState<Shown | null>(
     model.outline
-      ? { rows: model.outline.picks.map((p) => ({ segmentId: p.segmentId, title: p.title, minutes: p.minutes, why: p.why, mark: p.mark })), gaps: model.outline.gaps, source: "saved", trimmed: 0, minutes: model.invite.minutes, invite: sampleInviteData, fresh: false }
+      ? { rows: model.outline.picks.map((p) => ({ segmentId: p.segmentId, title: p.title, minutes: p.minutes, why: p.why, mark: p.mark })), gaps: model.outline.gaps, source: "saved", trimmed: 0, minutes: model.invite.minutes, invite: startInvite, fresh: false }
       : null,
   );
   const focusAfter = useRef<string | null>(null);
 
   useEffect(() => {
+    if (account) {
+      setData(accountData);
+      return;
+    }
     try {
       setData(loadMerged(sampleData, window.localStorage).data);
     } catch {

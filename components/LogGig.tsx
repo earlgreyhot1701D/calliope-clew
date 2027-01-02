@@ -9,6 +9,7 @@ import type { GigView } from "../lib/ui/model";
 import ConfirmDialog from "./ConfirmDialog";
 import LogGigRows from "./LogGigRows";
 import TallyPick from "./TallyPick";
+import { useMode } from "./ModeProvider";
 import Ticket from "./Ticket";
 const SAVE_ERRORS: Record<string, string> = {
   STORAGE: "This browser would not let us save. Nothing was changed.",
@@ -22,8 +23,10 @@ function versionLabel(data: any, talk: { id: string; title: string }): string {
   return numbers.length > 0 ? `${talk.title} (version ${Math.max(...numbers)})` : talk.title;
 }
 export default function LogGig() {
-  const [data, setData] = useState<any>(sampleData);
-  const [form, setForm] = useState<GigForm>(() => blankForm(sampleData));
+  const { mode, data: accountData } = useMode();
+  const start = mode === "account" && accountData ? accountData : sampleData;
+  const [data, setData] = useState<any>(start);
+  const [form, setForm] = useState<GigForm>(() => blankForm(start));
   const [today, setToday] = useState("");
   const [unknownOutline, setUnknownOutline] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -32,7 +35,8 @@ export default function LogGig() {
   const [done, setDone] = useState<Done | null>(null);
   useEffect(() => {
     try {
-      const merged = loadMerged(sampleData, window.localStorage).data;
+      // Signed in, the speaker's own data from the server; in demo mode, the sample plus this browser's saves.
+      const merged = mode === "account" && accountData ? accountData : loadMerged(sampleData, window.localStorage).data;
       setData(merged);
       setToday(todayIso());
       const id = new URLSearchParams(window.location.search).get("outline");

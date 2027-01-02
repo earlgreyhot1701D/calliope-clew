@@ -10,7 +10,7 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 ## Step 3: sign-in [R2, R3]
 - [x] T3.1 `lib/backend-browser.js`, `components/ModeProvider.tsx`, `SignInNote.tsx`, `AccountLinks.tsx`, `server/session.js`, `app/signin/page.tsx`; `Shell` footer and ribbon.
 ## Step 4: signed-in reads [R4]
-- [ ] T4.1 `server/speaker-client.js`, `server/own-data.js`, `lib/starter-invite.js`; dynamic pages in account mode; `tests/own-data.test.mjs`. Red once.
+- [x] T4.1 `server/speaker-client.js`, `server/own-data.js`, `lib/starter-invite.js`; dynamic pages in account mode; `tests/own-data.test.mjs`. Red once.
 ## Step 5: signed-in saves [R5]
 - [ ] T5.1 `server/id-map.js`, `save-talk.js`, `save-memory.js`, the four save routes, `lib/save-client.js`; account-mode dialogs; `tests/save-routes.test.mjs`. Red once.
 ## Step 6: server pick candidates [R6]

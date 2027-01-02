@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { loadMerged } from "../lib/demo-store.js";
 import { whatChanged } from "../lib/version-match.js";
 import { sampleData } from "../lib/ui/demo";
+import { useMode } from "./ModeProvider";
 
 type Seg = { id: string; title: string; text: string; retired: boolean };
 type Run = { op: "keep" | "add" | "del"; text: string };
@@ -34,18 +35,20 @@ export default function WhatChanged({ talkId, initial }: { talkId: string; initi
   const [result, setResult] = useState<Changes | null>(initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [looked, setLooked] = useState(false);
+  const { mode, data } = useMode();
   useEffect(() => {
+    // Signed in, the speaker's own data comes from the server; in demo mode, the sample plus this browser's saves.
     try {
       const params = new URLSearchParams(window.location.search);
       const to = Number(params.get("to"));
-      const merged = loadMerged(sampleData, window.localStorage);
-      setResult(whatChanged(merged.data, talkId, Number.isInteger(to) && to > 0 ? to : undefined) as Changes);
+      const base = mode === "account" ? data : loadMerged(sampleData, window.localStorage).data;
+      if (base) setResult(whatChanged(base, talkId, Number.isInteger(to) && to > 0 ? to : undefined) as Changes);
       setSelected(params.get("segment"));
     } catch {
       // Keep what the server drew.
     }
     setLooked(true);
-  }, [talkId]);
+  }, [talkId, mode, data]);
 
   let body;
   if (!result) {

@@ -13,6 +13,7 @@ import { sampleData } from "../lib/ui/demo";
 import AddRail from "./AddRail";
 import BackfillRows from "./BackfillRows";
 import ConfirmDialog from "./ConfirmDialog";
+import { useMode } from "./ModeProvider";
 import PencilSum from "./PencilSum";
 import ProposedRow, { type Par } from "./ProposedRow";
 
@@ -47,7 +48,14 @@ export default function AddTalkScreen() {
   const [added, setAdded] = useState(false);
   const runId = useRef(0);
 
+  const { mode, data: accountData } = useMode();
   const refreshKnown = useCallback(() => {
+    // Signed in, versions are numbered against the speaker's own talks, and nothing is read from this browser.
+    if (mode === "account" && accountData) {
+      setKnown(accountData);
+      setAdded(false);
+      return;
+    }
     try {
       const merged = loadMerged(sampleData, window.localStorage);
       setKnown(merged.data);
@@ -55,7 +63,7 @@ export default function AddTalkScreen() {
     } catch {
       setKnown(sampleData);
     }
-  }, []);
+  }, [mode, accountData]);
   useEffect(refreshKnown, [refreshKnown]);
 
   // Pasted text is read 300 ms after the last keystroke.
