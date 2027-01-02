@@ -255,9 +255,20 @@ async function main() {
       await clickSel('form.note .stamp');
       await waitFor(async () => (await text()).includes(`Signed in as ${who.name}`), `${who.tag} signed in`, 60);
     }
+    // The page must be loaded and its buttons wired before Sign out is pressed; press again if the first press came too early.
     async function signOut() {
-      await click('Sign out');
-      await waitFor(async () => (await text()).includes('Demo mode, sample speaker'), 'signed out', 40);
+      await run("document.readyState === 'complete' || new Promise((r) => addEventListener('load', r, { once: true }))");
+      for (let tries = 0; tries < 3; tries++) {
+        await sleep(1500);
+        await click('Sign out');
+        try {
+          await waitFor(async () => (await text()).includes('Demo mode, sample speaker'), 'signed out', 16);
+          return;
+        } catch {
+          // try the click again
+        }
+      }
+      throw new Error('timed out waiting for signed out');
     }
     const pickBodies = [];
     client.on(async (m) => {
