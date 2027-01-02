@@ -273,6 +273,7 @@ async function main() {
       await clickSel('[aria-label="Rating for Three questions before any new tool"] button:nth-child(2)');
       await clickSel('[aria-label="Rating for Three questions before any new tool"] button:nth-child(2)');
       check('a star marks a segment used, and the same star again clears the rating', (await text()).includes('Used, 5 of 5') && (await text()).includes('Used, no rating'));
+      check('unused rows carry no Not used text, only a dimmed row', (await run('[...document.querySelectorAll(".rowx small")].some((e) => e.textContent.includes("Not used"))')) === false && (await run('document.querySelectorAll(".unused").length')) > 0);
       const before = posts();
       await clickSel('.stamp');
       await sleep(300);
@@ -462,7 +463,45 @@ async function main() {
       await click('Add a source');
       check('the source form fields are labelled and 44px', (await run('[...document.querySelectorAll(".reverse input")].every((e) => e.labels.length > 0 && e.getBoundingClientRect().height >= 44)')) === true);
     }
-    if (want('mem-live')) {
+    if (want('mem-tab')) {
+      console.log('--- mem-tab: a real keyboard pass over Log a gig');
+      await go('/memory/log');
+      await run('localStorage.clear()');
+      await go('/memory/log');
+      const press = async (key, code, vk) => {
+        await page('Input.dispatchKeyEvent', { type: key === 'Enter' ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, ...(key === 'Enter' ? { text: '\r' } : {}) });
+        await page('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk });
+        await sleep(60);
+      };
+      const focused = () => run('(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { tag: e.tagName, label: (e.labels && e.labels[0] ? e.labels[0].querySelector("span")?.textContent : "") || e.getAttribute("aria-label") || e.querySelector("[aria-label]")?.getAttribute("aria-label") || e.textContent.trim().slice(0, 30), outline: cs.outlineStyle + " " + cs.outlineWidth, inMain: Boolean(e.closest("main")) }; })()');
+      await run('document.activeElement.blur(); true');
+      const seen = [];
+      for (let i = 0; i < 40; i += 1) {
+        await press('Tab', 'Tab', 9);
+        seen.push(await focused());
+      }
+      const fields = seen.filter((e, i) => i === 0 || e.label !== seen[i - 1].label).filter((e) => e.inMain && ['Venue', 'Date', 'Minutes', 'Audience', 'Talk and version', 'One line you want to remember'].includes(e.label)).map((e) => e.label);
+      check('Tab reaches the fields in reading order', fields.join('|') === 'Venue|Date|Minutes|Audience|Talk and version|One line you want to remember', fields.join('|'));
+      const ring = seen.filter((e) => e.inMain);
+      check('every focused control in the form shows a visible ring of 3px or more', ring.length > 10 && ring.every((e) => e.outline.startsWith('solid') && parseFloat(e.outline.split(' ')[1]) >= 3), JSON.stringify(ring.filter((e) => !e.outline.startsWith('solid')).slice(0, 2)));
+      check('the whole-gig rating buttons are in the tab order with names like 3 of 5', seen.some((e) => e.label === '3 of 5'));
+      await run('document.querySelector(".stamp").focus(); true');
+      await press('Enter', 'Enter', 13);
+      await fillField('Venue', 'Keyboard Hall');
+      await run('document.querySelector(".stamp").focus(); true');
+      await press('Enter', 'Enter', 13);
+      check('Enter on Pin it shows errors, then focus moves to the first field with an error', (await run('document.activeElement.id')) === 'gig-date');
+      await fillField('Date', '2026-12-11');
+      await run('document.querySelector(".stamp").focus(); true');
+      await press('Enter', 'Enter', 13);
+      await sleep(300);
+      check('the confirm dialog takes focus inside itself', (await dialogOpen()) && (await run('Boolean(document.activeElement.closest("dialog"))')) === true);
+      await press('Escape', 'Escape', 27);
+      await sleep(200);
+      check('Escape closes it and nothing was saved', !(await dialogOpen()) && (await store()) === null);
+      check('the page has a reduced-motion rule', (await run('[...document.styleSheets].some((sh) => { try { return [...sh.cssRules].some((r) => r.media && r.media.mediaText.includes("prefers-reduced-motion")); } catch { return false; } })')) === true);
+    }
+    if (want('mem-live') && (live || !all)) {
       console.log('--- mem-live: one real call with version three and a logged gig in the data');
       if (!live) fail('mem-live needs --live');
       await go('/');

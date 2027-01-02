@@ -22,5 +22,5 @@ Order follows `design.md` section 14 (Shara approved the order: the contract fie
 - [x] T7.2 The Memory Date filter on stored dates.
 ## Step 8: driver, screenshots, PR, close [R14, R15]
 - [x] T8.1 `scripts/drive-memory.mjs`; live checks; screenshots in `screenshots/block-6/`, each opened and compared.
-- [ ] T8.2 Push, open the draft PR, CI green.
+- [x] T8.2 Push, open the draft PR, CI green.
 - [ ] T8.3 Keyboard and a11y pass; reviewer agent; checklist ticks; notes; costs; mark the PR ready.

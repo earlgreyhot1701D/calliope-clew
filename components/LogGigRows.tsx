@@ -8,8 +8,8 @@ type Props = {
   onStar: (segmentId: string, n: number) => void;
   onUsed: (segmentId: string, used: boolean) => void;
 };
-function statusOf(mark: { rating: number | null } | undefined): string {
-  if (!mark) return "Not used";
+function statusOf(mark: { rating: number | null } | undefined): string | null {
+  if (!mark) return null;
   return mark.rating === null ? "Used, no rating" : `Used, ${mark.rating} of 5`;
 }
 export default function LogGigRows({ segments, otherPicks, form, onStar, onUsed }: Props) {
@@ -20,10 +20,10 @@ export default function LogGigRows({ segments, otherPicks, form, onStar, onUsed 
       {segments.map((s) => {
         const mark = form.used[s.id];
         return (
-          <div className="rowx entry" key={s.id}>
+          <div className={mark ? "rowx entry" : "rowx entry unused"} key={s.id}>
             <span>
               {s.title}
-              <small className="muted"> {statusOf(mark)}</small>
+              {mark ? <small className="muted"> {statusOf(mark)}</small> : null}
             </span>
             <TallyPick label={`Rating for ${s.title}`} value={mark ? mark.rating : null} onPick={(n) => onStar(s.id, n)} />
             <button type="button" className="linkish" onClick={() => onUsed(s.id, !mark)}>

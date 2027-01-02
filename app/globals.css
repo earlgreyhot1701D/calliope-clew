@@ -111,3 +111,5 @@ label.linkish:focus-within{outline:3px solid #006587;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.pin-in{animation:pin-in .35s ease both}}
 .stamp:disabled{opacity:.6;cursor:progress}
 @media(max-width:850px){.rowx{grid-template-columns:minmax(0,1fr)}}
+.unused>span{opacity:.75}
+input[type=date]:focus,input[type=date]:focus-within{outline:3px solid #006587;outline-offset:2px}
