@@ -63,10 +63,10 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Block 6 PR merged
 
 ## Phase 7: Demo mode, sign-in, export
-- [ ] Demo mode with no login
-- [ ] Sign-in, each speaker sees only their own data
-- [ ] Export my data
-- [ ] Rate limits and daily AI cap
+- [x] Demo mode with no login
+- [x] Sign-in, each speaker sees only their own data
+- [x] Export my data
+- [x] Rate limits and daily AI cap
 - [ ] 11-point pre-deploy checklist
 - [ ] Block 7 PR merged
 
