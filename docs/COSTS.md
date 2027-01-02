@@ -77,6 +77,7 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 |    | Block 6 M2 call 5 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 5 (no fit (ugly case 07), 20 min): model | 1053 | 29 | $0.000427 (ledger price) | $0.002623 (block 6 only) |
 |    | Block 6 M2 call 6 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 6 (injection in the notes, 10 min): model | 1047 | 67 | $0.000530 (ledger price) | $0.003153 (block 6 only) |
 
+|    | Block 6 M2 call 7 of 12, `global.amazon.nova-2-lite-v1:0`, live check through the running app (Build it with version 3 saved in the browser, two live segments of the talk): model, verified | 670 | 61 | $0.000389 (ledger price) | $0.003542 (block 6 only) |
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
 |---|---|---|---|
