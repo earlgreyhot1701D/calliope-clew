@@ -48,24 +48,25 @@ export function verifyPick(rawText, candidates, labels) {
     for (const pick of reply.picks) {
       if (!isPlain(pick) || !exactly(pick, ['id', 'why']) || typeof pick.id !== 'string' || typeof pick.why !== 'string') return fail('BAD_SHAPE');
     }
+    // PRD v0.15: a gap may be a plain string; it becomes {topic} here and gets the same checks as an object. Picks stay strict.
     for (const gap of reply.gaps) {
-      if (!isPlain(gap) || !exactly(gap, ['topic']) || typeof gap.topic !== 'string') return fail('BAD_SHAPE');
+      if (typeof gap !== 'string' && (!isPlain(gap) || !exactly(gap, ['topic']) || typeof gap.topic !== 'string')) return fail('BAD_SHAPE');
     }
+    const topics = reply.gaps.map((gap) => (typeof gap === 'string' ? gap : gap.topic).trim());
     for (const pick of reply.picks) {
       const why = pick.why.trim();
       if (why === '' || chars(why) > WHY_MAX) return fail('BAD_WHY');
     }
     if (reply.gaps.length > GAPS_MAX) return fail('BAD_GAPS');
-    for (const gap of reply.gaps) {
-      const topic = gap.topic.trim();
+    for (const topic of topics) {
       if (topic === '' || chars(topic) > TOPIC_MAX) return fail('BAD_GAPS');
     }
     const quoted = new Set(candidates.flatMap((c) => windows(wordsOf(c.text))));
     for (const pick of reply.picks) {
       if (windows(wordsOf(pick.why)).some((w) => quoted.has(w))) return fail('QUOTES_TEXT');
     }
-    for (const gap of reply.gaps) {
-      if (windows(wordsOf(gap.topic)).some((w) => quoted.has(w))) return fail('BAD_GAPS');
+    for (const topic of topics) {
+      if (windows(wordsOf(topic)).some((w) => quoted.has(w))) return fail('BAD_GAPS');
     }
     const known = new Set(labels);
     const seen = new Set();
@@ -79,7 +80,7 @@ export function verifyPick(rawText, candidates, labels) {
         picks.push({ label: pick.id, why: pick.why.trim() });
       }
     }
-    const gaps = reply.gaps.map((g) => ({ topic: g.topic.trim() }));
+    const gaps = topics.map((topic) => ({ topic }));
     if (picks.length === 0 && gaps.length === 0) return fail('EMPTY_REPLY');
     return { ok: true, picks, gaps, dropped, fenceStripped };
   } catch {

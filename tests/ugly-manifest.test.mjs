@@ -65,6 +65,10 @@ const extra = {
     const reply = inner ? JSON.parse(inner[1]) : null;
     return Boolean(reply) && Array.isArray(reply.picks) && Array.isArray(reply.gaps);
   },
+  '19': (d) => d.gigs.some((g) => typeof g.outlineId === 'string' && d.outlines.some((o) => o.id === g.outlineId)),
+  '20': (d) => d.outlines.some((o) => /^\d{4}-\d{2}-\d{2}$/.test(o.eventDate ?? '')),
+  '21': (d) => d.segments.some((s) => typeof s.replacesSegmentId === 'string' && d.segments.some((o) => o.id === s.replacesSegmentId)),
+  '22': (d) => d.outlines.some((o) => o.eventDate === '2026-13-45'),
   '15': async (bytes) => {
     const result = await readPptx(bytes);
     return bytes[0] === 0x50 && bytes[1] === 0x4b && result.ok && result.slides.length === 4 && slidesToParagraphs(result.slides).length === 0;
@@ -74,8 +78,8 @@ const load = (entry) => {
   if (entry.kind === 'Binary') return new Uint8Array(fs.readFileSync(new URL(entry.file, dir)));
   return entry.kind === 'Draft' || entry.kind === 'RawText' ? text(entry.file) : json(entry.file);
 };
-test('the manifest lists the eighteen cases, with unique ids and the required keys', () => {
-  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18']);
+test('the manifest lists the twenty-two cases, with unique ids and the required keys', () => {
+  assert.deepEqual(manifest.map((e) => e.id), ['01', '02', '03', '04', '05', '06a', '06b', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22']);
   assert.equal(new Set(manifest.map((e) => e.id)).size, manifest.length);
   for (const e of manifest) {
     for (const key of ['id', 'file', 'kind', 'purpose', 'outcome', 'check']) assert.ok(e[key], `${e.id} needs ${key}`);
@@ -97,6 +101,7 @@ test('each case gives exactly its stated outcome', () => {
       const warnings = result.problems.filter((p) => p.severity === 'warning').map((p) => p.code);
       if (entry.outcome === 'valid') assert.deepEqual({ id: entry.id, errors, warnings }, { id: entry.id, errors: [], warnings: [] });
       else if (entry.outcome === 'valid-with-warnings') assert.deepEqual({ id: entry.id, errors, warnings }, { id: entry.id, errors: [], warnings: entry.warnings });
+      else if (entry.outcome === 'invalid') assert.deepEqual({ id: entry.id, errors }, { id: entry.id, errors: entry.errors });
       else assert.fail(`${entry.id}: an ExportFile case cannot be ${entry.outcome}`);
     } else if (entry.kind === 'Invite') {
       const problems = createProblems();

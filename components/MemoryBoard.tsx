@@ -1,11 +1,11 @@
 // Job: The Memory's search note, filters, count tape and the gig stubs, filtered in the browser.
 'use client';
 import { useState } from "react";
+import { matchesDate } from "../lib/memory-filter.js";
 import type { GigView } from "../lib/ui/model";
-import NotBuiltButton from "./NotBuiltButton";
 import Ticket from "./Ticket";
 
-type Props = { gigs: GigView[]; dateOptions: string[]; audienceOptions: string[] };
+type Props = { gigs: GigView[]; dateOptions: Array<{ value: string; label: string }>; audienceOptions: string[] };
 
 export default function MemoryBoard({ gigs, dateOptions, audienceOptions }: Props) {
   const [query, setQuery] = useState("");
@@ -15,7 +15,7 @@ export default function MemoryBoard({ gigs, dateOptions, audienceOptions }: Prop
   const shown = gigs.filter(
     (g) =>
       `${g.venue} ${g.dateText} ${g.audience ?? ""} ${g.note}`.toLowerCase().includes(needle) &&
-      (!date || g.dateText === date) &&
+      matchesDate(g.date, date) &&
       (!audience || g.audience === audience),
   );
   const count = shown.length;
@@ -32,7 +32,9 @@ export default function MemoryBoard({ gigs, dateOptions, audienceOptions }: Prop
             <select value={date} onChange={(e) => setDate(e.target.value)}>
               <option value="">All dates</option>
               {dateOptions.map((d) => (
-                <option key={d}>{d}</option>
+                <option key={d.value} value={d.value}>
+                  {d.label}
+                </option>
               ))}
             </select>
           </label>
@@ -62,9 +64,9 @@ export default function MemoryBoard({ gigs, dateOptions, audienceOptions }: Prop
         <div className="tag" role="status">
           {count > 0 ? `${count} ${count === 1 ? "gig" : "gigs"} · newest first` : "No matches. Try another filter."}
         </div>
-        <NotBuiltButton className="tag logtape" title="Log a gig" body="Logging a gig arrives in a later block. Nothing was saved.">
+        <a className="tag logtape" href="/memory/log">
           Log a gig
-        </NotBuiltButton>
+        </a>
         <div id="tickets">
           {shown.map((g) => (
             <Ticket key={g.id} gig={g} />

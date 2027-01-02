@@ -136,3 +136,55 @@ test('a speaker with talks but no saved outline for the invite, a failed read an
   assert.ok(html('EmptyState', { kind: 'error' }).includes('could not be read'));
   assert.ok(html('EmptyState', { kind: 'not-found' }).includes('not on the board'));
 });
+test('Log a gig draws the blank form from the mockup, with tally buttons and a pressed-free rating', () => {
+  const page = html('LogGig', {});
+  for (const text of ['Log a gig', 'Venue', 'Date', 'Minutes', 'Audience', 'Talk and version', 'How did it land?', 'One line you want to remember', 'Each segment (optional)', 'Pin it to the memory', 'Logged gigs pin to the string in The Memory, newest first.', 'Try It Small First (version 2)']) {
+    assert.ok(page.includes(text), `Log a gig has "${text}"`);
+  }
+  assert.equal(count(page, 'aria-pressed="true"'), 0);
+  assert.ok(page.includes('aria-label="5 of 5"') && page.includes('aria-label="Rating for the whole gig"'));
+  assert.ok(!page.includes('/5'));
+});
+test('the Memory links to Log a gig instead of the not-built panel', () => {
+  const page = html('MemoryScreen', { model });
+  assert.ok(page.includes('href="/memory/log"'));
+});
+test('the back card shows a source title, links only https, and shows the earlier wording', () => {
+  const dana = read('demo/dana-okafor.json');
+  const target = dana.segments.find((s) => s.id === 'seg-001');
+  const other = dana.segments.find((s) => s.id === 'seg-002');
+  const newer = { ...other, id: 'seg-n-new', replacesSegmentId: 'seg-001', title: 'The printer, again' };
+  const data = {
+    ...dana,
+    segments: [...dana.segments, newer],
+    sources: [...dana.sources, { id: 'src-x', segmentId: 'seg-n-new', title: 'Field guide', citation: 'See https://example.org/a and http://example.org/b.', checkedOn: '2026-12-01' }],
+  };
+  const result = buildModel(data, invite);
+  assert.equal(result.ok, true);
+  const segment = result.model.segments['seg-n-new'];
+  assert.ok(segment.earlier && segment.earlier.title === target.title);
+  const page = html('UsageCard', { segment, onChanged: () => {} });
+  assert.ok(page.includes('<strong>Field guide</strong>'));
+  assert.equal(count(page, 'href="https://example.org/a"'), 1);
+  assert.equal(count(page, 'http://example.org/b'), 1);
+  assert.equal(count(page, 'href="http://'), 0);
+  assert.ok(page.includes('rel="noopener noreferrer"'));
+  assert.ok(page.includes('Earlier wording:'));
+  assert.ok(page.includes('Add a source'));
+});
+test('the Date filter options carry the stored date, and the year shows only when two years share a day', () => {
+  const page = html('MemoryScreen', { model });
+  for (const g of model.gigs) assert.ok(page.includes(`value="${g.date}"`), `option for ${g.date}`);
+  const gig = (id, date) => ({ ...model.gigs[0], id, date, dateText: date });
+  const { dateOptions } = load(join(out, 'lib', 'memory-filter.js'));
+  const twoYears = { ...model, gigs: [gig('a', '2026-11-12'), gig('b', '2025-11-12')], dateOptions: dateOptions(['2026-11-12', '2025-11-12']) };
+  const clash = html('MemoryScreen', { model: twoYears });
+  assert.ok(clash.includes('>Nov 12 2026<') && clash.includes('>Nov 12 2025<'));
+});
+test('an outline card shows a Swap button that starts closed, and none without the swap control', () => {
+  const row = { segmentId: 'seg-001', title: 'The printer', minutes: 5, why: 'Why.', mark: 4 };
+  const base = { index: 0, count: 2, onUp() {}, onDown() {}, onRemove() {} };
+  const withSwap = html('OutlineCard', { row, number: 1, controls: { ...base, onSwap() {}, swapOptions: [] } });
+  assert.ok(withSwap.includes('>Swap<') && withSwap.includes('aria-expanded="false"'));
+  assert.ok(!html('OutlineCard', { row, number: 1, controls: base }).includes('>Swap<'));
+});

@@ -701,7 +701,8 @@
         }
       ],
       "totalMinutes": 23,
-      "createdAt": "2026-11-30T18:00:00Z"
+      "createdAt": "2026-11-30T18:00:00Z",
+      "eventDate": "2026-12-05"
     }
   ]
 }

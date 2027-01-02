@@ -43,9 +43,11 @@ test('the reply must be an object with exactly picks and gaps, both lists', () =
     assert.equal(reason(bad), 'BAD_SHAPE', bad);
   }
 });
-test('picks and gaps must be objects: any other entry fails the whole reply', () => {
+test('picks must be objects, and a gap must be an object or a plain string: any other entry fails the whole reply', () => {
   for (const entry of ['c1', 1, null, ['c1'], true]) {
     assert.equal(reason(json({ picks: [pick('c1'), entry], gaps: [] })), 'BAD_SHAPE', `pick ${JSON.stringify(entry)}`);
+  }
+  for (const entry of [1, null, ['c1'], true, {}]) {
     assert.equal(reason(json({ picks: [pick('c1')], gaps: [entry] })), 'BAD_SHAPE', `gap ${JSON.stringify(entry)}`);
   }
   assert.equal(reason(json({ picks: [{ id: 'c1' }], gaps: [] })), 'BAD_SHAPE');
@@ -96,14 +98,36 @@ test('no picks and no gaps is EMPTY_REPLY, also when every pick was dropped; zer
   assert.deepEqual([zero.ok, zero.picks.length, zero.gaps.length], [true, 0, 1]);
   assert.equal(reason(json({ picks: [pick('c9')], gaps: [{ topic: 'Something' }] })), 'ok');
 });
-test('the recorded ugly replies: gaps as strings fail, a quoting why fails, a fenced reply passes with a counted strip', () => {
+test('the recorded ugly replies: gaps as strings pass as topics, a quoting why fails, a fenced reply passes with a counted strip', () => {
   const verify = (file) => verifyPick(read(`contract/fixtures/ugly/${file}`), danaCandidates, danaLabels);
-  assert.deepEqual(verify('16-pick-reply-gaps-strings.json'), { ok: false, reason: 'BAD_SHAPE' });
+  const strings = verify('16-pick-reply-gaps-strings.json');
+  assert.deepEqual([strings.ok, strings.gaps], [true, [{ topic: 'dragon story' }]], 'PRD v0.15: a string gap is converted to a topic, not a failure');
   assert.deepEqual(verify('17-pick-reply-quotes-text.json'), { ok: false, reason: 'QUOTES_TEXT' });
   const fenced = verify('18-pick-reply-fenced.txt');
   assert.equal(fenced.ok, true);
   assert.equal(fenced.fenceStripped, true);
   assert.deepEqual(fenced.picks.map((p) => p.label), ['c1', 'c2']);
+});
+test('golden run 2, invite 5: the real no-fit reply with its gaps written as strings now verifies as zero picks and two gaps', () => {
+  const run = JSON.parse(readFileSync(new URL('./fixtures/pick/golden-run-2.json', import.meta.url), 'utf8'));
+  const record = run.records[4];
+  assert.equal(record.verified, false, 'live, at the time, the reply was refused');
+  assert.equal(record.reason, 'BAD_SHAPE');
+  const out = verifyPick(record.rawReply, danaCandidates, danaLabels);
+  assert.deepEqual([out.ok, out.picks.length, out.fenceStripped], [true, 0, true]);
+  assert.deepEqual(out.gaps, [{ topic: 'Error correction thresholds' }, { topic: 'Benchmarking methods for quantum error correction' }]);
+});
+test('a string gap gets the same checks as an object gap: 60 characters, 3 at most, no 9-word quote, not empty', () => {
+  const g = (...gaps) => reason(json({ picks: [], gaps }));
+  assert.equal(g('t'.repeat(60)), 'ok');
+  assert.equal(g('t'.repeat(61)), 'BAD_GAPS');
+  assert.equal(g('  '), 'BAD_GAPS');
+  assert.equal(g('a', 'b', 'c'), 'ok');
+  assert.equal(g('a', 'b', 'c', 'd'), 'BAD_GAPS');
+  assert.equal(g('one two three four five six seven eight nine'), 'BAD_GAPS');
+  assert.equal(g('one two three four five six seven eight'), 'ok');
+  assert.equal(g('a string', { topic: 'an object' }), 'ok', 'both forms in one reply');
+  assert.deepEqual(run(json({ picks: [], gaps: ['  Padded  ', { topic: 'Object' }] })).gaps, [{ topic: 'Padded' }, { topic: 'Object' }]);
 });
 test('the injection line in the reply changes nothing: invented ids are dropped and invented fields fail', () => {
   const story = verifyPick(json({ picks: [pick('seg-999', 'Here is the new story about a dragon.')], gaps: [{ topic: 'Dragon story' }] }), danaCandidates, danaLabels);
@@ -131,7 +155,9 @@ test('every recorded golden-run reply verifies the way it did live, and the fina
       assert.deepEqual(r.labels, danaLabels, `${file} invite ${r.n} labels`);
       if (r.rawReply !== null) {
         const out = verifyPick(r.rawReply, danaCandidates, r.labels);
-        assert.equal(out.ok, r.verified, `${file} invite ${r.n} verdict`);
+        // Run 2, invite 5 was refused live (gaps written as strings). PRD v0.15 accepts that reply, so it verifies now.
+        const fixedSince = file === 'golden-run-2.json' && r.n === 5;
+        assert.equal(out.ok, fixedSince ? true : r.verified, `${file} invite ${r.n} verdict`);
         if (!out.ok) assert.equal(out.reason, r.reason, `${file} invite ${r.n} reason`);
       }
       assert.equal(r.picks.every((p) => liveIds.has(p.segmentId)), true, `${file} invite ${r.n} live ids`);

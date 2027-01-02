@@ -14,7 +14,7 @@ Scope (PRD G2 MUST 4, 5, 6 Swap, 10, 19, 20; G11 row 6), built on the approved m
 - **Swap (MUST 6):** a "Swap" pencil link on each Build card, replacing a pick with another live candidate that fits the remaining time.
 - **Fixes carried in:** the Memory date filter collision (match on the stored date, not the "Nov 12" text); the demo store keeps everything new in the same one browser key.
 
-File allowlist: `.kiro/specs/6-memory/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (invented content only), `contract/gig.js`, `contract/segment.js` and `contract/outline.js` with their tests (only what PRD G4 and MUST 19 and 20 name), one or two NEW migration files (never edit an old one), `contract/fixtures/ugly/**` (new cases only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-6/**`, git metadata.
+File allowlist: `.kiro/specs/6-memory/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (invented content only), `contract/gig.js`, `contract/segment.js`, `contract/outline.js` and `contract/fields.js` with their tests and guard tests (only what PRD G4 and MUST 19 and 20 name), one or two NEW migration files (never edit an old one), `contract/fixtures/ugly/**` (new cases only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-6/**`, git metadata.
 
 Read only: `design/**`, existing `migrations/**` files, other `contract/*.js`, `package.json` dependencies (no new dependency).
 

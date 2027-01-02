@@ -7,6 +7,7 @@ import { checkInvite } from "../lib/invite-form.js";
 import { totalOf } from "../lib/fit.js";
 import { moveRow, removeRow } from "../lib/outline-rows.js";
 import { buildOutline } from "../lib/pick-client.js";
+import { swapOptions, swapRow } from "../lib/swap.js";
 import { ERROR_TAPE, EMPTY_LINE, FALLBACK_TAPE, REUSED_TAPE, ZERO_FIT_LINE, reasonOf, trimmedTape } from "../lib/ui/pick-copy";
 import { sampleData, sampleInviteData } from "../lib/ui/demo";
 import type { Model } from "../lib/ui/model";
@@ -15,7 +16,7 @@ import EmptyState from "./EmptyState";
 import GapCard from "./GapCard";
 import InviteEditor, { type InviteForm } from "./InviteEditor";
 import MinutesCard from "./MinutesCard";
-import OutlineCard, { type DisplayRow } from "./OutlineCard";
+import OutlineCard, { type DisplayRow, type SwapOption } from "./OutlineCard";
 import OutlineStamps from "./OutlineStamps";
 import PencilSum from "./PencilSum";
 
@@ -127,6 +128,19 @@ export default function BuildScreen({ model }: { model: Model }) {
     change(next, `Removed. ${next.length} cards, ${totalOf(next)} min.`, after ? `${after.segmentId}-remove` : null);
   };
 
+  const candidatesNow = () => {
+    const found = buildCandidates(data, { onlyTalkId: shown?.invite?.onlyTalkId });
+    return found.ok ? found.candidates : [];
+  };
+  const swapped = (i: number, id: string) => {
+    if (!shown) return;
+    const pool = candidatesNow();
+    const candidate = pool.find((c) => c.id === id);
+    if (!candidate) return;
+    const old = shown.rows[i].title;
+    const next: DisplayRow[] = swapRow(shown.rows, i, candidate).map((r, at) => (at === i ? { segmentId: r.segmentId, title: r.title, minutes: r.minutes, why: r.why, mark: markFor(candidate.average) } : shown.rows[at]));
+    change(next, `Swapped ${old} for ${candidate.title}.`, `${candidate.id}-swap`);
+  };
   if (model.talkCount === 0) {
     return (
       <main>
@@ -140,6 +154,8 @@ export default function BuildScreen({ model }: { model: Model }) {
   }
   const rows = shown?.rows ?? [];
   const sum = rows.map((r) => r.minutes);
+  const savedPicks = model.outline?.picks.map((p) => p.segmentId).join(",");
+  const savedId = shown?.source === "saved" && model.outline && savedPicks === rows.map((r) => r.segmentId).join(",") ? model.outline.id : null;
   const zeroLine = !shown || rows.length > 0 ? null : shown.source === "empty" ? EMPTY_LINE : shown.source === "emptied" ? "You removed every card. Press Build it to build again." : ZERO_FIT_LINE;
   return (
     <main>
@@ -170,14 +186,14 @@ export default function BuildScreen({ model }: { model: Model }) {
             row={row}
             number={i + 1}
             delay={shown?.fresh ? i * 80 : undefined}
-            controls={{ index: i, count: rows.length, onUp: () => move(i, -1), onDown: () => move(i, 1), onRemove: () => remove(i) }}
+            controls={{ index: i, count: rows.length, onUp: () => move(i, -1), onDown: () => move(i, 1), onRemove: () => remove(i), onSwap: (id: string) => swapped(i, id), swapOptions: swapOptions({ candidates: candidatesNow(), rows, index: i, minutes: shown?.minutes ?? 0 }) as SwapOption[] }}
           />
         ))}
         {!shown ? <EmptyState kind="no-outline" /> : null}
         {shown && (rows.length > 0 || shown.gaps.length > 0) ? (
           <div id="actions">
             {rows.length > 0 ? <PencilSum minutes={sum} /> : null}
-            <OutlineStamps rows={rows} gaps={shown.gaps} invite={shown.invite} data={data} onAnnounce={setLive} />
+            <OutlineStamps key={rows.map((r) => r.segmentId).join(",")} rows={rows} gaps={shown.gaps} invite={shown.invite} data={data} savedOutlineId={savedId} onAnnounce={setLive} />
           </div>
         ) : null}
       </section>

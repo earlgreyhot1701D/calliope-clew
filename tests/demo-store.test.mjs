@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { combine } from '../lib/ingest/combine.js';
 import { readDraft } from '../lib/ingest/draft.js';
-import { STORE_KEY, clearAdditions, emptyAdditions, loadAdditions, loadMerged, mergeAdditions, newId, saveOutline, saveProposal, versionFor } from '../lib/demo-store.js';
+import { STORE_KEY, clearAdditions, dismissNudge, emptyAdditions, hasAdditions, loadAdditions, loadMerged, mergeAdditions, newId, saveGig, saveOutline, saveProposal, saveSource, todayIso, versionFor } from '../lib/demo-store.js';
 import { CACHE_KEY } from '../lib/pick-cache.js';
 import { blankRow, checkRow, gigsFromRows, realDate } from '../lib/backfill.js';
 import { byIdMap, draftsFromGroups } from '../lib/segments.js';
@@ -236,4 +236,109 @@ test('a full storage fails an outline save with STORAGE and keeps nothing half w
   };
   assert.deepEqual(saveOutline({ storage, fixture, ...outlineInput() }), { ok: false, code: 'STORAGE' });
   assert.equal(storage.data.size, 0);
+});
+// Block 6: gigs, sources, dismissed nudges, the Pacific date and the replaces link.
+const sampleSegment = (id) => fixture.segments.find((s) => s.id === id);
+const blocks = (text) => text.split('\n\n');
+const versionThree = (over = {}) => {
+  const versionId = 'ver-n00000099';
+  const oneText = blocks(sampleSegment('seg-001').text);
+  const eightText = blocks(sampleSegment('seg-008').text);
+  const draft = readDraft([...oneText, ...eightText.map((t, i) => (i === 0 ? `${t} Now with a twist.` : t))].join('\n\n') + '\n');
+  const merged = combine({ draft: draft.paragraphs, deck: null, versionId });
+  const drafts = draftsFromGroups(
+    [
+      { title: sampleSegment('seg-001').title, paragraphIds: merged.paragraphs.slice(0, oneText.length).map((p) => p.id) },
+      { title: sampleSegment('seg-008').title, paragraphIds: merged.paragraphs.slice(oneText.length).map((p) => p.id) },
+    ],
+    merged.paragraphs,
+  );
+  return { versionId, sourceKind: merged.sourceKind, sourceText: merged.sourceText, paragraphs: merged.paragraphs, drafts, ...over };
+};
+test('saving a second version links each matched segment to the one it replaces, retired ones included', () => {
+  const storage = fakeStorage();
+  assert.equal(save(storage, versionThree()).ok, true);
+  const stored = JSON.parse(storage.data.get(STORE_KEY));
+  assert.deepEqual(stored.segments.map((s) => s.replacesSegmentId), ['seg-001', 'seg-008']);
+  assert.equal(stored.segments[0].text, sampleSegment('seg-001').text);
+});
+test('a brand new talk replaces nothing', () => {
+  const storage = fakeStorage();
+  assert.equal(save(storage, { title: 'Nothing Like It' }).ok, true);
+  assert.equal(JSON.parse(storage.data.get(STORE_KEY)).segments.every((s) => !('replacesSegmentId' in s)), true);
+});
+test('unchanged wording keeps its ratings in Build, and changed wording starts fresh', async () => {
+  const { buildCandidates } = await import('../lib/candidates.js');
+  const storage = fakeStorage();
+  save(storage, versionThree());
+  const merged = loadMerged(fixture, storage).data;
+  const before = buildCandidates(fixture).candidates.find((c) => c.id === 'seg-001');
+  const after = buildCandidates(merged, { onlyTalkId: 'talk-001' }).candidates;
+  const carried = after.find((c) => c.title === before.title);
+  assert.equal(carried.id === 'seg-001', false);
+  assert.deepEqual([carried.average, carried.gigs], [before.average, before.gigs]);
+  assert.equal(before.gigs > 0, true);
+  const changed = after.find((c) => c.title === sampleSegment('seg-008').title);
+  assert.deepEqual([changed.average, changed.gigs], [null, 0]);
+});
+const gigFor = (over = {}) => ({ talkId: 'talk-001', versionId: 'ver-001-2', venue: 'Riverside', date: '2027-01-02', minutes: null, audience: null, rating: 4, note: '', ...over });
+test('saveGig writes once, sends nothing, and the gig and its ratings show up merged', () => {
+  const storage = fakeStorage();
+  const result = saveGig({ storage, fixture, gig: gigFor({ outlineId: 'out-001' }), ratings: [{ segmentId: 'seg-001', rating: 5 }, { segmentId: 'seg-002', rating: null }], random });
+  assert.equal(result.ok, true);
+  assert.deepEqual(storage.log, [['set', STORE_KEY]]);
+  const merged = loadMerged(fixture, storage).data;
+  const gig = merged.gigs.find((g) => g.id === result.gigId);
+  assert.equal(gig.outlineId, 'out-001');
+  assert.deepEqual(merged.segmentRatings.filter((r) => r.gigId === result.gigId).map((r) => [r.segmentId, r.rating]), [['seg-001', 5], ['seg-002', null]]);
+});
+test('saveGig refuses an unknown outline, a segment from another talk, and unreadable storage; nothing is written', () => {
+  const storage = fakeStorage();
+  assert.equal(saveGig({ storage, fixture, gig: gigFor({ outlineId: 'out-nope' }), ratings: [], random }).code, 'UNKNOWN_OUTLINE');
+  const other = fixture.segments.find((s) => s.versionId === 'ver-002-1').id;
+  assert.equal(saveGig({ storage, fixture, gig: gigFor(), ratings: [{ segmentId: other, rating: 3 }], random }).code, 'INVALID');
+  assert.deepEqual(storage.log, []);
+  const bad = fakeStorage({ [STORE_KEY]: '{not json' });
+  assert.equal(saveGig({ storage: bad, fixture, gig: gigFor(), ratings: [], random }).code, 'UNREADABLE');
+});
+test('saveSource adds a trimmed source once and refuses an unknown segment or a bad field', () => {
+  const storage = fakeStorage();
+  const result = saveSource({ storage, fixture, segmentId: 'seg-001', title: '  Field guide  ', citation: ' https://example.org/a ', checkedOn: '2027-01-02', random });
+  assert.equal(result.ok, true);
+  const added = loadMerged(fixture, storage).data.sources.find((s) => s.id === result.sourceId);
+  assert.deepEqual([added.title, added.citation, added.checkedOn], ['Field guide', 'https://example.org/a', '2027-01-02']);
+  assert.equal(saveSource({ storage, fixture, segmentId: 'seg-nope', title: 'T', citation: 'c', checkedOn: '2027-01-02', random }).code, 'UNKNOWN_SEGMENT');
+  assert.equal(saveSource({ storage, fixture, segmentId: 'seg-001', title: 'x'.repeat(61), citation: 'c', checkedOn: '2027-01-02', random }).code, 'INVALID');
+  assert.equal(saveSource({ storage, fixture, segmentId: 'seg-001', title: 'T', citation: 'c', checkedOn: '2027-13-02', random }).code, 'INVALID');
+});
+test('dismissNudge keeps its own list, once, and never reaches the export', () => {
+  const storage = fakeStorage();
+  assert.equal(dismissNudge({ storage, fixture, outlineId: 'out-001' }).ok, true);
+  assert.equal(dismissNudge({ storage, fixture, outlineId: 'out-001' }).ok, true);
+  assert.deepEqual(loadAdditions(storage).additions.dismissed, ['out-001']);
+  assert.equal(Object.keys(mergeAdditions(fixture, loadAdditions(storage).additions)).includes('dismissed'), false);
+  assert.equal(loadMerged(fixture, storage).added, false);
+  assert.equal(hasAdditions(loadAdditions(storage).additions), true);
+  assert.equal(loadAdditions(fakeStorage({ [STORE_KEY]: JSON.stringify({ ...emptyAdditions(), dismissed: [1] }) })).ignored, true);
+});
+test('data saved before Block 6 loads with empty sources and dismissed lists', () => {
+  const { v, talks, versions, paragraphs, segments, gigs, segmentRatings } = emptyAdditions();
+  const old = fakeStorage({ [STORE_KEY]: JSON.stringify({ v, talks, versions, paragraphs, segments, gigs, segmentRatings }) });
+  const { additions, ignored } = loadAdditions(old);
+  assert.equal(ignored, false);
+  assert.deepEqual([additions.sources, additions.dismissed, additions.outlines], [[], [], []]);
+});
+test('todayIso gives the Pacific date, including just after midnight UTC', () => {
+  assert.equal(todayIso(() => new Date('2027-01-02T03:04:05Z')), '2027-01-01');
+  assert.equal(todayIso(() => new Date('2027-01-02T09:00:00Z')), '2027-01-02');
+  assert.equal(todayIso(() => new Date('2026-07-01T06:59:00Z')), '2026-06-30');
+});
+test('saveOutline stores an event date when given, and leaves it out when not', () => {
+  const a = fakeStorage();
+  assert.equal(saveOutline({ storage: a, fixture, ...outlineInput(), eventDate: '2027-02-03' }).ok, true);
+  assert.equal(JSON.parse(a.data.get(STORE_KEY)).outlines[0].eventDate, '2027-02-03');
+  const b = fakeStorage();
+  saveOutline({ storage: b, fixture, ...outlineInput() });
+  assert.equal('eventDate' in JSON.parse(b.data.get(STORE_KEY)).outlines[0], false);
+  assert.equal(saveOutline({ storage: fakeStorage(), fixture, ...outlineInput(), eventDate: '2027-13-45' }).code, 'INVALID');
 });

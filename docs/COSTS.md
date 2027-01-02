@@ -70,7 +70,14 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 |    | Block 5 M2 call 12 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 4 (half-day workshop, 120 min): model | 1037 | 96 | $0.000606 (ledger price) | $0.006483 (block 5 only) |
 |    | Block 5 M2 call 13 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 5 (no fit (ugly case 07), 20 min): fallback (BAD_SHAPE) | 1053 | 26 | $0.000419 (ledger price) | $0.006902 (block 5 only) |
 |    | Block 5 M2 call 14 of 30, `global.amazon.nova-2-lite-v1:0`, golden run 2 invite 6 (injection in the notes, 10 min): model | 1047 | 66 | $0.000527 (ledger price) | $0.007429 (block 5 only) |
+|    | Block 6 M2 call 1 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 1 (sample invite, 25 min): model | 1040 | 73 | $0.000544 (ledger price) | $0.000544 (block 6 only) |
+|    | Block 6 M2 call 2 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 2 (library volunteers, 15 min, evening): model | 1047 | 76 | $0.000555 (ledger price) | $0.001098 (block 6 only) |
+|    | Block 6 M2 call 3 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 3 (lightning round, 5 min): fallback (NOT_JSON) | 1038 | 55 | $0.000494 (ledger price) | $0.001592 (block 6 only) |
+|    | Block 6 M2 call 4 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 4 (half-day workshop, 120 min): model | 1037 | 95 | $0.000603 (ledger price) | $0.002196 (block 6 only) |
+|    | Block 6 M2 call 5 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 5 (no fit (ugly case 07), 20 min): model | 1053 | 29 | $0.000427 (ledger price) | $0.002623 (block 6 only) |
+|    | Block 6 M2 call 6 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 6 (injection in the notes, 10 min): model | 1047 | 67 | $0.000530 (ledger price) | $0.003153 (block 6 only) |
 
+|    | Block 6 M2 call 7 of 12, `global.amazon.nova-2-lite-v1:0`, live check through the running app (Build it with version 3 saved in the browser, two live segments of the talk): model, verified | 670 | 61 | $0.000389 (ledger price) | $0.003542 (block 6 only) |
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
 |---|---|---|---|

@@ -1,13 +1,15 @@
 // Job: Validate one saved Outline (invite, picks with a why, up to three gaps, total minutes) without throwing.
-import { checkInt, checkShape, checkString, checkTimestamp, isObject } from './check.js';
+import { checkDate, checkInt, checkShape, checkString, checkTimestamp, isObject } from './check.js';
 import { validateInvite } from './invite.js';
 import { LIMITS } from './limits.js';
 
-const FIELDS = ['id', 'invite', 'picks', 'gaps', 'totalMinutes', 'createdAt'];
+const FIELDS = ['id', 'invite', 'picks', 'gaps', 'totalMinutes', 'createdAt', 'eventDate'];
+// Block 6: the date of the event the outline was built for (absent or null when unknown).
+const OPTIONAL = ['eventDate'];
 
 /** @param {{ talkIds?: Set<string> }} [ctx] the invite is checked as a saved invite (a deleted talk is a warning) */
 export function validateOutline(value, problems, path = 'outline', ctx = {}) {
-  if (!checkShape(value, problems, path, FIELDS, FIELDS)) return;
+  if (!checkShape(value, problems, path, FIELDS, FIELDS.filter((f) => !OPTIONAL.includes(f)))) return;
   checkString(value.id, problems, `${path}.id`, { max: LIMITS.id });
   validateInvite(value.invite, problems, `${path}.invite`, { ...ctx, saved: true });
 
@@ -45,4 +47,5 @@ export function validateOutline(value, problems, path = 'outline', ctx = {}) {
 
   checkInt(value.totalMinutes, problems, `${path}.totalMinutes`, { min: 0 });
   checkTimestamp(value.createdAt, problems, `${path}.createdAt`);
+  if (value.eventDate !== undefined && value.eventDate !== null) checkDate(value.eventDate, problems, `${path}.eventDate`);
 }
