@@ -81,6 +81,12 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 1 2027 | Block 7 call 1 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: speaker B's signed-in Build it, candidates built on the server from B's rows (2 segments): model, verified, none of A's segments | 451 | 40 | $0.000259 (ledger price) | $0.000259 (block 7 only) |
 | Jan 1 2027 | Block 7 call 2 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: demo pick (sample speaker, 11 candidates) with a forged leftmost x-forwarded-for, the client IP check: model, verified | 1038 | 54 | $0.000491 (ledger price) | $0.000750 (block 7 only) |
 | Jan 1 2027 | Block 7 call 3 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: the same demo pick with a second forged value: model, verified (one counted fence strip) | 1038 | 62 | $0.000513 (ledger price) | $0.001263 (block 7 only) |
+| Jan 2 2027 | Block 8 call 1 of 8, `global.amazon.nova-2-lite-v1:0`, preview: demo pick from this machine (IP test baseline, first script run; its output was lost, the call happened): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.000506 (block 8 only) |
+| Jan 2 2027 | Block 8 call 2 of 8, `global.amazon.nova-2-lite-v1:0`, preview: demo pick from this machine (IP test baseline, rerun): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.001012 (block 8 only) |
+| Jan 2 2027 | Block 8 call 3 of 8, `global.amazon.nova-2-lite-v1:0`, preview: Shara's phone tap 1 (about 11:10 AM PT, Wi-Fi may have been on): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.001518 (block 8 only) |
+| Jan 2 2027 | Block 8 call 4 of 8, `global.amazon.nova-2-lite-v1:0`, preview: Shara's phone tap on mobile data with Minutes 20 (log 21:25:32 UTC, about 1:25 PM PT): model, verified | 1040 | 57 | $0.000500 (ledger price) | $0.002018 (block 8 only) |
+| Jan 2 2027 | Block 8 call 5 of 8, `global.amazon.nova-2-lite-v1:0`, preview: Shara's phone tap on mobile data with Minutes 30, after `CLIENT_IP_FROM_RIGHT=4` (log 21:57:05 UTC): model, verified (one code fence stripped) | 1040 | 61 | $0.000511 (ledger price) | $0.002529 (block 8 only) |
+Note (Jan 2 2027): Shara's second phone tap (about 11:35 AM PT, Wi-Fi off) made no model call: the browser's pick cache reused the reply for the same invite and segments, so it costs nothing and has no row.
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
 |---|---|---|---|

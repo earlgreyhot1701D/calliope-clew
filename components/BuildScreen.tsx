@@ -21,6 +21,7 @@ import { useMode } from "./ModeProvider";
 import OutlineCard, { type DisplayRow, type SwapOption } from "./OutlineCard";
 import OutlineStamps from "./OutlineStamps";
 import PencilSum from "./PencilSum";
+import StartHere from "./StartHere";
 
 type Shown = {
   rows: DisplayRow[];
@@ -170,6 +171,7 @@ export default function BuildScreen({ model }: { model: Model }) {
   return (
     <main>
       <h1 className="sr">Build a talk</h1>
+      <StartHere />
       <div className="sr" role="status" aria-live="polite">{live}</div>
       <aside id="side">
         <InviteEditor form={form} errors={errors} talks={talks} building={building} onChange={(field, value) => setForm({ ...form, [field]: value })} onBuild={build} />
@@ -178,6 +180,7 @@ export default function BuildScreen({ model }: { model: Model }) {
       </aside>
       <section id="builder">
         <h2 className="title-tape">Your outline</h2>
+        {mode === "demo" && shown?.source === "saved" ? <div className="tag" role="status">Sample outline for Dana. Press Build it to make your own.</div> : null}
         {building ? <div className="tag" role="status">Pinning your cards...</div> : null}
         {tape ? <div className={tape.alert ? "tag flag" : "tag"} role={tape.alert ? "alert" : "status"}>{tape.text}</div> : null}
         {shown && shown.source === "fallback" ? (

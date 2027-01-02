@@ -1,4 +1,4 @@
-// Job: Guard the signed-in pick: the candidates the browser sends are ignored, and the model sees only the speaker's own live segments.
+// Job: Guard the signed-in pick: the guard runs before any read, the browser's candidates are ignored, and the model sees only the speaker's own live segments.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -12,7 +12,7 @@ const headers = new Headers({ 'content-type': 'application/json', 'sec-fetch-sit
 const invite = { event: 'Library volunteers night', minutes: 15, audience: 'Library volunteers', timeOfDay: 'Evening', notes: '' };
 const forged = [{ id: 'seg-of-another-speaker', title: 'Not yours', minutes: 3, text: 'Someone else wrote this.', talkId: 'talk-x', average: 5, gigs: 9 }];
 const speaker = { id: dana.owner.id };
-const input = (body, over = {}) => accountPickInput({ method: 'POST', headers, rawBody: JSON.stringify(body), speaker, load: async () => ({ ok: true, data: dana }), ...over });
+const input = (body, over = {}) => accountPickInput({ method: 'POST', headers, rawBody: JSON.stringify(body), speaker, guard: async () => ({ ok: true }), load: async () => ({ ok: true, data: dana }), ...over });
 const live = buildCandidates(dana).candidates.map((c) => c.id);
 
 test('candidates sent by the browser are ignored; the server builds them from the speaker\'s rows', async () => {
@@ -43,4 +43,17 @@ test('no session, a failed load, no live segments, and a cross-site request make
   const empty = { ...dana, talks: [], versions: [], paragraphs: [], segments: [], gigs: [], segmentRatings: [], sources: [], outlines: [] };
   assert.equal((await input({ invite }, { load: async () => ({ ok: true, data: empty }) })).code, 'NONE');
   assert.equal((await input({ invite }, { headers: new Headers({ 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' }) })).code, 'BAD_ORIGIN');
+});
+test('the guard runs before the speaker\'s rows are read, and a refused call reads nothing', async () => {
+  let loads = 0;
+  const load = async () => (loads++, { ok: true, data: dana });
+  const refused = await input({ invite }, { guard: async () => ({ ok: false, reason: 'RATE', kind: 'session_hour' }), load });
+  assert.deepEqual(refused, { ok: false, guarded: { ok: false, reason: 'RATE', kind: 'session_hour' } });
+  assert.equal(loads, 0);
+  const order = [];
+  await input({ invite }, { guard: async () => (order.push('guard'), { ok: true }), load: async () => (order.push('load'), { ok: true, data: dana }) });
+  assert.deepEqual(order, ['guard', 'load']);
+  let guarded = 0;
+  assert.equal((await input({ invite }, { speaker: null, guard: async () => (guarded++, { ok: true }) })).code, 'NOT_SIGNED_IN');
+  assert.equal(guarded, 0);
 });

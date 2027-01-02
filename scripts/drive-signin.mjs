@@ -22,8 +22,9 @@ const MOCKS = {
   build: { file: join(root, 'design', 'studio-mockup', 'CalliopeClewStudio.html'), hash: '#build' },
 };
 const args = process.argv.slice(2);
-// Every call this driver makes is real: it runs against the deployed preview.
-const live = true;
+// Against the deployed preview. --csp fakes every /api/pick reply and skips the forged-IP picks, so a CSP pass costs no model call.
+const cspMode = args.includes('--csp');
+const live = !cspMode;
 const BASE = (args.find((a) => a.startsWith('--url='))?.slice('--url='.length) ?? '').replace(/\/$/, '');
 const scenarios = args.filter((a) => !a.startsWith('--'));
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -113,6 +114,15 @@ async function main() {
     const { sessionId } = await client.send('Target.attachToTarget', { targetId, flatten: true });
     const page = (method, params) => client.send(method, params, sessionId);
     await page('Page.enable');
+    await page('Runtime.enable');
+    await page('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('securitypolicyviolation', (e) => console.error('CSP-VIOLATION ' + e.violatedDirective + ' ' + (e.blockedURI || '').slice(0, 80)));" });
+    const cspViolations = [];
+    client.on((m) => {
+      if (m.sessionId === sessionId && m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+        const text = (m.params.args ?? []).map((a) => a.value ?? '').join(' ');
+        if (text.startsWith('CSP-VIOLATION')) cspViolations.push(text);
+      }
+    });
     await page('Network.enable');
     await page('DOM.enable');
     const requests = [];
@@ -245,9 +255,20 @@ async function main() {
       await clickSel('form.note .stamp');
       await waitFor(async () => (await text()).includes(`Signed in as ${who.name}`), `${who.tag} signed in`, 60);
     }
+    // The page must be loaded and its buttons wired before Sign out is pressed; press again if the first press came too early.
     async function signOut() {
-      await click('Sign out');
-      await waitFor(async () => (await text()).includes('Demo mode, sample speaker'), 'signed out', 40);
+      await run("document.readyState === 'complete' || new Promise((r) => addEventListener('load', r, { once: true }))");
+      for (let tries = 0; tries < 3; tries++) {
+        await sleep(1500);
+        await click('Sign out');
+        try {
+          await waitFor(async () => (await text()).includes('Demo mode, sample speaker'), 'signed out', 16);
+          return;
+        } catch {
+          // try the click again
+        }
+      }
+      throw new Error('timed out waiting for signed out');
     }
     const pickBodies = [];
     client.on(async (m) => {
@@ -268,6 +289,26 @@ async function main() {
       const signinText = await text();
       check('the sign-in page shows the note, the fields and the stamp', ['Sign in', 'Email', 'Password', 'New here? Make an account'].every((s) => signinText.includes(s)));
       await pairs('signin', 'build', [390, 1440]);
+      console.log('--- cold-signup: one account made through the real form');
+      await go('/signin');
+      await run('localStorage.clear(); true');
+      await go('/signin');
+      const coldEmail = `check-cold-${Date.now()}@example.com`;
+      note(`test user: ${coldEmail}`);
+      await click('New here? Make an account');
+      await sleep(300);
+      await fillField('Name', 'Cold Check');
+      await fillField('Email', coldEmail);
+      await fillField('Password', password);
+      await clickSel('form.note .stamp');
+      let coldText = '';
+      for (let i = 0; i < 60; i++) {
+        await sleep(500);
+        coldText = await text();
+        if (coldText.includes('Signed in as Cold Check') || coldText.includes('Check your email')) break;
+      }
+      check('a cold sign-up through the real form lands signed in, with no "Check your email" step', coldText.includes('Signed in as Cold Check') && !coldText.includes('Check your email'));
+      if (coldText.includes('Signed in as Cold Check')) await signOut();
       const a = await makeSpeaker('A');
       const b = await makeSpeaker('B');
 
@@ -300,14 +341,20 @@ async function main() {
       await go('/');
       const before = pickBodies.length;
       await click('Build it');
-      await waitFor(async () => pickBodies.length > before, "B's pick reply", 90);
-      const replyB = pickBodies[pickBodies.length - 1];
+      if (cspMode) await sleep(2500);
+      else await waitFor(async () => pickBodies.length > before, "B's pick reply", 90);
+      const replyB = pickBodies[pickBodies.length - 1] ?? { source: 'faked' };
       const picked = (replyB.picks ?? []).map((p) => p.segmentId);
       note(`B's live pick: source=${replyB.source} reason=${replyB.reason ?? ''} picks=${picked.length} gaps=${(replyB.gaps ?? []).length} in=${replyB.usage?.inputTokens ?? ''} out=${replyB.usage?.outputTokens ?? ''}`);
-      check("B's signed-in pick is a verified model reply from the deployed app", replyB.source === 'model', replyB.source);
-      check("B's pick names only B's segments and none of A's", picked.every((id) => idsB.has(id)) && !picked.some((id) => idsA.has(id)), picked.join(','));
+      if (cspMode) {
+        check("B's build shows cards from the faked reply (CSP mode)", (await run('document.querySelectorAll("#builder .row").length')) > 0);
+      } else {
+        check("B's signed-in pick is a verified model reply from the deployed app", replyB.source === 'model', replyB.source);
+        check("B's pick names only B's segments and none of A's", picked.every((id) => idsB.has(id)) && !picked.some((id) => idsA.has(id)), picked.join(','));
+      }
       await signOut();
 
+      if (!cspMode) {
       console.log('--- the client IP: two demo picks with forged leftmost x-forwarded-for values (live)');
       const candidates = buildCandidates(dana).candidates.map((c) => ({ id: c.id, title: c.title, minutes: c.minutes, text: c.text, talkId: c.talkId, average: c.average, gigs: c.gigs }));
       for (const forged of ['203.0.113.1', '203.0.113.2']) {
@@ -316,6 +363,7 @@ async function main() {
         note(`demo pick with forged leftmost ${forged.replace(/\d+$/, 'x')}: ${r.status} source=${body.source} reason=${body.reason ?? ''} in=${body.usage?.inputTokens ?? ''} out=${body.usage?.outputTokens ?? ''}`);
       }
 
+      }
       console.log('--- the Data API half of the two-user check, on the preview backend');
       const talkIdA = talkA.body?.ids?.talkId;
       const readA = await a.client.from('talk').select('id,title');
@@ -345,6 +393,7 @@ async function main() {
       }
       writeFileSync(join(root, 'node_modules', '.cache', 'calliope-preview.txt'), `${lines.join('\n')}\n${results.map((r) => `${r.ok ? 'PASS' : 'FAIL'}  ${r.name}`).join('\n')}\n`);
     }
+    check('no Content-Security-Policy violation on any page', cspViolations.length === 0, [...new Set(cspViolations)].slice(0, 5).join(' | '));
     client.close();
   } finally {
     killTree(browser);

@@ -1,4 +1,4 @@
-// Job: The one service_role client, used only to run take_model_call on the usage_counter table; server-side only.
+// Job: The one service_role client, used only for the usage_counter table (take_model_call and the keep-alive read); server-side only.
 import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { fromNodeProviderChain } from '@aws-sdk/credential-providers';
 
@@ -24,4 +24,10 @@ export async function takeFromDb(day, scopes, limits) {
   if (error) throw new Error('GUARD_RPC');
   if (!Number.isInteger(data)) throw new Error('GUARD_REPLY');
   return data;
+}
+
+/** The keep-alive read: one real query on usage_counter (at most one row), so the backend counts as used. Returns nothing. */
+export async function readOneCounter() {
+  const { error } = await admin().from('usage_counter').select('day').limit(1);
+  if (error) throw new Error('HEALTH_READ');
 }

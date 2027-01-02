@@ -33,16 +33,33 @@ export async function POST(request: Request) {
   // Signed in: the candidates are built here from the speaker's own rows; signed out: the Block 5 path.
   const speaker = await speakerOf(request.headers);
   const backend = backendEnv();
+  // Signed in, the guard runs inside accountPickInput before the speaker's rows are read.
+  let decision: { ok: boolean; reason?: string } = { ok: true };
   const checked = speaker && backend
-    ? await accountPickInput({ method: request.method, headers: request.headers, rawBody, speaker, load: () => loadOwnExport(speaker, speakerClient(backend, speaker.token)) })
+    ? await accountPickInput({
+        method: request.method,
+        headers: request.headers,
+        rawBody,
+        speaker,
+        guard: async () => {
+          const g = await guardCall(request, "pick", { speakerId: speaker.id });
+          decision = g.decision;
+          return g.decision;
+        },
+        load: () => loadOwnExport(speaker, speakerClient(backend, speaker.token)),
+      })
     : checkPickRequest({ method: request.method, headers: request.headers, rawBody });
+  if (!checked.ok && "guarded" in checked) return simple(checked.guarded.reason);
   if (!checked.ok) {
     console.info(`pick rejected=${checked.code}`);
     return reply({ error: checked.code }, checked.status);
   }
-  const guard = await guardCall(request, "pick", { speakerId: speaker ? speaker.id : null });
-  reply = replyWith(guard.setCookie);
-  if (!guard.decision.ok) return simple(guard.decision.reason);
+  if (!(speaker && backend)) {
+    const guard = await guardCall(request, "pick");
+    reply = replyWith(guard.setCookie);
+    decision = guard.decision;
+  }
+  if (!decision.ok) return simple(decision.reason ?? "GUARD_DOWN");
   const prompt = buildPickPrompt(checked.invite, checked.candidates);
   const answer = await converse(prompt);
   if (!answer.ok) return simple(answer.code);
