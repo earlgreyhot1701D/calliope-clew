@@ -2,7 +2,7 @@
 Order follows `design.md` section 14 (approved Jan 2). One commit per step. Each new guard and test file is shown red once, restored, shown green. Tests for touched files while iterating; the full suite (`npm run lint`, `npm test`, `npm run build`, `npm run check:job-lines`) before each commit. Rulings since the design: `LICENSE` already exists (MIT, since 574b864), so the README links to it; the Start here `data-start` fallback only if the flash shows on the preview on a phone; keep-alive timing as designed.
 ## Step 1: deploy hygiene and the phone IP test [R1, R2]
 - [x] T1.1 `.amplifyignore`; the Job-line check covers it.
-- [ ] T1.2 Preview deploy straight from the repo (deployment A); one build from this machine; **stop for Shara's tap**; read the masked `usage_counter`.
+- [x] T1.2 Preview deploy straight from the repo (deployment A); one build from this machine; **stop for Shara's tap**; read the masked `usage_counter`.
 ## Step 2: guard before read, CSP, health [R4, R5, R9.1]
 - [x] T2.1 `server/pick-server.js` guard callback and the route; `tests/pick-server.test.mjs` edit. Red once.
 - [x] T2.2 `lib/csp.js`, `next.config.ts` headers; `tests/csp.test.mjs`. Red once.
