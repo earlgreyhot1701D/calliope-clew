@@ -22,7 +22,7 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 ## Step 9: the two-user check and local evidence [R13, R14]
 - [x] T9.1 `scripts/check-boundary.mjs` on the local stack, output to a file; test users deleted; the signed-in round trip; `docs/PREDEPLOY.md` filled for every local point.
 ## Step 10: the a11y pass [R12]
-- [ ] T10.1 `scripts/drive-a11y.mjs` on Build, Add and Segments; the measured contrast; fixes.
+- [x] T10.1 `scripts/drive-a11y.mjs` on Build, Add and Segments; the measured contrast; fixes.
 ## Step 11: PR, preview, close [R15, R16, R17]
 - [ ] T11.1 Push; open the draft PR; CI green.
 - [ ] T11.2 Preview deploy: build, deploy, Bedrock `--arn` (stop and ask if refused), `USAGE_HASH_KEY`, deploy again; the deployed checks, including B's pick once live; the live pick; `docs/COSTS.md`.

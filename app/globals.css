@@ -115,3 +115,4 @@ label.linkish:focus-within{outline:3px solid #006587;outline-offset:2px}
 input[type=date]:focus,input[type=date]:focus-within{outline:3px solid #006587;outline-offset:2px}
 #demo.account{font:700 18px/1.2 Caveat}#demo.account:before{content:none}@media(max-width:1080px){header:has(#demo.account):after{content:none;display:none}}
 .stub-actions{display:flex;gap:18px;flex-wrap:wrap;font:700 20px Caveat}.stub small.sample{display:block;font:600 16px system-ui;color:#5b4a35}
+.stats a,.reverse p a{display:inline-block;min-height:44px;padding:10px 0}
