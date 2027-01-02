@@ -23,8 +23,11 @@ const MARKER = {
   '.sh': '#',
 };
 
+/** Files with no extension that still need a Job line, by name. */
+const MARKER_BY_NAME = { '.amplifyignore': '#' };
 export function expectedMarker(file) {
-  return MARKER[extname(file)] ?? null;
+  const name = file.split(/[\\/]/).pop();
+  return MARKER_BY_NAME[name] ?? MARKER[extname(file)] ?? null;
 }
 
 function* walk(root, dir) {
