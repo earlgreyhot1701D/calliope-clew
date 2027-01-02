@@ -5,6 +5,7 @@ import { loadSaved } from "../lib/ui/demo";
 import type { Model } from "../lib/ui/model";
 import EmptyState from "./EmptyState";
 import MemoryScreen from "./MemoryScreen";
+import ReturnNudge from "./ReturnNudge";
 import SegmentScreen from "./SegmentScreen";
 
 type Props = { screen: "memory" | "segment"; initial: Model | null; id?: string };
@@ -32,6 +33,7 @@ export default function SavedScreen({ screen, initial, id = "" }: Props) {
     return (
       <>
         {banner}
+        <ReturnNudge />
         {model ? <MemoryScreen model={model} /> : <EmptyState kind="error" />}
       </>
     );

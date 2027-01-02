@@ -14,7 +14,7 @@ Order follows `design.md` section 14 (Shara approved the order: the contract fie
 - [x] T4.1 `components/TallyPick.tsx`, `LogGig.tsx`, `LogGigRows.tsx`, `app/memory/log/page.tsx`, CSS if needed.
 - [x] T4.2 The Memory tape and the no-gigs link; "How did it go?" on `OutlineStamps`; the event date in the Save dialog.
 ## Step 5: the nudge [R7]
-- [ ] T5.1 `components/ReturnNudge.tsx` in the Memory branch of `SavedScreen`; `demo/dana-okafor.json` gets `eventDate` on `out-001`; the fixture tests and a nudge assertion.
+- [x] T5.1 `components/ReturnNudge.tsx` in the Memory branch of `SavedScreen`; `demo/dana-okafor.json` gets `eventDate` on `out-001`; the fixture tests and a nudge assertion.
 ## Step 6: sources [R8]
 - [ ] T6.1 `components/AddSource.tsx`, `UsageCard.tsx` (titles, https links, "Earlier wording"), the refresh through `SegmentScreen` and `SavedScreen`.
 ## Step 7: Swap and the Date filter [R11, R12]
