@@ -5,8 +5,8 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 - [x] T1.2 Split `lib/demo-store.js` into `lib/demo/{clock,load,save-talk,save-memory}.js`; `lib/demo-store.js` only re-exports; old tests unchanged and green.
 - [x] T1.3 Two new migrations (`save_talk_version`, `save_gig`; `take_model_call`), applied and proved on the local stack; `tests/sql-columns.test.mjs` checks the functions and their grants. Red once.
 ## Step 2: the guard [R8, R9]
-- [ ] T2.1 `server/guard.js`, `guard-db.js`, `client-ip.js`, `hash-key.js`; both routes on the guard; `server/call-cap.js` removed; the reason sentences.
-- [ ] T2.2 `tests/guard.test.mjs`, `client-ip.test.mjs`, `logs.test.mjs`. Red once each. A local run trips `RATE` and `CAP` against the real table.
+- [x] T2.1 `server/guard.js`, `guard-db.js`, `client-ip.js`, `hash-key.js`; both routes on the guard; `server/call-cap.js` removed; the reason sentences.
+- [x] T2.2 `tests/guard.test.mjs`, `client-ip.test.mjs`, `logs.test.mjs`. Red once each. A local run trips `RATE` and `CAP` against the real table.
 ## Step 3: sign-in [R2, R3]
 - [ ] T3.1 `lib/backend-browser.js`, `components/ModeProvider.tsx`, `SignInNote.tsx`, `AccountLinks.tsx`, `server/session.js`, `app/signin/page.tsx`; `Shell` footer and ribbon.
 ## Step 4: signed-in reads [R4]

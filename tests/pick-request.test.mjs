@@ -1,7 +1,6 @@
 // Job: Guard the /api/pick floor: origin, type, size, shape, every cap, the only-from rules, the prompt's escaping and excerpt, and the model call.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { liveCap } from '../server/call-cap.js';
 import { converse, converseSplit } from '../server/nova.js';
 import { buildPickPrompt } from '../server/pick-prompt.js';
 import { PICK_LIMITS, checkPickRequest } from '../server/pick-request.js';
@@ -103,8 +102,4 @@ test('the model call: text and tokens on success, a code on failure, a timeout, 
   assert.deepEqual(await fail('Whatever'), { ok: false, code: 'MODEL_ERROR' });
   const slow = await converse(prompt, { timeoutMs: 20, send: (_c, { abortSignal }) => new Promise((_, reject) => abortSignal.addEventListener('abort', () => reject(Object.assign(new Error('x'), { name: 'AbortError' })))) });
   assert.deepEqual(slow, { ok: false, code: 'TIMEOUT' });
-});
-test('the process call counter is shared, and stops at 20', () => {
-  for (let i = 0; i < 20; i++) assert.equal(liveCap.tryTake(), true);
-  assert.equal(liveCap.tryTake(), false);
 });

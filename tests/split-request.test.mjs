@@ -1,7 +1,6 @@
 // Job: Guard the /api/split floor: origin, type and size checks, the prompt's escaping, the call cap and the model call's timeout.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { liveCap, createCap } from '../server/call-cap.js';
 import { converseSplit } from '../server/nova.js';
 import { buildPrompt } from '../server/split-prompt.js';
 import { SPLIT_LIMITS, checkOrigin, checkRequest, readLimited } from '../server/split-request.js';
@@ -70,13 +69,6 @@ test('the prompt wraps every paragraph in data tags, escapes tag characters, and
   assert.equal(prompt.maxTokens, 1000);
   assert.equal(buildPrompt(para(100)).maxTokens, 2700);
   assert.equal(buildPrompt(para(5000)).maxTokens, 8000);
-});
-test('the call cap stops the twenty-first call', () => {
-  const cap = createCap(3);
-  assert.deepEqual([cap.tryTake(), cap.tryTake(), cap.tryTake(), cap.tryTake(), cap.tryTake()], [true, true, true, false, false]);
-  assert.equal(cap.taken(), 3);
-  for (let i = 0; i < 20; i++) assert.equal(liveCap.tryTake(), true);
-  assert.equal(liveCap.tryTake(), false);
 });
 test('the model call: a reply gives text and token counts, and failures give codes only', async () => {
   const prompt = { system: 's', user: 'u', maxTokens: 10 };

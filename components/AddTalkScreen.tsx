@@ -8,7 +8,7 @@ import { readDraft } from "../lib/ingest/draft.js";
 import { readPptx, slidesToParagraphs } from "../lib/ingest/pptx.js";
 import { byIdMap, mergeNext, renameDraft, setMinutes, splitAt, type Draft } from "../lib/segments.js";
 import { proposeSegments } from "../lib/split-client.js";
-import { READER_ERRORS, SAVE_ERRORS, reasonText } from "../lib/ui/add-copy";
+import { READER_ERRORS, SAVE_ERRORS, SPLIT_GUARD, reasonText } from "../lib/ui/add-copy";
 import { sampleData } from "../lib/ui/demo";
 import AddRail from "./AddRail";
 import BackfillRows from "./BackfillRows";
@@ -255,7 +255,9 @@ export default function AddTalkScreen() {
             <div className="tag" role="status">
               {proposal.source === "model"
                 ? "The model suggested these groups. Check each one."
-                : NOT_ASKED.has(proposal.reason ?? "")
+                : SPLIT_GUARD[proposal.reason ?? ""]
+                  ? SPLIT_GUARD[proposal.reason ?? ""]
+                  : NOT_ASKED.has(proposal.reason ?? "")
                   ? `We used the simple split (one segment per slide or heading). The model was not asked: ${reasonText(proposal.reason)}.`
                   : `We used the simple split (one segment per slide or heading). The model's answer did not check out: ${reasonText(proposal.reason)}.`}
             </div>

@@ -35,6 +35,12 @@ export const SPLIT_REASONS: Record<string, string> = {
   NETWORK: "the model could not be reached",
   BAD_ORIGIN: "the model could not be reached",
 };
+// The guard's reasons get a whole sentence of their own (Block 7).
+export const SPLIT_GUARD: Record<string, string> = {
+  CAP: "Today's model allowance is used up, so we split by slide and heading. It comes back tomorrow.",
+  RATE: "That's a lot of talks in the last hour, so we split by slide and heading. Try again in a few minutes.",
+  GUARD_DOWN: "The model is resting right now, so we split by slide and heading.",
+};
 export const SAVE_ERRORS: Record<string, string> = {
   BAD_TITLE: "Give the talk a title of 1 to 60 characters.",
   NO_SEGMENTS: "There are no segments to save.",

@@ -8,7 +8,7 @@ import { totalOf } from "../lib/fit.js";
 import { moveRow, removeRow } from "../lib/outline-rows.js";
 import { buildOutline } from "../lib/pick-client.js";
 import { swapOptions, swapRow } from "../lib/swap.js";
-import { ERROR_TAPE, EMPTY_LINE, FALLBACK_TAPE, REUSED_TAPE, ZERO_FIT_LINE, reasonOf, trimmedTape } from "../lib/ui/pick-copy";
+import { ERROR_TAPE, EMPTY_LINE, FALLBACK_TAPE, REUSED_TAPE, ZERO_FIT_LINE, guardTape, reasonOf, trimmedTape } from "../lib/ui/pick-copy";
 import { sampleData, sampleInviteData } from "../lib/ui/demo";
 import type { Model } from "../lib/ui/model";
 import { markFor } from "../lib/ui/tally";
@@ -172,9 +172,13 @@ export default function BuildScreen({ model }: { model: Model }) {
         {tape ? <div className={tape.alert ? "tag flag" : "tag"} role={tape.alert ? "alert" : "status"}>{tape.text}</div> : null}
         {shown && shown.source === "fallback" ? (
           <div className="tag flag" role="status">
-            {FALLBACK_TAPE}
-            <br />
-            Reason: {reasonOf(shown.reason)}.
+            {guardTape(shown.reason) ?? (
+              <>
+                {FALLBACK_TAPE}
+                <br />
+                Reason: {reasonOf(shown.reason)}.
+              </>
+            )}
           </div>
         ) : null}
         {shown && shown.source === "reused" ? <div className="tag" role="status">{REUSED_TAPE}</div> : null}
