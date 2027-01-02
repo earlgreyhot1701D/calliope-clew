@@ -84,6 +84,7 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 | Jan 2 2027 | Block 8 call 1 of 8, `global.amazon.nova-2-lite-v1:0`, preview: demo pick from this machine (IP test baseline, first script run; its output was lost, the call happened): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.000506 (block 8 only) |
 | Jan 2 2027 | Block 8 call 2 of 8, `global.amazon.nova-2-lite-v1:0`, preview: demo pick from this machine (IP test baseline, rerun): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.001012 (block 8 only) |
 | Jan 2 2027 | Block 8 call 3 of 8, `global.amazon.nova-2-lite-v1:0`, preview: Shara's phone tap 1 (about 11:10 AM PT, Wi-Fi may have been on): model, verified | 1040 | 59 | $0.000506 (ledger price) | $0.001518 (block 8 only) |
+| Jan 2 2027 | Block 8 call 4 of 8, `global.amazon.nova-2-lite-v1:0`, preview: Shara's phone tap on mobile data with Minutes 20 (log 21:25:32 UTC, about 1:25 PM PT): model, verified | 1040 | 57 | $0.000500 (ledger price) | $0.002018 (block 8 only) |
 Note (Jan 2 2027): Shara's second phone tap (about 11:35 AM PT, Wi-Fi off) made no model call: the browser's pick cache reused the reply for the same invite and segments, so it costs nothing and has no row.
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
