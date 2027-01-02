@@ -100,7 +100,7 @@ export default function BuildScreen({ model }: { model: Model }) {
     setBuilding(true);
     setLive("Pinning your cards...");
     try {
-      const built = await buildOutline({ invite, candidates: found.candidates, fetchFn: (...args) => fetch(...args), storage: window.localStorage });
+      const built = await buildOutline({ invite, candidates: found.candidates, fetchFn: (...args) => fetch(...args), storage: account ? null : window.localStorage, account: Boolean(account) });
       const rows: DisplayRow[] = built.rows.map((r) => ({ segmentId: r.segmentId, title: r.title, minutes: r.minutes, why: r.why, mark: markFor(r.average) }));
       const source = built.source === "none" ? "empty" : built.source;
       setShown({ rows, gaps: built.gaps, source: source as Shown["source"], reason: built.reason, trimmed: built.trimmed, minutes: invite.minutes, invite, fresh: true });

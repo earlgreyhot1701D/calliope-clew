@@ -1,5 +1,9 @@
-// Job: POST /api/pick: validate the invite and candidates, pass the guard, ask Nova to pick and order, verify the reply, and answer with ids, reasons and gaps only.
+// Job: POST /api/pick: validate the invite and candidates (built on the server when signed in), pass the guard, ask Nova to pick and order, verify the reply, and answer with ids, reasons and gaps only.
 import { converse } from "../../../server/nova.js";
+import { loadOwnExport } from "../../../server/own-data.js";
+import { accountPickInput } from "../../../server/pick-server.js";
+import { backendEnv, speakerOf } from "../../../server/session.js";
+import { speakerClient } from "../../../server/speaker-client.js";
 import { checkPickRequest, PICK_LIMITS } from "../../../server/pick-request.js";
 import { buildPickPrompt } from "../../../server/pick-prompt.js";
 import { guardCall } from "../../../server/route-guard.js";
@@ -26,12 +30,17 @@ export async function POST(request: Request) {
   } catch {
     return reply({ error: "BAD_SHAPE" }, 400);
   }
-  const checked = checkPickRequest({ method: request.method, headers: request.headers, rawBody });
+  // Signed in: the candidates are built here from the speaker's own rows; signed out: the Block 5 path.
+  const speaker = await speakerOf(request.headers);
+  const backend = backendEnv();
+  const checked = speaker && backend
+    ? await accountPickInput({ method: request.method, headers: request.headers, rawBody, speaker, load: () => loadOwnExport(speaker, speakerClient(backend, speaker.token)) })
+    : checkPickRequest({ method: request.method, headers: request.headers, rawBody });
   if (!checked.ok) {
     console.info(`pick rejected=${checked.code}`);
     return reply({ error: checked.code }, checked.status);
   }
-  const guard = await guardCall(request, "pick");
+  const guard = await guardCall(request, "pick", { speakerId: speaker ? speaker.id : null });
   reply = replyWith(guard.setCookie);
   if (!guard.decision.ok) return simple(guard.decision.reason);
   const prompt = buildPickPrompt(checked.invite, checked.candidates);
