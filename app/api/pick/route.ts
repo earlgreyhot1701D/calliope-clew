@@ -1,23 +1,27 @@
-// Job: POST /api/pick: validate the invite and candidates, ask Nova to pick and order, verify the reply, and answer with ids, reasons and gaps only.
-import { liveCap } from "../../../server/call-cap.js";
+// Job: POST /api/pick: validate the invite and candidates (built on the server when signed in), pass the guard, ask Nova to pick and order, verify the reply, and answer with ids, reasons and gaps only.
 import { converse } from "../../../server/nova.js";
+import { loadOwnExport } from "../../../server/own-data.js";
+import { accountPickInput } from "../../../server/pick-server.js";
+import { backendEnv, speakerOf } from "../../../server/session.js";
+import { speakerClient } from "../../../server/speaker-client.js";
 import { checkPickRequest, PICK_LIMITS } from "../../../server/pick-request.js";
 import { buildPickPrompt } from "../../../server/pick-prompt.js";
+import { guardCall } from "../../../server/route-guard.js";
 import { checkOrigin, readLimited } from "../../../server/split-request.js";
 import { verifyPick } from "../../../server/verify-pick.js";
-
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
 const HEADERS = { "Cache-Control": "no-store" };
-const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: HEADERS });
-const simple = (reason: string, started: number, extra = "") => {
-  console.info(`pick result=${reason} ms=${Date.now() - started}${extra}`);
-  return reply({ source: "simple", reason });
-};
-
+// The demo session cookie, when one is new, travels only on this request's own response.
+const replyWith = (cookie: string | null) => (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: cookie ? { ...HEADERS, "Set-Cookie": cookie } : HEADERS });
 export async function POST(request: Request) {
   const started = Date.now();
+  let reply = replyWith(null);
+  const simple = (reason: string, extra = "") => {
+    console.info(`pick result=${reason} ms=${Date.now() - started}${extra}`);
+    return reply({ source: "simple", reason });
+  };
   // Refuse a cross-site request before reading anything.
   if (!checkOrigin(request.headers)) return reply({ error: "BAD_ORIGIN" }, 403);
   let rawBody: string | null;
@@ -26,18 +30,25 @@ export async function POST(request: Request) {
   } catch {
     return reply({ error: "BAD_SHAPE" }, 400);
   }
-  const checked = checkPickRequest({ method: request.method, headers: request.headers, rawBody });
+  // Signed in: the candidates are built here from the speaker's own rows; signed out: the Block 5 path.
+  const speaker = await speakerOf(request.headers);
+  const backend = backendEnv();
+  const checked = speaker && backend
+    ? await accountPickInput({ method: request.method, headers: request.headers, rawBody, speaker, load: () => loadOwnExport(speaker, speakerClient(backend, speaker.token)) })
+    : checkPickRequest({ method: request.method, headers: request.headers, rawBody });
   if (!checked.ok) {
     console.info(`pick rejected=${checked.code}`);
     return reply({ error: checked.code }, checked.status);
   }
-  if (!liveCap.tryTake()) return simple("CAP", started);
+  const guard = await guardCall(request, "pick", { speakerId: speaker ? speaker.id : null });
+  reply = replyWith(guard.setCookie);
+  if (!guard.decision.ok) return simple(guard.decision.reason);
   const prompt = buildPickPrompt(checked.invite, checked.candidates);
   const answer = await converse(prompt);
-  if (!answer.ok) return simple(answer.code, started);
+  if (!answer.ok) return simple(answer.code);
   const usage = ` n=${checked.candidates.length} in=${answer.usage.inputTokens} out=${answer.usage.outputTokens}`;
   const verdict = verifyPick(answer.text, checked.candidates, prompt.labels);
-  if (!verdict.ok) return simple(verdict.reason, started, usage);
+  if (!verdict.ok) return simple(verdict.reason, usage);
   const idOf = new Map(prompt.labels.map((label, i) => [label, checked.candidates[i].id]));
   const picks = verdict.picks.map((p) => ({ segmentId: idOf.get(p.label) as string, why: p.why }));
   console.info(`pick result=ok ms=${Date.now() - started}${usage} picks=${picks.length} gaps=${verdict.gaps.length} unknown=${verdict.dropped.unknown} dup=${verdict.dropped.duplicate} fence=${verdict.fenceStripped ? 1 : 0}`);

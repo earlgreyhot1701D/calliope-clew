@@ -17,6 +17,13 @@ export const PICK_REASONS: Record<string, string> = {
   BAD_RESPONSE: "the answer could not be checked",
 };
 export const reasonOf = (reason: string | undefined): string => PICK_REASONS[reason ?? ""] ?? "the model could not be reached";
+// The guard's reasons get a whole sentence of their own in place of the fallback tape (Block 7).
+export const GUARD_TAPES: Record<string, string> = {
+  CAP: "Today's model allowance is used up, so these were picked by rating. It comes back tomorrow.",
+  RATE: "That's a lot of builds in the last hour, so these were picked by rating. Try again in a few minutes.",
+  GUARD_DOWN: "The model is resting right now, so these were picked by rating.",
+};
+export const guardTape = (reason: string | undefined): string | null => GUARD_TAPES[reason ?? ""] ?? null;
 export const FALLBACK_TAPE = 'Picked by rating. The stagehand did not answer this time, so no "why" notes. Try again in a minute.';
 export const EMPTY_LINE = "The model found nothing that fits and named no gaps. Try Build it again or edit the invite.";
 export const REUSED_TAPE = "Same invite and same segments as last time, so no new call was made.";

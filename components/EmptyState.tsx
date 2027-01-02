@@ -1,6 +1,6 @@
 // Job: The written empty, not-found and error states, so no screen is ever blank.
 
-export type EmptyKind = "no-talks" | "no-outline" | "no-gigs" | "no-segments" | "not-found" | "error";
+export type EmptyKind = "no-talks" | "no-outline" | "no-gigs" | "no-segments" | "not-found" | "error" | "account-error";
 
 export default function EmptyState({ kind }: { kind: EmptyKind }) {
   switch (kind) {
@@ -43,6 +43,12 @@ export default function EmptyState({ kind }: { kind: EmptyKind }) {
           <h2>That page is not on the board.</h2>
           <p>The segment you asked for is not here.</p>
           <a href="/">Back to your outline</a>
+        </div>
+      );
+    case "account-error":
+      return (
+        <div className="tag" role="alert">
+          We couldn't load your talks. Reload to try again.
         </div>
       );
     default:

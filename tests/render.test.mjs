@@ -188,3 +188,20 @@ test('an outline card shows a Swap button that starts closed, and none without t
   assert.ok(withSwap.includes('>Swap<') && withSwap.includes('aria-expanded="false"'));
   assert.ok(!html('OutlineCard', { row, number: 1, controls: base }).includes('>Swap<'));
 });
+test('the sign-in note has labelled fields and the stamp, and the footer links to it in demo mode', () => {
+  const note = html('SignInNote', {});
+  for (const text of ['Sign in', 'Email', 'Password', 'New here? Make an account']) assert.ok(note.includes(text), `note has "${text}"`);
+  assert.ok(note.includes('class="paper note pin"') && note.includes('class="stamp"'));
+  const shell = html('Shell', { current: null, children: React.createElement('main') });
+  assert.ok(shell.includes('href="/signin"') && shell.includes('Demo mode, sample speaker'));
+  const account = html('Shell', { current: null, account: { name: 'Riley' }, children: React.createElement('main') });
+  assert.ok(account.includes('Signed in as Riley') && account.includes('Sign out'));
+  assert.equal(account.includes('Demo mode, sample speaker'), false);
+  assert.equal(account.includes('href="/signin"'), false);
+});
+test('in the demo, sample gigs carry the "sample gig" label and no Edit or Delete', () => {
+  const page = html('MemoryScreen', { model });
+  assert.equal(count(page, 'sample gig'), model.gigs.length);
+  assert.equal(page.includes('>Edit<'), false);
+  assert.equal(page.includes('Delete<span'), false);
+});
