@@ -1,27 +1,24 @@
 # Current block
 
-**Block 6: The Memory.** Tier: **Working**, with the model-route floor unchanged. Prompt: `prompts/06-block6-memory.md`.
+**Block 7: Sign-in, export and the safety limits.** Tier: **Full** (the 11-point pre-deploy checklist applies). Prompt: `prompts/07-block7-signin.md`.
 
-Step 1, before anything else: **the gap fix (PRD v0.15).** `server/verify-pick.js` accepts a gap written as a plain string and converts it to `{topic}` in code, with the same 60-character cap and quote check. Picks stay strict. One test built from golden run 2's invite 5 reply (in `tests/fixtures/pick/`), shown red once. One golden run after it (6 live calls) to confirm the no-fit invite now shows gaps.
+Scope (PRD G2 MUST 11, 12, 13, 14; G7; G9 the 11-point table; G11 row 7), using the map row "Sign in" (a small footer link; the sign-in page reuses the sticky note and stamp):
+- **Sign-in:** Amplify-managed auth (Better Auth on Gen 3, as proven in spike S2). Signed out = demo mode, unchanged. Signed in = the speaker's own data from Postgres, with row-level security doing the enforcement (never a client filter alone). The sign-in page matches the corkboard materials.
+- **Signed-in saves:** Add a talk, Save this outline, Log a gig and Add a source write to the database after the same confirm step. Demo saves stay in the browser and never reach the database.
+- **Server reads its own data when signed in:** `/api/pick` builds candidates on the server from the signed-in speaker's rows (closes "the server trusts the client's candidates"). Demo mode keeps the Block 5 path.
+- **Export my data (MUST 13):** one `ExportFile` JSON from every screen, for demo (browser data plus sample) and signed in (database rows). A round-trip test: export, validate with the contract, import into a fresh demo store, same counts.
+- **Rate limits and the daily AI cap:** per IP and per session on `/api/split` and `/api/pick`; a daily cap on all model calls kept in the Postgres `UsageCounter` table that trips with no decision needed. It replaces the in-process 20-call counter. The route logs reason codes separately from results (no text).
+- **The 11-point pre-deploy checklist (PRD G9):** each point marked Verified, Failed or N/A with evidence, in `docs/PREDEPLOY.md`. Auth test output is written to a file (the shell drops output when a password variable is set).
+- **Polish carried in:** gig Edit and Delete on a stub (confirm before delete); split `lib/demo-store.js` into files under about 200 lines with one job each; a11y pass on Build, Add and Segments (Tab order, focus rings, native controls) and a measured contrast for the dimmed rows; check the better-auth advisory from `npm audit` and report.
 
-Scope (PRD G2 MUST 4, 5, 6 Swap, 10, 19, 20; G11 row 6), built on the approved mockup addition `design/mockup-additions/gig.html` (Shara approved Jan 1, on a card):
-- **Log a gig:** venue, date, length, audience, a 1 to 5 rating for the whole gig, an optional one-tap 1 to 5 per segment, a one-line note. Reached from the "Log a gig" tape on The Memory. Confirm before save. Rating, minutes and audience optional (v0.12).
-- **"How did it go?" (MUST 19):** a stamp on a saved outline opens Log a gig prefilled from the outline (venue from the event, audience, minutes, the picked segments listed for stars). Adds `Gig.outlineId` to the contract and one new migration for `gig.outline_id`.
-- **Return nudge (MUST 20):** on opening the app, if a saved outline's date has passed and no gig links to it, a tag-tape note opens the prefilled form. Dismissible. No email or notifications. If outlines have no date yet, propose the smallest way to capture one.
-- **Sources (MUST 5):** add a source to a segment (title, URL or citation, date checked). URLs render as text or as links only for https. The source title shows on the back card.
-- **Ratings flow into the picker:** a gig rating and per-segment ratings update tallies, the Memory and Segment screens, and Build a talk candidates.
-- **Tallies across versions:** build the `replaces_segment_id` carry-over from PRD G4 so a new version's matching segments keep their ratings history (the same match rule as What changed).
-- **Swap (MUST 6):** a "Swap" pencil link on each Build card, replacing a pick with another live candidate that fits the remaining time.
-- **Fixes carried in:** the Memory date filter collision (match on the stored date, not the "Nov 12" text); the demo store keeps everything new in the same one browser key.
+File allowlist: `.kiro/specs/7-signin/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `amplify/**` and the Gen 3 backend config the auth needs, NEW migration files only, `contract/*.js` only if PRD G4 already names the change, `package.json` and its lockfile (only the packages named in the pre-check and approved), `docs/PREDEPLOY.md`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-7/**`, git metadata.
 
-File allowlist: `.kiro/specs/6-memory/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `demo/**` (invented content only), `contract/gig.js`, `contract/segment.js`, `contract/outline.js` and `contract/fields.js` with their tests and guard tests (only what PRD G4 and MUST 19 and 20 name), one or two NEW migration files (never edit an old one), `contract/fixtures/ugly/**` (new cases only), `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-6/**`, git metadata.
+Read only: `design/**`, existing migrations.
 
-Read only: `design/**`, existing `migrations/**` files, other `contract/*.js`, `package.json` dependencies (no new dependency).
+Must not appear in the diff: a production deploy (Block 8), any secret or key in code or config, a client-side-only ownership check, edits to existing migrations, changes under `design/`.
 
-Must not appear in the diff: sign-in, database saves from the app, rate limiting, deploys, new dependencies, export (Block 7), any change under `design/`, any edit to an existing migration.
+Model call budget: at most 10 live calls (cap and limit tests use recorded replies or a stub).
 
-Model call budget: at most 12 live calls (the one golden run plus spare). Tests use recorded replies.
+Test budget: the auth boundary (speaker A cannot read or write speaker B's rows, scripted as in S2), the daily cap tripping, the rate limit, the export round trip, signed-in pick candidates come from the server, gig edit and delete. Each new test file shown red once. Screenshots: the sign-in page and one signed-in screen at 390px and 1440px, JPEG.
 
-Test budget: the string-gap fix; gig save with and without ratings; the prefilled form from an outline; the nudge rule (date passed, no linked gig, dismissed); tallies after a new version; Swap fits the time; the date filter. Each new test file shown red once. Screenshots: Log a gig (blank and prefilled), The Memory with a new gig, a segment back card with a source, the nudge, at 390px and 1440px, JPEG.
-
-Done when: a gig logged from a saved outline changes the tallies on Memory, Segment and Build; the nudge shows once for a passed date and can be dismissed; a source shows on the back card; Swap works; the no-fit golden invite shows gaps after the fix; lint, tests and build pass in CI; the reviewer agent says PASS.
+Done when: two test speakers each see only their own talks, gigs and outlines; demo mode is unchanged; export round-trips; the cap and rate limit trip on a local run; `docs/PREDEPLOY.md` has all 11 points with evidence; lint, tests and build pass in CI; the reviewer agent says PASS.
