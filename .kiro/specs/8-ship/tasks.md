@@ -4,9 +4,9 @@ Order follows `design.md` section 14 (approved Jan 2). One commit per step. Each
 - [x] T1.1 `.amplifyignore`; the Job-line check covers it.
 - [ ] T1.2 Preview deploy straight from the repo (deployment A); one build from this machine; **stop for Shara's tap**; read the masked `usage_counter`.
 ## Step 2: guard before read, CSP, health [R4, R5, R9.1]
-- [ ] T2.1 `server/pick-server.js` guard callback and the route; `tests/pick-server.test.mjs` edit. Red once.
-- [ ] T2.2 `lib/csp.js`, `next.config.ts` headers; `tests/csp.test.mjs`. Red once.
-- [ ] T2.3 `server/guard-db.js` `readOneCounter`, `app/api/health/route.ts`.
+- [x] T2.1 `server/pick-server.js` guard callback and the route; `tests/pick-server.test.mjs` edit. Red once.
+- [x] T2.2 `lib/csp.js`, `next.config.ts` headers; `tests/csp.test.mjs`. Red once.
+- [x] T2.3 `server/guard-db.js` `readOneCounter`, `app/api/health/route.ts`.
 ## Step 3: the four first-run fixes [R7]
 - [ ] T3.1 `lib/start-here.js`, `components/StartHere.tsx`, CSS, footer "How it works"; `tests/start-here.test.mjs`. Red once.
 - [ ] T3.2 `lib/sample-draft.js`, the Add control; `tests/sample-draft.test.mjs`. Red once.

@@ -10,10 +10,11 @@ const bad = (status, code) => ({ ok: false, status, code });
 const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
- * @param {{method: string, headers: Headers, rawBody: string | null, speaker: {id: string}, load: () => Promise<{ok: boolean, data?: any}>}} input
- * @returns {Promise<{ok: true, invite: any, candidates: any[]} | {ok: false, status: number, code: string}>}
+ * The usage guard runs after the shape and session checks and before the speaker's rows are read, so a refused call reads nothing.
+ * @param {{method: string, headers: Headers, rawBody: string | null, speaker: {id: string}, guard: () => Promise<{ok: boolean, reason?: string}>, load: () => Promise<{ok: boolean, data?: any}>}} input
+ * @returns {Promise<{ok: true, invite: any, candidates: any[]} | {ok: false, status: number, code: string} | {ok: false, guarded: {ok: false, reason: string}}>}
  */
-export async function accountPickInput({ method, headers, rawBody, speaker, load }) {
+export async function accountPickInput({ method, headers, rawBody, speaker, guard, load }) {
   if (method !== 'POST') return bad(405, 'BAD_METHOD');
   if (!checkOrigin(headers)) return bad(403, 'BAD_ORIGIN');
   if (!(headers.get('content-type') ?? '').toLowerCase().startsWith('application/json')) return bad(415, 'BAD_TYPE');
@@ -26,6 +27,8 @@ export async function accountPickInput({ method, headers, rawBody, speaker, load
   }
   if (!plain(body) || !plain(body.invite)) return bad(400, 'BAD_SHAPE');
   if (!speaker) return bad(401, 'NOT_SIGNED_IN');
+  const decision = await guard();
+  if (!decision.ok) return { ok: false, guarded: decision };
   const own = await load();
   if (!own.ok) return bad(503, 'LOAD_FAILED');
   const problems = createProblems();
