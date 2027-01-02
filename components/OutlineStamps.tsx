@@ -5,7 +5,9 @@ import { realDate } from "../lib/backfill.js";
 import { saveOutline } from "../lib/demo-store.js";
 import { downloadName, scriptText } from "../lib/script-text.js";
 import { sampleData } from "../lib/ui/demo";
+import { accountSaveMessage, postSave, saveLine, SAVED_LINE } from "../lib/save-client.js";
 import ConfirmDialog from "./ConfirmDialog";
+import { useMode } from "./ModeProvider";
 import type { DisplayRow } from "./OutlineCard";
 
 type Props = {
@@ -26,6 +28,7 @@ const SAVE_ERRORS: Record<string, string> = {
 
 export default function OutlineStamps({ rows, gaps, invite, data, savedOutlineId = null, onAnnounce }: Props) {
   const [confirm, setConfirm] = useState(false);
+  const { mode } = useMode();
   const [eventDate, setEventDate] = useState("");
   const [dateError, setDateError] = useState("");
   const [outlineId, setOutlineId] = useState<string | null>(savedOutlineId);
@@ -59,7 +62,7 @@ export default function OutlineStamps({ rows, gaps, invite, data, savedOutlineId
     setTimeout(() => URL.revokeObjectURL(url), 0);
     setNote({ text: `Downloaded ${link.download}.`, blocked: false });
   }
-  function save() {
+  async function save() {
     const date = eventDate.trim();
     if (date !== "" && !realDate(date)) {
       setDateError("That is not a real date.");
@@ -67,14 +70,25 @@ export default function OutlineStamps({ rows, gaps, invite, data, savedOutlineId
     }
     setDateError("");
     setConfirm(false);
+    if (mode === "account") {
+      const sent = await postSave("outline", { invite, rows: rows.map((r) => ({ segmentId: r.segmentId, minutes: r.minutes, why: r.why })), gaps, eventDate: date === "" ? null : date });
+      if (!sent.ok) {
+        setMessage(accountSaveMessage(sent.code) ?? SAVE_ERRORS[sent.code] ?? SAVE_ERRORS.INVALID);
+        return;
+      }
+      setOutlineId(sent.ids.outlineId);
+      setMessage(SAVED_LINE.account);
+      onAnnounce(SAVED_LINE.account);
+      return;
+    }
     const result = saveOutline({ storage: window.localStorage, fixture: sampleData, invite, rows, gaps, eventDate: date === "" ? null : date });
     if (!result.ok) {
       setMessage(SAVE_ERRORS[result.code] ?? SAVE_ERRORS.INVALID);
       return;
     }
     setOutlineId(result.outlineId);
-    setMessage("Saved in this browser. Nothing left your device.");
-    onAnnounce("Saved in this browser. Nothing left your device.");
+    setMessage(SAVED_LINE.demo);
+    onAnnounce(SAVED_LINE.demo);
   }
   return (
     <>
@@ -105,7 +119,7 @@ export default function OutlineStamps({ rows, gaps, invite, data, savedOutlineId
         <p>
           Save this outline of {rows.length} {rows.length === 1 ? "segment" : "segments"} ({total} min) for {invite.event}?
         </p>
-        <p>Demo mode: saves stay in this browser only.</p>
+        <p>{saveLine(mode)}</p>
       </ConfirmDialog>
     </>
   );

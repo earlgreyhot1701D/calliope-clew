@@ -12,7 +12,7 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 ## Step 4: signed-in reads [R4]
 - [x] T4.1 `server/speaker-client.js`, `server/own-data.js`, `lib/starter-invite.js`; dynamic pages in account mode; `tests/own-data.test.mjs`. Red once.
 ## Step 5: signed-in saves [R5]
-- [ ] T5.1 `server/id-map.js`, `save-talk.js`, `save-memory.js`, the four save routes, `lib/save-client.js`; account-mode dialogs; `tests/save-routes.test.mjs`. Red once.
+- [x] T5.1 `server/id-map.js`, `save-talk.js`, `save-memory.js`, the four save routes, `lib/save-client.js`; account-mode dialogs; `tests/save-routes.test.mjs`. Red once.
 ## Step 6: server pick candidates [R6]
 - [ ] T6.1 `/api/pick` builds candidates from the loader when signed in; `pick-client.js` sends only the invite; `tests/pick-server.test.mjs`. Red once.
 ## Step 7: export [R7]

@@ -9,6 +9,7 @@ import type { GigView } from "../lib/ui/model";
 import ConfirmDialog from "./ConfirmDialog";
 import LogGigRows from "./LogGigRows";
 import TallyPick from "./TallyPick";
+import { accountSaveMessage, postSave, saveLine, SAVED_LINE } from "../lib/save-client.js";
 import { useMode } from "./ModeProvider";
 import Ticket from "./Ticket";
 const SAVE_ERRORS: Record<string, string> = {
@@ -72,9 +73,19 @@ export default function LogGig() {
     }
     setConfirm(true);
   }
-  function save() {
+  async function save() {
     setConfirm(false);
     if (!checked.ok || !checked.gig) return;
+    if (mode === "account") {
+      const sent = await postSave("gig", { gig: checked.gig, ratings: checked.ratings });
+      if (!sent.ok) {
+        setMessage(accountSaveMessage(sent.code) ?? SAVE_ERRORS[sent.code] ?? SAVE_ERRORS.INVALID);
+        return;
+      }
+      setDone({ firstSegment: checked.ratings[0]?.segmentId ?? null });
+      requestAnimationFrame(() => document.getElementById("gig-done")?.focus());
+      return;
+    }
     const result = saveGig({ storage: window.localStorage, fixture: sampleData, gig: checked.gig, ratings: checked.ratings });
     if (!result.ok) {
       setMessage(SAVE_ERRORS[result.code] ?? SAVE_ERRORS.INVALID);
@@ -105,7 +116,7 @@ export default function LogGig() {
         {done ? (
           <div className="paper pin" role="status">
             <h2 id="gig-done" tabIndex={-1}>Pinned.</h2>
-            <p>Saved in this browser. Nothing left your device.</p>
+            <p>{mode === "account" ? SAVED_LINE.account : SAVED_LINE.demo}</p>
             <p>
               <a href="/memory">The Memory</a> · <a href={done.firstSegment ? `/segments/${done.firstSegment}` : "/segments"}>The gig's segments</a>
             </p>
@@ -158,7 +169,7 @@ export default function LogGig() {
         <p>
           Save this gig at {form.venue.trim()} on {shortDate(form.date.trim())}, with {usedCount} {usedCount === 1 ? "segment" : "segments"}?
         </p>
-        <p>Demo mode: saves stay in this browser only.</p>
+        <p>{saveLine(mode)}</p>
       </ConfirmDialog>
     </main>
   );

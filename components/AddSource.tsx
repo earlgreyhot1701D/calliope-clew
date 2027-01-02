@@ -5,7 +5,9 @@ import { realDate } from "../lib/backfill.js";
 import { saveSource, todayIso } from "../lib/demo-store.js";
 import { chars } from "../contract/limits.js";
 import { sampleData } from "../lib/ui/demo";
+import { accountSaveMessage, postSave, saveLine } from "../lib/save-client.js";
 import ConfirmDialog from "./ConfirmDialog";
+import { useMode } from "./ModeProvider";
 const SAVE_ERRORS: Record<string, string> = {
   STORAGE: "This browser would not let us save. Nothing was changed.",
   UNREADABLE: "Your earlier saved talks could not be read. Use Clear what I added on the Add a talk screen, then save again.",
@@ -15,6 +17,7 @@ const SAVE_ERRORS: Record<string, string> = {
 type Props = { segmentId: string; segmentTitle: string; onChanged: () => void };
 export default function AddSource({ segmentId, segmentTitle, onChanged }: Props) {
   const [open, setOpen] = useState(false);
+  const { mode } = useMode();
   const [title, setTitle] = useState("");
   const [citation, setCitation] = useState("");
   const [checkedOn, setCheckedOn] = useState("");
@@ -49,8 +52,21 @@ export default function AddSource({ segmentId, segmentTitle, onChanged }: Props)
     }
     setConfirm(true);
   }
-  function save() {
+  async function save() {
     setConfirm(false);
+    if (mode === "account") {
+      const sent = await postSave("source", { segmentId, title, citation, checkedOn: checkedOn.trim() });
+      if (!sent.ok) {
+        setMessage(accountSaveMessage(sent.code) ?? SAVE_ERRORS[sent.code] ?? SAVE_ERRORS.INVALID);
+        return;
+      }
+      setTitle("");
+      setCitation("");
+      setMessage("Source saved to your account.");
+      close();
+      onChanged();
+      return;
+    }
     const result = saveSource({ storage: window.localStorage, fixture: sampleData, segmentId, title, citation, checkedOn: checkedOn.trim() });
     if (!result.ok) {
       setMessage(SAVE_ERRORS[result.code] ?? SAVE_ERRORS.INVALID);
@@ -90,7 +106,7 @@ export default function AddSource({ segmentId, segmentTitle, onChanged }: Props)
       <div role="status">{message}</div>
       <ConfirmDialog open={confirm} title="Save this source?" confirmLabel="Save" onConfirm={save} onCancel={() => setConfirm(false)}>
         <p>Save this source for {segmentTitle}?</p>
-        <p>Demo mode: saves stay in this browser only.</p>
+        <p>{saveLine(mode)}</p>
       </ConfirmDialog>
     </>
   );

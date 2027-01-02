@@ -1,5 +1,6 @@
-// Job: The Add a talk screen: read a deck and a draft in the browser, propose segments, let the speaker edit, confirm and save in this browser.
+// Job: The Add a talk screen: read a deck and a draft in the browser, propose segments, let the speaker edit, confirm and save to this browser or the account.
 'use client';
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { gigsFromRows, type BackfillRow } from "../lib/backfill.js";
 import { clearAdditions, hasAdditions, loadAdditions, loadMerged, newId, saveProposal, versionFor } from "../lib/demo-store.js";
@@ -12,6 +13,7 @@ import { READER_ERRORS, SAVE_ERRORS, SPLIT_GUARD, reasonText } from "../lib/ui/a
 import { sampleData } from "../lib/ui/demo";
 import AddRail from "./AddRail";
 import BackfillRows from "./BackfillRows";
+import { accountSaveMessage, postSave, saveLine, SAVED_LINE } from "../lib/save-client.js";
 import ConfirmDialog from "./ConfirmDialog";
 import { useMode } from "./ModeProvider";
 import PencilSum from "./PencilSum";
@@ -49,6 +51,7 @@ export default function AddTalkScreen() {
   const runId = useRef(0);
 
   const { mode, data: accountData } = useMode();
+  const router = useRouter();
   const refreshKnown = useCallback(() => {
     // Signed in, versions are numbered against the speaker's own talks, and nothing is read from this browser.
     if (mode === "account" && accountData) {
@@ -167,9 +170,20 @@ export default function AddTalkScreen() {
     setConfirmOpen(true);
   }
 
-  function save() {
+  async function save() {
     setConfirmOpen(false);
     if (!proposal || !pendingGigs || !pendingGigs.ok) return;
+    if (mode === "account") {
+      const sent = await postSave("talk", { title, versionId: proposal.versionId, sourceKind: proposal.sourceKind, sourceText: proposal.sourceText, paragraphs: proposal.paragraphs, drafts: proposal.drafts, gigs: pendingGigs.gigs });
+      if (!sent.ok) {
+        setProblem(accountSaveMessage(sent.code) ?? SAVE_ERRORS[sent.code] ?? SAVE_ERRORS.INVALID);
+        return;
+      }
+      setSaved({ number: Number(sent.ids.number), talkId: sent.ids.talkId, firstSegmentId: sent.ids.firstSegmentId ?? "", gigs: pendingGigs.gigs.length, segments: proposal.drafts.length, title: title.trim() });
+      setLive(SAVED_LINE.account);
+      router.refresh();
+      return;
+    }
     const result = saveProposal({
       storage: window.localStorage,
       fixture: sampleData,
@@ -234,7 +248,7 @@ export default function AddTalkScreen() {
           <div className="paper pin" role="status">
             <h2>Saved.</h2>
             <p>
-              {saved.segments} segments{saved.gigs > 0 ? ` and ${saved.gigs} gigs` : ""} saved as version {saved.number} of {saved.title}. Saved in this browser. Nothing left your device.
+              {saved.segments} segments{saved.gigs > 0 ? ` and ${saved.gigs} gigs` : ""} saved as version {saved.number} of {saved.title}. {mode === "account" ? SAVED_LINE.account : SAVED_LINE.demo}
             </p>
             <p>
               {saved.firstSegmentId ? <a href={`/segments/${encodeURIComponent(saved.firstSegmentId)}`}>See your segments</a> : null}
@@ -320,7 +334,7 @@ export default function AddTalkScreen() {
                 Save this talk
               </button>
               <div id="message" role="status">
-                Demo mode: saves stay in this browser only.
+                {saveLine(mode)}
               </div>
               {problem ? <div className="tag flag" role="alert">{problem}</div> : null}
             </div>
@@ -339,7 +353,7 @@ export default function AddTalkScreen() {
           Save {proposal?.drafts.length ?? 0} segments ({total} min) as version {next.number} of {title.trim()}
           {gigCount > 0 ? `, and ${gigCount} ${gigCount === 1 ? "gig" : "gigs"}` : ""}?
         </p>
-        <p>Demo mode: saves stay in this browser only.</p>
+        <p>{saveLine(mode)}</p>
       </ConfirmDialog>
       <ConfirmDialog
         open={clearOpen}
