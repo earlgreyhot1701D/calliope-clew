@@ -110,7 +110,7 @@ Rulings from Shara (Jan 1) that this spec applies: the sign-in page as the map d
   - a request with no session reads 0 rows;
   - B cannot update or delete A's gig (0 rows changed);
   - B cannot insert a row with A's ids (`WRITE_CONFLICT`);
-  - B's signed-in pick uses none of A's segments.
+  - B's signed-in pick uses none of A's segments (run once on the preview with one live call, R15; Shara, Jan 1).
 - R13.3. Its output shall be written to a file, because the shell drops output while a password variable is set, and only the file's result lines shall appear in `docs/PREDEPLOY.md`.
 - R13.4. The script shall delete its test rows by key, and the system shall delete both test users by email afterwards, pass or fail, and name them in the recap.
 
