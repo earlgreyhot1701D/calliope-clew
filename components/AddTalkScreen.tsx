@@ -16,6 +16,7 @@ import BackfillRows from "./BackfillRows";
 import { accountSaveMessage, postSave, saveLine, SAVED_LINE } from "../lib/save-client.js";
 import ConfirmDialog from "./ConfirmDialog";
 import { useMode } from "./ModeProvider";
+import { SAMPLE_DRAFT, SAMPLE_TITLE } from "../lib/sample-draft.js";
 import PencilSum from "./PencilSum";
 import ProposedRow, { type Par } from "./ProposedRow";
 
@@ -236,6 +237,12 @@ export default function AddTalkScreen() {
         onDeck={onDeck}
         draftText={draftText}
         onDraftText={setDraftText}
+        onSampleDraft={() => {
+          // Fills the box from the bundled sample; no request until the speaker presses Propose segments.
+          setTitle(SAMPLE_TITLE);
+          setDraftText(SAMPLE_DRAFT);
+          setLive(`Sample draft loaded: ${SAMPLE_TITLE}.`);
+        }}
         onDraftFile={onDraftFile}
         draftCount={draftParagraphs?.length ?? 0}
         draftError={draftError}

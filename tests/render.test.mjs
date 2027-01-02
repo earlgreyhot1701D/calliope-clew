@@ -205,3 +205,19 @@ test('in the demo, sample gigs carry the "sample gig" label and no Edit or Delet
   assert.equal(page.includes('>Edit<'), false);
   assert.equal(page.includes('Delete<span'), false);
 });
+test('Block 8: Build opens with the Start here note, the sample line, and "n of 5" labels; the footer has How it works', () => {
+  const page = html('BuildScreen', { model });
+  for (const text of ['Start here', 'Add a talk.', 'Build a talk.', 'Log how it went.', "You're looking at Dana, a sample speaker."]) assert.ok(page.includes(text.replace("'", '&#x27;')) || page.includes(text), `has "${text}"`);
+  assert.ok(page.includes('href="/memory/log"') && page.includes('aria-label="Dismiss Start here"'));
+  assert.ok(page.includes('Sample outline for Dana. Press Build it to make your own.'));
+  const marks = model.outline.picks.filter((p) => p.mark !== null).length;
+  assert.equal(count(page, 'class="tally-label" aria-hidden="true"'), marks);
+  const shell = html('Shell', { current: 'build', ownerName: 'Dana Okafor', children: React.createElement('main') });
+  assert.ok(shell.includes('href="/?start=1"') && shell.includes('How it works'));
+  assert.ok(shell.includes('<span class="ribbon-name">Dana Okafor</span>'));
+});
+test('Block 8: the Memory stubs carry an "n of 5" label beside each tally', () => {
+  const page = html('MemoryScreen', { model });
+  assert.equal(count(page, 'class="tally-label"'), model.gigs.filter((g) => g.mark !== null).length);
+  assert.ok(page.includes('>5<!-- --> of 5<') || page.includes('>5 of 5<'));
+});

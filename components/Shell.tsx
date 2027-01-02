@@ -35,7 +35,7 @@ export default function Shell({ current, ownerName, segmentsHref = "/segments", 
               {ownerName ? (
                 <>
                   <br />
-                  {ownerName}
+                  <span className="ribbon-name">{ownerName}</span>
                 </>
               ) : null}
             </div>
@@ -44,6 +44,7 @@ export default function Shell({ current, ownerName, segmentsHref = "/segments", 
         {children}
         <footer>
           <ExportButton />
+          <a href="/?start=1">How it works</a>
           <AccountLinks />
           <a href="https://clewlabs.org" target="_blank" rel="noopener">About</a>
         </footer>

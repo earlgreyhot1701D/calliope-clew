@@ -8,9 +8,9 @@ Order follows `design.md` section 14 (approved Jan 2). One commit per step. Each
 - [x] T2.2 `lib/csp.js`, `next.config.ts` headers; `tests/csp.test.mjs`. Red once.
 - [x] T2.3 `server/guard-db.js` `readOneCounter`, `app/api/health/route.ts`.
 ## Step 3: the four first-run fixes [R7]
-- [ ] T3.1 `lib/start-here.js`, `components/StartHere.tsx`, CSS, footer "How it works"; `tests/start-here.test.mjs`. Red once.
-- [ ] T3.2 `lib/sample-draft.js`, the Add control; `tests/sample-draft.test.mjs`. Red once.
-- [ ] T3.3 `Tally` label; the phone ribbon name; the sample-outline line; render tests.
+- [x] T3.1 `lib/start-here.js`, `components/StartHere.tsx`, CSS, footer "How it works"; `tests/start-here.test.mjs`. Red once.
+- [x] T3.2 `lib/sample-draft.js`, the Add control; `tests/sample-draft.test.mjs`. Red once.
+- [x] T3.3 `Tally` label; the phone ribbon name; the sample-outline line; render tests.
 ## Step 4: drivers for the preview [R5.3, R6.2]
 - [ ] T4.1 `--url` mode and the CSP listener in `drive-memory`, `drive-a11y`, `drive-signin`; `drive-signin --csp` and `cold-signup`.
 ## Step 5: PR and the preview pass [R3, R5, R6]

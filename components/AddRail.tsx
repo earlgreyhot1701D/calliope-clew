@@ -12,6 +12,7 @@ type Props = {
   onDeck: (file: File | null | undefined) => void;
   draftText: string;
   onDraftText: (text: string) => void;
+  onSampleDraft: () => void;
   onDraftFile: (file: File | null | undefined) => void;
   draftCount: number;
   draftError: string | null;
@@ -66,6 +67,9 @@ export default function AddRail(props: Props) {
         <p>{props.draftChars.toLocaleString("en-US")} of 100,000 characters</p>
         {props.draftCount > 0 ? <p className="ok">{props.draftCount} paragraphs read</p> : null}
         {props.draftError ? <p className="flag" role="alert">{props.draftError}</p> : null}
+        <button type="button" className="linkish" onClick={props.onSampleDraft}>
+          Try the sample draft
+        </button>
         <label className="linkish">
           or choose a .md file
           <input
