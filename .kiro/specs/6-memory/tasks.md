@@ -18,8 +18,8 @@ Order follows `design.md` section 14 (Shara approved the order: the contract fie
 ## Step 6: sources [R8]
 - [x] T6.1 `components/AddSource.tsx`, `UsageCard.tsx` (titles, https links, "Earlier wording"), the refresh through `SegmentScreen` and `SavedScreen`.
 ## Step 7: Swap and the Date filter [R11, R12]
-- [ ] T7.1 Swap in `OutlineCard` and `BuildScreen`.
-- [ ] T7.2 The Memory Date filter on stored dates.
+- [x] T7.1 Swap in `OutlineCard` and `BuildScreen`.
+- [x] T7.2 The Memory Date filter on stored dates.
 ## Step 8: driver, screenshots, PR, close [R14, R15]
 - [ ] T8.1 `scripts/drive-memory.mjs`; live checks; screenshots in `screenshots/block-6/`, each opened and compared.
 - [ ] T8.2 Push, open the draft PR, CI green.

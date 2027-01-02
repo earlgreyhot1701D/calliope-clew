@@ -172,3 +172,19 @@ test('the back card shows a source title, links only https, and shows the earlie
   assert.ok(page.includes('Earlier wording:'));
   assert.ok(page.includes('Add a source'));
 });
+test('the Date filter options carry the stored date, and the year shows only when two years share a day', () => {
+  const page = html('MemoryScreen', { model });
+  for (const g of model.gigs) assert.ok(page.includes(`value="${g.date}"`), `option for ${g.date}`);
+  const gig = (id, date) => ({ ...model.gigs[0], id, date, dateText: date });
+  const { dateOptions } = load(join(out, 'lib', 'memory-filter.js'));
+  const twoYears = { ...model, gigs: [gig('a', '2026-11-12'), gig('b', '2025-11-12')], dateOptions: dateOptions(['2026-11-12', '2025-11-12']) };
+  const clash = html('MemoryScreen', { model: twoYears });
+  assert.ok(clash.includes('>Nov 12 2026<') && clash.includes('>Nov 12 2025<'));
+});
+test('an outline card shows a Swap button that starts closed, and none without the swap control', () => {
+  const row = { segmentId: 'seg-001', title: 'The printer', minutes: 5, why: 'Why.', mark: 4 };
+  const base = { index: 0, count: 2, onUp() {}, onDown() {}, onRemove() {} };
+  const withSwap = html('OutlineCard', { row, number: 1, controls: { ...base, onSwap() {}, swapOptions: [] } });
+  assert.ok(withSwap.includes('>Swap<') && withSwap.includes('aria-expanded="false"'));
+  assert.ok(!html('OutlineCard', { row, number: 1, controls: base }).includes('>Swap<'));
+});

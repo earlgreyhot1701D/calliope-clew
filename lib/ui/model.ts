@@ -3,6 +3,7 @@ import { createProblems, validateExportFile, validateInvite } from "../../contra
 import { average, markFor, averageWords } from "./tally";
 import { newestFirst, shortDate, stubNumber } from "./dates";
 import { createHistory } from "../history.js";
+import { dateOptions } from "../memory-filter.js";
 
 type Row = Record<string, any>;
 
@@ -35,7 +36,7 @@ export type Model = {
   talkCount: number;
   outline: null | { id: string; picks: PickView[]; gaps: string[]; total: number };
   gigs: GigView[];
-  dateOptions: string[];
+  dateOptions: Array<{ value: string; label: string }>;
   audienceOptions: string[];
   groups: Array<{ talkTitle: string; segments: Array<{ id: string; title: string }> }>;
   liveIds: string[];
@@ -157,7 +158,7 @@ export function buildModel(exportFile: unknown, invite: unknown): ModelResult {
       talkCount: talks.length,
       outline,
       gigs,
-      dateOptions: unique(gigs.map((g) => g.dateText)),
+      dateOptions: dateOptions(gigs.map((g) => g.date)),
       audienceOptions: unique(gigs.flatMap((g) => (g.audience ? [g.audience] : []))),
       groups,
       liveIds,
