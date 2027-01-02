@@ -1,24 +1,29 @@
 # Current block
 
-**Block 7: Sign-in, export and the safety limits.** Tier: **Full** (the 11-point pre-deploy checklist applies). Prompt: `prompts/07-block7-signin.md`.
+**Block 8: First-run fixes and ship.** Tier: **Full** (the 11-point checklist applies, and this block deploys production). Prompt: `prompts/08-block8-ship.md`.
 
-Scope (PRD G2 MUST 11, 12, 13, 14; G7; G9 the 11-point table; G11 row 7), using the map row "Sign in" (a small footer link; the sign-in page reuses the sticky note and stamp):
-- **Sign-in:** Amplify-managed auth (Better Auth on Gen 3, as proven in spike S2). Signed out = demo mode, unchanged. Signed in = the speaker's own data from Postgres, with row-level security doing the enforcement (never a client filter alone). The sign-in page matches the corkboard materials.
-- **Signed-in saves:** Add a talk, Save this outline, Log a gig and Add a source write to the database after the same confirm step. Demo saves stay in the browser and never reach the database.
-- **Server reads its own data when signed in:** `/api/pick` builds candidates on the server from the signed-in speaker's rows (closes "the server trusts the client's candidates"). Demo mode keeps the Block 5 path.
-- **Export my data (MUST 13):** one `ExportFile` JSON from every screen, for demo (browser data plus sample) and signed in (database rows). A round-trip test: export, validate with the contract, import into a fresh demo store, same counts.
-- **Rate limits and the daily AI cap:** per IP and per session on `/api/split` and `/api/pick`; a daily cap on all model calls kept in the Postgres `UsageCounter` table that trips with no decision needed. It replaces the in-process 20-call counter. The route logs reason codes separately from results (no text).
-- **The 11-point pre-deploy checklist (PRD G9):** each point marked Verified, Failed or N/A with evidence, in `docs/PREDEPLOY.md`. Auth test output is written to a file (the shell drops output when a password variable is set).
-- **Polish carried in:** gig Edit and Delete on a stub (confirm before delete); split `lib/demo-store.js` into files under about 200 lines with one job each; a11y pass on Build, Add and Segments (Tab order, focus rings, native controls) and a measured contrast for the dimmed rows; check the better-auth advisory from `npm audit` and report.
+Scope (PRD v0.17: G0 judge path, G13; CHECKLIST Phase 8), in this order:
+1. **Deploy hygiene first:** `.amplifyignore` at the repo root leaving out `design/` and `screenshots/` (approved by Shara, Jan 1). Deploy the preview straight from the repo to prove it.
+2. **Close the two open PREDEPLOY points on the preview:** point 4, the per-IP limit from two networks (Shara taps Build it once on her phone on mobile data; set `CLIENT_IP_FROM_RIGHT` if both picks share one key); point 10, one rollback rehearsed on the preview. Tick the 11-point box only when both are Verified.
+3. **Small security items:** run the usage guard before the signed-in read in `/api/pick`; a Content-Security-Policy header with the backend URL in `connect-src` (check every screen still loads on the preview); recheck the better-auth advisory (GHSA-q747-mqgr-4gh7, accepted in Block 7) and report; one cold sign-up through the real form on the preview (no "confirm your email" dead end).
+4. **First-run fixes (Shara chose, Jan 1):**
+   - "Start here" note per `design/mockup-additions/start.html`: at the top of Build a talk on first visit, on both phone and desktop; an X dismisses it (kept in this browser); a footer "How it works" link brings it back. Links go to Add a talk, Build a talk and Log a gig.
+   - "Try the sample draft" on Add a talk: loads `demo/small-pilots-draft.md` (and its title) into the paste box. No model call until the speaker presses Propose segments.
+   - A small "4 of 5" text label beside every tally (Build cards, Memory stubs, segment back card). Tally art unchanged.
+   - Phone: the ribbon keeps "Dana Okafor"; in demo mode the sample outline carries one line, "Sample outline for Dana. Press Build it to make your own."
+5. **Production deploy** with the Bedrock integration pinned to the `global.` profile (same as the preview), `USAGE_HASH_KEY` set by the pipe method, budget alerts unchanged. Production URL goes in the README.
+6. **Keep-alive:** clean test first (PRD S5 note: 15 min idle, one data read, check the backend's last-used time), then a scheduled GitHub Action every 3 days doing one real read, until winners are announced.
+7. **README:** what it is, How to use it (add a talk, log a gig, build for an invite including when nothing fits, The Memory, export), the judge path from PRD G0, how it was built (Kiro, specs, Amplify skill, hooks, CI), measured cost, limitations (including: the "why" tie to the invite is asked of the model but cannot be checked by code; models run in any region via the `global.` profile), license.
+8. **Cold-browser reality check on the production URL:** the judge path click by click, reusing the `scripts/drive-*.mjs` drivers where they fit, plus one live build. Screenshots at 390 and 1440, JPEG.
 
-File allowlist: `.kiro/specs/7-signin/**`, `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `amplify/**` and the Gen 3 backend config the auth needs, NEW migration files only, `contract/*.js` only if PRD G4 already names the change, `package.json` and its lockfile (only the packages named in the pre-check and approved), `docs/PREDEPLOY.md`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-7/**`, git metadata.
+File allowlist: `.kiro/specs/8-ship/**`, `.amplifyignore`, `.github/workflows/**` (keep-alive only; CI job unchanged), `app/**`, `components/**`, `lib/**`, `server/**`, `public/**`, `tests/**`, `scripts/**`, `amplify/**`, `next.config.ts` (CSP header only), `README.md`, `docs/PREDEPLOY.md`, `KIRO-NOTES.md`, `docs/ARTICLE-NOTES.md`, `docs/COSTS.md`, `CHECKLIST.md` (tick boxes only), `docs/current-block.md`, `screenshots/block-8/**`, git metadata.
 
-Read only: `design/**`, existing migrations.
+Read only: `design/**`, `docs/prd.md`, existing migrations.
 
-Must not appear in the diff: a production deploy (Block 8), any secret or key in code or config, a client-side-only ownership check, edits to existing migrations, changes under `design/`.
+Must not appear in the diff: new features beyond the list above, any secret in code or config, edits to existing migrations, changes under `design/`, a new package without Shara's OK, a rename of "Segments".
 
-Model call budget: at most 10 live calls (cap and limit tests use recorded replies or a stub).
+Model call budget: at most 8 live calls (CSP check and reality check included), each logged in `docs/COSTS.md`.
 
-Test budget: the auth boundary (speaker A cannot read or write speaker B's rows, scripted as in S2), the daily cap tripping, the rate limit, the export round trip, signed-in pick candidates come from the server, gig edit and delete. Each new test file shown red once. Screenshots: the sign-in page and one signed-in screen at 390px and 1440px, JPEG.
+Test budget: the Start here note (shows once, X hides it, How it works reopens it); Try the sample draft fills the box without a network call; tally labels render; guard-before-read order; CSP header present. Each new test file shown red once. Keep-alive is proven by its clean test and one Action run, not a unit test.
 
-Done when: two test speakers each see only their own talks, gigs and outlines; demo mode is unchanged; export round-trips; the cap and rate limit trip on a local run; `docs/PREDEPLOY.md` has all 11 points with evidence; lint, tests and build pass in CI; the reviewer agent says PASS.
+Done when: production URL is live and passes the judge path from a cold browser; PREDEPLOY points 4 and 10 are Verified and the 11-point box is ticked; keep-alive has run once green; the README is complete; lint, tests and build pass in CI; the reviewer agent says PASS.

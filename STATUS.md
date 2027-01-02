@@ -28,3 +28,4 @@ Claude's tracker of build prompts and planning units. Not the project status: li
 | Block 5 prompt (Build a talk) | written Jan 1; prompts/05-block5-build.md |
 | Block 6 prompt (The Memory) | written Jan 1; prompts/06-block6-memory.md |
 | Block 7 prompt (sign-in, export, limits) | written Jan 1; prompts/07-block7-signin.md |
+| Block 8 prompt (first-run fixes, ship) | written Jan 2; prompts/08-block8-ship.md |

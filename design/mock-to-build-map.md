@@ -1,6 +1,6 @@
 # Mock-to-build map
 
-Dec 20 2026. Status: APPROVED by Shara for Block 3's three screens (Dec 31). Add a talk and What changed approved by Shara for Block 4 (Jan 1, on a card). The editable invite and fallback (invite.html) approved by Shara for Block 5 (Jan 1, on a card). Log a gig (gig.html) approved by Shara for Block 6 (Jan 1, on a card). Once approved, each UI spec copies its screen's rows.
+Dec 20 2026. Status: APPROVED by Shara for Block 3's three screens (Dec 31). Add a talk and What changed approved by Shara for Block 4 (Jan 1, on a card). The editable invite and fallback (invite.html) approved by Shara for Block 5 (Jan 1, on a card). Log a gig (gig.html) approved by Shara for Block 6 (Jan 1, on a card). Start here (start.html) approved by Shara for Block 8 (Jan 1, on a card), with the four first-run fixes in PRD v0.17. Once approved, each UI spec copies its screen's rows.
 
 **The look is binding. The sample content is placeholder.** Calls: **keep** (build exactly as shown), **data** (same look, real data or fixture), **not yet** ("Not built yet" panel in the same materials), **drop** (do not build).
 

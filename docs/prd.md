@@ -1,6 +1,6 @@
 # Calliope Clew: PRD
 
-**Status:** v0.16 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
+**Status:** v0.17 APPROVED by Shara, Dec 20 2026 ("k next?" on v0.1 with the proposed defaults, then "apply them all" on the Dr. Kahlo fixes). Gates are closed. A change is a dated PRD edit with a reason.
 **Hackathon:** AWS Builder Center "Amplify Your Ideas". Deadline Fri Jan 15 2027, 11:59 PM PST. Rules: `docs/HACKATHON-RULES.md`.
 **Sources:** `docs/DECISIONS.md` (DEC-001 to DEC-005, SPIKE-001), the private Speaker Clew note (Sep 13 2026), the mockup in `design/studio-mockup/`.
 **One line:** Calliope Clew remembers every talk you give, so the next one lands.
@@ -37,12 +37,12 @@ One document, gated sections. A closed gate is not reopened. If later work confl
 **Done sentence:** A speaker can drop in a past talk, log how it landed, and get an outline for a new invite built only from their own rated segments, at the public Amplify URL, without me.
 
 **Judge path** (cold browser, no login, under 3 minutes; this is also the spine of the demo video):
-1. Open the URL. The corkboard loads with the sample speaker, Dana Okafor. A tape ribbon says "Demo mode, sample speaker."
+1. Open the URL. The corkboard loads with the sample speaker, Dana Okafor. A tape ribbon says "Demo mode, sample speaker." A "Start here" note pinned at the top names the three steps (Add a talk, Build a talk, Log how it went); its X puts it away and the footer's "How it works" brings it back.
 2. "Build a talk" is already showing a sample invite. Click "Build it." Five real cards pin in order, each with tally marks and a "why this one" line. One empty dashed card says what is missing. The pencil sum adds the minutes. Click "Copy as script" and the outline is ready to paste into the next deck.
 3. Change the invite (for example "15 min, library volunteers, evening") and build again. Different cards, a different sum, honest gaps.
-4. Open "The Memory." Six past gigs on a string, each with how it landed.
+4. Open "The Memory." Seven past gigs on a string, each with how it landed.
 5. Open one segment. Its exact text, every talk that used it, its rating at each, its sources.
-6. Click "Add a talk," drop in the sample .pptx and its draft. See the proposed segments, each marked word for word from the source. The confirm step says demo saves stay in this browser only.
+6. Click "Add a talk," then "Try the sample draft" (or drop in the sample .pptx). See the proposed segments, each marked word for word from the source. The confirm step says demo saves stay in this browser only.
 7. Click "Export my data." A JSON file downloads.
 
 **Submission checklist:** copied from the official rules page (read in full Dec 20) into `docs/HACKATHON-RULES.md`. Every line is a checkbox there, including the category tag `#workplace-efficiency` on the submission.
@@ -361,6 +361,7 @@ Full register in `docs/RISKS.md`. Top five:
 - **Video and screen copy:** no third-party trademarks, logos or copyrighted material (official rules). On screen and in the video, say "slide file (.pptx)", never a product name like PowerPoint, Google Slides or Gamma.
 - **Submission:** demo video and article are written after Block 8, from the build as it actually is (Shara, Dec 20). Judge path in G0 is the video spine.
 - **README:** what it is, **how to use it** (add a talk, log a gig, build a talk for an invite, look back in The Memory, export, including what happens when nothing fits), the judge path, how it was built (Kiro, specs, Amplify skill), what the app costs to run (measured, not guessed), limitations, license (MIT).
+- **Deploy hygiene (v0.17):** `.amplifyignore` leaves `design/` and `screenshots/` out of the upload (a full-repo deploy failed at 83.5 MB). A Content-Security-Policy header whose `connect-src` lists the backend URL. One rollback rehearsed on the preview before production. The per-IP limit checked from two networks.
 - **Teardown:** after judging and the decision on v2. Turn off the Bedrock integration first.
 
 ---
@@ -396,3 +397,4 @@ Full register in `docs/RISKS.md`. Top five:
 - v0.14, Jan 1 2027: Block 5 pre-check. The pick route is `/api/pick` (steering files updated). Fallback = rated first, then unrated with "New" (MUST 18), fixed card line and tape copy from the approved invite.html. MUST 6 reorder = Move up, Move down, Remove links under each card; Swap waits for Block 6. "Only from" select added to the invite note in the same style (Shara's OK in the Block 5 paste). Candidates go to the model as title plus a 300-character excerpt; full text stays on the server for the quote check. A "why" over 120 characters or quoting more than 8 words fails the whole reply. A trim tape says how many picks did not fit. MUST 8's "why ties to the invite" is asked in the prompt only and cannot be verified in code; the README says so. The fuller demo draft is a new talk, "Small Pilots, Big Wins"; What changed stays on Dana's v1 to v2.
 - v0.15, Jan 1 2027: Golden run 2 missed the no-fit invite: Nova wrote its gaps as plain strings, the verifier failed the reply and the fallback showed 4 unrelated picks. Shara approved (card) accepting a string gap, converted in code with the same checks. Picks stay strict. Block 6 fixes it first, with a test built from that reply.
 - v0.16, Jan 1 2027: Block 6 pre-check rulings. `Outline.eventDate` (optional) for the nudge; Dana's sample outline gets a passed date so judges see the nudge once. Tally carry-over: while a segment's text is unchanged across versions its ratings carry; a changed segment starts a fresh tally and its back card shows "Earlier wording" with the old gig count (never a silent reset). A gig from a multi-talk outline rates only one talk's segments. From an outline, picks are pre-marked used; "Not used" removes one. The nudge shows at the top of The Memory only (changed during Block 6 design so the judge path opens clean), once per outline. A future gig date gets a gentle line, never a block. Swap is code only, with the fixed line "Swapped in by you."
+- v0.17, Jan 2 2027: First-run fixes after Dr. Kahlo's first-time-user review (Shara chose on a card, Jan 1). A "Start here" note on first visit at the top of Build a talk (mock `design/mockup-additions/start.html`), dismissed with an X, reopened from a footer "How it works" link; "Try the sample draft" on Add a talk loads the Small Pilots draft into the paste box; a small "4 of 5" label beside every tally; on phones the ribbon keeps "Dana Okafor" and the sample outline carries one line: "Sample outline for Dana. Press Build it to make your own."; README gets How to use it and the judge path. Judge path steps 1, 4 and 6 updated. Deploy hygiene added to G13. "Segments" keeps its name.
