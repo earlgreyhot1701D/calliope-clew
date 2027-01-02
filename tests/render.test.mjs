@@ -199,3 +199,9 @@ test('the sign-in note has labelled fields and the stamp, and the footer links t
   assert.equal(account.includes('Demo mode, sample speaker'), false);
   assert.equal(account.includes('href="/signin"'), false);
 });
+test('in the demo, sample gigs carry the "sample gig" label and no Edit or Delete', () => {
+  const page = html('MemoryScreen', { model });
+  assert.equal(count(page, 'sample gig'), model.gigs.length);
+  assert.equal(page.includes('>Edit<'), false);
+  assert.equal(page.includes('Delete<span'), false);
+});

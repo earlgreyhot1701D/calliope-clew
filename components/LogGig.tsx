@@ -1,8 +1,8 @@
-// Job: The Log a gig screen: the form, its checks, the confirm dialog and the browser-only save.
+// Job: The Log a gig screen, new or an edit: the form, its checks, the confirm dialog, and the save to this browser or the account.
 'use client';
 import { useEffect, useMemo, useState } from "react";
-import { blankForm, checkGigForm, formFromOutline, liveSegmentsOf, otherTalkPicks, setStar, setTalk, setUsed, type GigForm } from "../lib/gig-form.js";
-import { loadMerged, saveGig, todayIso } from "../lib/demo-store.js";
+import { blankForm, checkGigForm, formFromGig, formFromOutline, formSegments, otherTalkPicks, setStar, setTalk, setUsed, type GigForm } from "../lib/gig-form.js";
+import { loadMerged, saveGig, todayIso, updateGig } from "../lib/demo-store.js";
 import { shortDate, stubNumber } from "../lib/ui/dates";
 import { sampleData } from "../lib/ui/demo";
 import type { GigView } from "../lib/ui/model";
@@ -16,6 +16,8 @@ const SAVE_ERRORS: Record<string, string> = {
   STORAGE: "This browser would not let us save. Nothing was changed.",
   UNREADABLE: "Your earlier saved talks could not be read. Use Clear what I added on the Add a talk screen, then save again.",
   INVALID: "Something in this gig did not check out, so nothing was saved.",
+  SAMPLE_GIG: "Sample gigs stay as they are in the demo. Nothing was changed.",
+  GIG_NOT_FOUND: "We could not find that gig, so nothing was changed.",
   UNKNOWN_OUTLINE: "We could not find the outline this gig came from, so nothing was saved.",
 };
 type Done = { firstSegment: string | null };
@@ -34,13 +36,25 @@ export default function LogGig() {
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState("");
   const [done, setDone] = useState<Done | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [unknownGig, setUnknownGig] = useState(false);
   useEffect(() => {
     try {
       // Signed in, the speaker's own data from the server; in demo mode, the sample plus this browser's saves.
       const merged = mode === "account" && accountData ? accountData : loadMerged(sampleData, window.localStorage).data;
       setData(merged);
       setToday(todayIso());
-      const id = new URLSearchParams(window.location.search).get("outline");
+      const params = new URLSearchParams(window.location.search);
+      const gigId = params.get("gig");
+      if (gigId) {
+        // A sample gig stays as it is in the demo; only this browser's gigs (or, signed in, the speaker's own) can change.
+        const fromGig = mode === "demo" && sampleData.gigs.some((g: { id: string }) => g.id === gigId) ? null : formFromGig(merged, gigId);
+        setForm(fromGig ?? blankForm(merged));
+        setEditId(fromGig ? gigId : null);
+        setUnknownGig(!fromGig);
+        return;
+      }
+      const id = params.get("outline");
       const fromOutline = id ? formFromOutline(merged, id) : null;
       setForm(fromOutline ?? blankForm(merged));
       setUnknownOutline(Boolean(id) && !fromOutline);
@@ -49,7 +63,7 @@ export default function LogGig() {
     }
   }, []);
   const checked = useMemo(() => checkGigForm(form, data, today || "0000-00-00"), [form, data, today]);
-  const segments = liveSegmentsOf(data, form.talkId) as Array<{ id: string; title: string }>;
+  const segments = formSegments(data, form) as Array<{ id: string; title: string }>;
   const set = (patch: Partial<GigForm>) => setForm((f) => ({ ...f, ...patch }));
   const usedCount = checked.ok ? checked.ratings.length : Object.keys(form.used).length;
   const preview: GigView = {
@@ -77,7 +91,7 @@ export default function LogGig() {
     setConfirm(false);
     if (!checked.ok || !checked.gig) return;
     if (mode === "account") {
-      const sent = await postSave("gig", { gig: checked.gig, ratings: checked.ratings });
+      const sent = await postSave("gig", editId ? { id: editId, gig: checked.gig, ratings: checked.ratings } : { gig: checked.gig, ratings: checked.ratings });
       if (!sent.ok) {
         setMessage(accountSaveMessage(sent.code) ?? SAVE_ERRORS[sent.code] ?? SAVE_ERRORS.INVALID);
         return;
@@ -86,7 +100,7 @@ export default function LogGig() {
       requestAnimationFrame(() => document.getElementById("gig-done")?.focus());
       return;
     }
-    const result = saveGig({ storage: window.localStorage, fixture: sampleData, gig: checked.gig, ratings: checked.ratings });
+    const result = editId ? updateGig({ storage: window.localStorage, fixture: sampleData, id: editId, gig: checked.gig, ratings: checked.ratings }) : saveGig({ storage: window.localStorage, fixture: sampleData, gig: checked.gig, ratings: checked.ratings });
     if (!result.ok) {
       setMessage(SAVE_ERRORS[result.code] ?? SAVE_ERRORS.INVALID);
       return;
@@ -111,7 +125,8 @@ export default function LogGig() {
         </div>
       </aside>
       <section>
-        <h1>Log a gig</h1>
+        <h1>{editId ? "Edit a gig" : "Log a gig"}</h1>
+        {unknownGig ? <div className="tag" role="alert">We could not find that gig, or it is a sample gig. Here is a blank form.</div> : null}
         {unknownOutline ? <div className="tag" role="alert">We could not find that outline. Here is a blank form.</div> : null}
         {done ? (
           <div className="paper pin" role="status">
@@ -165,9 +180,9 @@ export default function LogGig() {
           </>
         )}
       </section>
-      <ConfirmDialog open={confirm} title="Save this gig?" confirmLabel="Save" onConfirm={save} onCancel={() => setConfirm(false)}>
+      <ConfirmDialog open={confirm} title={editId ? "Save the changes?" : "Save this gig?"} confirmLabel="Save" onConfirm={save} onCancel={() => setConfirm(false)}>
         <p>
-          Save this gig at {form.venue.trim()} on {shortDate(form.date.trim())}, with {usedCount} {usedCount === 1 ? "segment" : "segments"}?
+          {editId ? "Save the changes to the gig" : "Save this gig"} at {form.venue.trim()} on {shortDate(form.date.trim())}, with {usedCount} {usedCount === 1 ? "segment" : "segments"}?
         </p>
         <p>{saveLine(mode)}</p>
       </ConfirmDialog>

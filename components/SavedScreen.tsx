@@ -59,7 +59,7 @@ export default function SavedScreen({ screen, initial, id = "" }: Props) {
       <>
         {banner}
         <ReturnNudge />
-        {model ? <MemoryScreen model={model} /> : <EmptyState kind="error" />}
+        {model ? <MemoryScreen model={model} onChanged={refresh} /> : <EmptyState kind="error" />}
       </>
     );
   }

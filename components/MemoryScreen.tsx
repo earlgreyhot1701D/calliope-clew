@@ -3,7 +3,7 @@ import type { Model } from "../lib/ui/model";
 import EmptyState from "./EmptyState";
 import MemoryBoard from "./MemoryBoard";
 
-export default function MemoryScreen({ model }: { model: Model }) {
+export default function MemoryScreen({ model, onChanged }: { model: Model; onChanged?: () => void }) {
   return (
     <main>
       <h1 className="sr">The Memory</h1>
@@ -15,7 +15,7 @@ export default function MemoryScreen({ model }: { model: Model }) {
           </div>
         </section>
       ) : (
-        <MemoryBoard gigs={model.gigs} dateOptions={model.dateOptions} audienceOptions={model.audienceOptions} />
+        <MemoryBoard gigs={model.gigs} dateOptions={model.dateOptions} audienceOptions={model.audienceOptions} onChanged={onChanged} />
       )}
     </main>
   );

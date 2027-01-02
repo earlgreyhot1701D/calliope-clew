@@ -18,7 +18,7 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 ## Step 7: export [R7]
 - [x] T7.1 `components/ExportButton.tsx`, `lib/export-file.js`, `/api/export`; `tests/export.test.mjs` (demo round trip). Red once.
 ## Step 8: gig Edit and Delete [R10]
-- [ ] T8.1 `Ticket` actions, "sample gig", `formFromGig`, demo `updateGig`/`deleteGig`, account routes; `tests/gig-edit.test.mjs`. Red once.
+- [x] T8.1 `Ticket` actions, "sample gig", `formFromGig`, demo `updateGig`/`deleteGig`, account routes; `tests/gig-edit.test.mjs`. Red once.
 ## Step 9: the two-user check and local evidence [R13, R14]
 - [ ] T9.1 `scripts/check-boundary.mjs` on the local stack, output to a file; test users deleted; the signed-in round trip; `docs/PREDEPLOY.md` filled for every local point.
 ## Step 10: the a11y pass [R12]
