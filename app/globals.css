@@ -122,3 +122,4 @@ input[type=date]:focus,input[type=date]:focus-within{outline:3px solid #006587;o
 @media(max-width:850px){.start{justify-self:stretch;transform:rotate(-.4deg)}.ctl{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;column-gap:14px;row-gap:0}.ctl small{grid-column:1/-1}}
 .tally-group{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.tally-group .tally-label{font:600 14px system-ui,sans-serif;color:#5b4a35;margin-left:2px}
 @media(max-width:850px){.row .tally-group{grid-column:1}}
+.start li a{display:inline-block;min-height:44px;padding:7px 0}

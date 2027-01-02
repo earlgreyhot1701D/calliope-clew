@@ -21,6 +21,8 @@ const MOCKS = {
 };
 const args = process.argv.slice(2);
 const live = args.includes('--live');
+// --url=<https address> drives a deployed copy instead of a local `next start`.
+const REMOTE = (args.find((a) => a.startsWith('--url='))?.slice('--url='.length) ?? '').replace(/\/$/, '');
 const scenarios = args.filter((a) => !a.startsWith('--'));
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -89,11 +91,12 @@ function connect(url) {
 async function main() {
   const edge = findEdge();
   if (!edge) fail('Edge was not found. Install Microsoft Edge or set EDGE_PATH to msedge.exe.');
-  if (!existsSync(join(root, '.next', 'BUILD_ID'))) fail('No build found. Run "npm run build" first.');
+  if (!REMOTE && !existsSync(join(root, '.next', 'BUILD_ID'))) fail('No build found. Run "npm run build" first.');
+  const BASE = REMOTE || `http://localhost:${PORT}`;
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
   mkdirSync(OUT, { recursive: true });
-  const server = spawn(process.execPath, [join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PORT)], { cwd: root, stdio: 'ignore' });
+  const server = REMOTE ? null : spawn(process.execPath, [join(root, 'node_modules', 'next', 'dist', 'bin', 'next'), 'start', '-p', String(PORT)], { cwd: root, stdio: 'ignore' });
   const browser = spawn(edge, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--remote-allow-origins=*', `--remote-debugging-port=${DEBUG_PORT}`, `--user-data-dir=${join(WORK, 'profile')}`, 'about:blank'], { stdio: 'ignore' });
   const results = [];
   const check = (name, ok, detail = '') => {
@@ -101,7 +104,7 @@ async function main() {
     console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
   };
   try {
-    await waitFor(async () => (await fetch(`http://localhost:${PORT}/`, { signal: AbortSignal.timeout(2000) })).ok, 'the app');
+    await waitFor(async () => (await fetch(`${BASE}/`, { signal: AbortSignal.timeout(5000) })).ok, 'the app');
     const version = await waitFor(async () => (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`, { signal: AbortSignal.timeout(2000) })).json(), 'Edge');
     const client = connect(version.webSocketDebuggerUrl);
     await client.opened;
@@ -109,6 +112,15 @@ async function main() {
     const { sessionId } = await client.send('Target.attachToTarget', { targetId, flatten: true });
     const page = (method, params) => client.send(method, params, sessionId);
     await page('Page.enable');
+    await page('Runtime.enable');
+    await page('Page.addScriptToEvaluateOnNewDocument', { source: "document.addEventListener('securitypolicyviolation', (e) => console.error('CSP-VIOLATION ' + e.violatedDirective + ' ' + (e.blockedURI || '').slice(0, 80)));" });
+    const cspViolations = [];
+    client.on((m) => {
+      if (m.sessionId === sessionId && m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') {
+        const text = (m.params.args ?? []).map((a) => a.value ?? '').join(' ');
+        if (text.startsWith('CSP-VIOLATION')) cspViolations.push(text);
+      }
+    });
     await page('Network.enable');
     await page('DOM.enable');
     const requests = [];
@@ -137,7 +149,7 @@ async function main() {
     const go = async (path, width = 1440) => {
       await page('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
       const done = new Promise((ok) => { loaded = ok; });
-      await page('Page.navigate', { url: `http://localhost:${PORT}${path}` });
+      await page('Page.navigate', { url: `${BASE}${path}` });
       await Promise.race([done, sleep(20000)]);
       await run('document.fonts.ready.then(() => true)');
       await sleep(400);
@@ -516,6 +528,7 @@ async function main() {
       check('the model answer verified, or the fallback says why', !fell || t.includes('Reason:'), fell ? 'fallback' : 'model');
       check('every card is from the speaker\'s live segments with a why line', (await run('[...document.querySelectorAll("#builder .row > small")].every((s) => s.textContent.includes("Why this one"))')) === true);
     }
+    check('no Content-Security-Policy violation on any page', cspViolations.length === 0, [...new Set(cspViolations)].slice(0, 5).join(' | '));
     client.close();
   } finally {
     killTree(browser);
