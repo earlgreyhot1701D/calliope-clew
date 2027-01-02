@@ -67,7 +67,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Sign-in, each speaker sees only their own data
 - [x] Export my data
 - [x] Rate limits and daily AI cap
-- [x] 11-point pre-deploy checklist
+- [ ] 11-point pre-deploy checklist
 - [ ] Block 7 PR merged
 
 ## Phase 8: Ship
