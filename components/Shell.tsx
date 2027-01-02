@@ -2,9 +2,9 @@
 import type { ReactNode } from "react";
 import { backendEnv } from "../server/session.js";
 import AccountLinks from "./AccountLinks";
+import ExportButton from "./ExportButton";
 import { ModeProvider } from "./ModeProvider";
 import NavMenu, { type NavCurrent } from "./NavMenu";
-import NotBuiltButton from "./NotBuiltButton";
 import NotBuiltPanel from "./NotBuiltPanel";
 type Props = {
   current: NavCurrent;
@@ -43,9 +43,7 @@ export default function Shell({ current, ownerName, segmentsHref = "/segments", 
         </header>
         {children}
         <footer>
-          <NotBuiltButton title="Export my data" body="Exporting your data arrives in a later block. Nothing was downloaded.">
-            Export my data
-          </NotBuiltButton>
+          <ExportButton />
           <AccountLinks />
           <a href="https://clewlabs.org" target="_blank" rel="noopener">About</a>
         </footer>
