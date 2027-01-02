@@ -118,3 +118,11 @@ test('outlines have no link to a talk', () => {
 test('segment_rating allows a null rating (a row means used at this gig)', () => {
   assert.match(code, /rating smallint check \(rating is null or rating between 1 and 5\)/i);
 });
+
+test('Block 6 constraints: a link to an outline or a segment names the same owner and clears itself when the target goes', () => {
+  assert.match(code, /unique \(id, owner_id\)/);
+  assert.match(code, /foreign key \(outline_id, owner_id\) references public\.outline \(id, owner_id\) on delete set null \(outline_id\)/);
+  assert.match(code, /foreign key \(replaces_segment_id, owner_id\) references public\.segment \(id, owner_id\) on delete set null \(replaces_segment_id\)/);
+  assert.match(code, /create index gig_outline_idx on public\.gig \(outline_id, owner_id\)/);
+  assert.match(code, /create index segment_replaces_idx on public\.segment \(replaces_segment_id, owner_id\)/);
+});

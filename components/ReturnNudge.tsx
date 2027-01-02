@@ -8,6 +8,7 @@ import { sampleData } from "../lib/ui/demo";
 type Due = { id: string; event: string; eventDate: string };
 export default function ReturnNudge() {
   const [due, setDue] = useState<Due | null>(null);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     try {
       const { additions } = loadAdditions(window.localStorage);
@@ -20,12 +21,14 @@ export default function ReturnNudge() {
   }, []);
   if (!due) return null;
   function dismiss() {
+    let saved = false;
     try {
-      dismissNudge({ storage: window.localStorage, fixture: sampleData, outlineId: due!.id });
+      saved = dismissNudge({ storage: window.localStorage, fixture: sampleData, outlineId: due!.id }).ok;
     } catch {
-      // The note goes away for now even if the browser would not remember it.
+      saved = false;
     }
-    setDue(null);
+    if (saved) setDue(null);
+    else setFailed(true);
   }
   return (
     <div className="tag nudge" role="status">
@@ -34,6 +37,7 @@ export default function ReturnNudge() {
       <button type="button" aria-label="Dismiss this note" onClick={dismiss}>
         x
       </button>
+      {failed ? <span className="flag"> This browser would not let us save that, so the note will come back.</span> : null}
     </div>
   );
 }
