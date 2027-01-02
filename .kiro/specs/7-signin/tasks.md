@@ -8,7 +8,7 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 - [x] T2.1 `server/guard.js`, `guard-db.js`, `client-ip.js`, `hash-key.js`; both routes on the guard; `server/call-cap.js` removed; the reason sentences.
 - [x] T2.2 `tests/guard.test.mjs`, `client-ip.test.mjs`, `logs.test.mjs`. Red once each. A local run trips `RATE` and `CAP` against the real table.
 ## Step 3: sign-in [R2, R3]
-- [ ] T3.1 `lib/backend-browser.js`, `components/ModeProvider.tsx`, `SignInNote.tsx`, `AccountLinks.tsx`, `server/session.js`, `app/signin/page.tsx`; `Shell` footer and ribbon.
+- [x] T3.1 `lib/backend-browser.js`, `components/ModeProvider.tsx`, `SignInNote.tsx`, `AccountLinks.tsx`, `server/session.js`, `app/signin/page.tsx`; `Shell` footer and ribbon.
 ## Step 4: signed-in reads [R4]
 - [ ] T4.1 `server/speaker-client.js`, `server/own-data.js`, `lib/starter-invite.js`; dynamic pages in account mode; `tests/own-data.test.mjs`. Red once.
 ## Step 5: signed-in saves [R5]

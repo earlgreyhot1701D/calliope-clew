@@ -113,3 +113,4 @@ label.linkish:focus-within{outline:3px solid #006587;outline-offset:2px}
 @media(max-width:850px){.rowx{grid-template-columns:minmax(0,1fr)}}
 .unused>span{opacity:.75}
 input[type=date]:focus,input[type=date]:focus-within{outline:3px solid #006587;outline-offset:2px}
+#demo.account{font:700 18px/1.2 Caveat}#demo.account:before{content:none}@media(max-width:1080px){header:has(#demo.account):after{content:none;display:none}}
