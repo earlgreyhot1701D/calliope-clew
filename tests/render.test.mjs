@@ -149,3 +149,26 @@ test('the Memory links to Log a gig instead of the not-built panel', () => {
   const page = html('MemoryScreen', { model });
   assert.ok(page.includes('href="/memory/log"'));
 });
+test('the back card shows a source title, links only https, and shows the earlier wording', () => {
+  const dana = read('demo/dana-okafor.json');
+  const target = dana.segments.find((s) => s.id === 'seg-001');
+  const other = dana.segments.find((s) => s.id === 'seg-002');
+  const newer = { ...other, id: 'seg-n-new', replacesSegmentId: 'seg-001', title: 'The printer, again' };
+  const data = {
+    ...dana,
+    segments: [...dana.segments, newer],
+    sources: [...dana.sources, { id: 'src-x', segmentId: 'seg-n-new', title: 'Field guide', citation: 'See https://example.org/a and http://example.org/b.', checkedOn: '2026-12-01' }],
+  };
+  const result = buildModel(data, invite);
+  assert.equal(result.ok, true);
+  const segment = result.model.segments['seg-n-new'];
+  assert.ok(segment.earlier && segment.earlier.title === target.title);
+  const page = html('UsageCard', { segment, onChanged: () => {} });
+  assert.ok(page.includes('<strong>Field guide</strong>'));
+  assert.equal(count(page, 'href="https://example.org/a"'), 1);
+  assert.equal(count(page, 'http://example.org/b'), 1);
+  assert.equal(count(page, 'href="http://'), 0);
+  assert.ok(page.includes('rel="noopener noreferrer"'));
+  assert.ok(page.includes('Earlier wording:'));
+  assert.ok(page.includes('Add a source'));
+});

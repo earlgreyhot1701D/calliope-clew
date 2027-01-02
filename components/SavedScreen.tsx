@@ -24,6 +24,15 @@ export default function SavedScreen({ screen, initial, id = "" }: Props) {
     }
     setLooked(true);
   }, []);
+  // A save on a segment (a new source) asks for the model to be built again from what this browser now holds.
+  const refresh = () => {
+    try {
+      const saved = loadSaved(window.localStorage);
+      if (saved.result.ok) setModel(saved.result.model);
+    } catch {
+      // Keep what is on screen.
+    }
+  };
   const banner = notice ? (
     <div className="tag" role="status">
       {notice}
@@ -42,7 +51,7 @@ export default function SavedScreen({ screen, initial, id = "" }: Props) {
     return (
       <>
         {banner}
-        <SegmentScreen model={model} id={id} />
+        <SegmentScreen model={model} id={id} onChanged={refresh} />
       </>
     );
   }

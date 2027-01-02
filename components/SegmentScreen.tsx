@@ -4,7 +4,7 @@ import SegmentCard from "./SegmentCard";
 import SegmentViewer from "./SegmentViewer";
 import UsageCard from "./UsageCard";
 
-export default function SegmentScreen({ model, id }: { model: Model; id: string }) {
+export default function SegmentScreen({ model, id, onChanged = () => {} }: { model: Model; id: string; onChanged?: () => void }) {
   const segment = model.segments[id];
   if (!segment) return null;
   return (
@@ -17,7 +17,7 @@ export default function SegmentScreen({ model, id }: { model: Model; id: string 
         previousId={segment.previousId}
         nextId={segment.nextId}
         front={<SegmentCard segment={segment} />}
-        back={<UsageCard segment={segment} />}
+        back={<UsageCard segment={segment} onChanged={onChanged} />}
       />
     </main>
   );

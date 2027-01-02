@@ -1,9 +1,9 @@
-// Job: The back card of a segment: the gigs that used it with a tally each, and its sources.
+// Job: The back card of a segment: the gigs that used it with a tally each, its earlier wording, and its sources.
+import { splitLinks } from "../lib/links.js";
 import type { SegmentView } from "../lib/ui/model";
-import NotBuiltButton from "./NotBuiltButton";
+import AddSource from "./AddSource";
 import Tally from "./Tally";
-
-export default function UsageCard({ segment }: { segment: SegmentView }) {
+export default function UsageCard({ segment, onChanged }: { segment: SegmentView; onChanged: () => void }) {
   return (
     <div className="paper reverse">
       <h2>Used in these talks</h2>
@@ -16,16 +16,29 @@ export default function UsageCard({ segment }: { segment: SegmentView }) {
           {u.mark !== null ? <Tally mark={u.mark} /> : <span>No rating</span>}
         </div>
       ))}
+      {segment.earlier ? (
+        <p>
+          Earlier wording: {segment.earlier.mark !== null ? <Tally mark={segment.earlier.mark} /> : "No ratings"} from {segment.earlier.gigs} {segment.earlier.gigs === 1 ? "gig" : "gigs"}
+        </p>
+      ) : null}
       <h3>Sources</h3>
       {segment.sources.length === 0 ? <p>No sources yet.</p> : null}
       {segment.sources.map((s, i) => (
         <p key={i}>
-          {s.citation}, checked {s.checkedText}
+          <strong>{s.title}</strong>{" "}
+          {splitLinks(s.citation).map((piece, j) =>
+            piece.href ? (
+              <a key={j} href={piece.href} target="_blank" rel="noopener noreferrer">
+                {piece.text}
+              </a>
+            ) : (
+              <span key={j}>{piece.text}</span>
+            ),
+          )}
+          , checked {s.checkedText}
         </p>
       ))}
-      <NotBuiltButton title="Add a source" body="Adding a source arrives in a later block. Nothing was saved.">
-        Add a source
-      </NotBuiltButton>
+      <AddSource segmentId={segment.id} segmentTitle={segment.title} onChanged={onChanged} />
     </div>
   );
 }
