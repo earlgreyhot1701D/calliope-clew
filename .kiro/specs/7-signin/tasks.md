@@ -1,9 +1,9 @@
 # Block 7 tasks
 Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each new guard and test file is shown red once, restored, shown green (B-9). Tests for touched files while iterating; the full suite (`npm run lint`, `npm test`, `npm run build`, `npm run check:job-lines`) before each commit. Requirement ids in brackets. Rulings since the design: no `PICK_STUB` in production code, so B's signed-in pick runs once on the preview with one live call; leave the preview open and say so in `docs/PREDEPLOY.md`; IF the Bedrock integration refuses `--arn` with the `global.` profile THEN stop and ask before the wider fallback.
 ## Step 1: package, demo-store split, migrations [R1, R11]
-- [ ] T1.1 `@aws-sdk/credential-providers` 3.1193.0 pinned exactly; `npm audit` numbers recorded.
-- [ ] T1.2 Split `lib/demo-store.js` into `lib/demo/{clock,load,save-talk,save-memory}.js`; `lib/demo-store.js` only re-exports; old tests unchanged and green.
-- [ ] T1.3 Two new migrations (`save_talk_version`, `save_gig`; `take_model_call`), applied and proved on the local stack; `tests/sql-columns.test.mjs` checks the functions and their grants. Red once.
+- [x] T1.1 `@aws-sdk/credential-providers` 3.1193.0 pinned exactly; `npm audit` numbers recorded.
+- [x] T1.2 Split `lib/demo-store.js` into `lib/demo/{clock,load,save-talk,save-memory}.js`; `lib/demo-store.js` only re-exports; old tests unchanged and green.
+- [x] T1.3 Two new migrations (`save_talk_version`, `save_gig`; `take_model_call`), applied and proved on the local stack; `tests/sql-columns.test.mjs` checks the functions and their grants. Red once.
 ## Step 2: the guard [R8, R9]
 - [ ] T2.1 `server/guard.js`, `guard-db.js`, `client-ip.js`, `hash-key.js`; both routes on the guard; `server/call-cap.js` removed; the reason sentences.
 - [ ] T2.2 `tests/guard.test.mjs`, `client-ip.test.mjs`, `logs.test.mjs`. Red once each. A local run trips `RATE` and `CAP` against the real table.

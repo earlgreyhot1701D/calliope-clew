@@ -126,3 +126,15 @@ test('Block 6 constraints: a link to an outline or a segment names the same owne
   assert.match(code, /create index gig_outline_idx on public\.gig \(outline_id, owner_id\)/);
   assert.match(code, /create index segment_replaces_idx on public\.segment \(replaces_segment_id, owner_id\)/);
 });
+test('Block 7 functions: caller rights, no definer, and each granted only to who may run it', () => {
+  for (const name of ['save_talk_version', 'save_gig', 'take_model_call']) {
+    assert.match(code, new RegExp(`create function public\\.${name}\\([^)]*\\)[\\s\\S]*?security invoker`, 'i'), `${name} runs with the caller's rights`);
+  }
+  assert.match(code, /revoke execute on function public\.save_talk_version\(jsonb\) from public, anon;/);
+  assert.match(code, /grant execute on function public\.save_talk_version\(jsonb\) to authenticated;/);
+  assert.match(code, /revoke execute on function public\.save_gig\(jsonb\) from public, anon;/);
+  assert.match(code, /grant execute on function public\.save_gig\(jsonb\) to authenticated;/);
+  assert.match(code, /revoke execute on function public\.take_model_call\(date, text\[\], integer\[\]\) from public, anon, authenticated;/);
+  assert.match(code, /grant execute on function public\.take_model_call\(date, text\[\], integer\[\]\) to service_role;/);
+  assert.doesNotMatch(code, /grant execute on function public\.take_model_call[^;]*\b(anon|authenticated|public)\b/i);
+});
