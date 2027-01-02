@@ -68,7 +68,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Export my data
 - [x] Rate limits and daily AI cap
 - [ ] 11-point pre-deploy checklist
-- [ ] Block 7 PR merged
+- [x] Block 7 PR merged
 
 ## Phase 8: Ship
 - [ ] Production deploy on Amplify, live public URL
