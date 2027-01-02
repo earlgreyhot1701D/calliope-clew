@@ -78,6 +78,9 @@ Price note: the official page lists the Geo (in-region) on-demand row as N/A for
 |    | Block 6 M2 call 6 of 12, `global.amazon.nova-2-lite-v1:0`, golden run 3 invite 6 (injection in the notes, 10 min): model | 1047 | 67 | $0.000530 (ledger price) | $0.003153 (block 6 only) |
 
 |    | Block 6 M2 call 7 of 12, `global.amazon.nova-2-lite-v1:0`, live check through the running app (Build it with version 3 saved in the browser, two live segments of the talk): model, verified | 670 | 61 | $0.000389 (ledger price) | $0.003542 (block 6 only) |
+| Jan 1 2027 | Block 7 call 1 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: speaker B's signed-in Build it, candidates built on the server from B's rows (2 segments): model, verified, none of A's segments | 451 | 40 | $0.000259 (ledger price) | $0.000259 (block 7 only) |
+| Jan 1 2027 | Block 7 call 2 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: demo pick (sample speaker, 11 candidates) with a forged leftmost x-forwarded-for, the client IP check: model, verified | 1038 | 54 | $0.000491 (ledger price) | $0.000750 (block 7 only) |
+| Jan 1 2027 | Block 7 call 3 of 10, `global.amazon.nova-2-lite-v1:0`, from the deployed preview: the same demo pick with a second forged value: model, verified (one counted fence strip) | 1038 | 62 | $0.000513 (ledger price) | $0.001263 (block 7 only) |
 ## Weekly totals (Cost Explorer)
 | Week ending | Filter | Total | Checked by |
 |---|---|---|---|

@@ -47,7 +47,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Block 4 PR merged
 
 ## Phase 5: Build a talk
-- [ ] First live global. Nova call from the deployed app
+- [x] First live global. Nova call from the deployed app
 - [x] Picks verified, time fit, honest gaps
 - [x] Day-one picks with zero gigs ("New" labels)
 - [x] Fallback when the model fails
@@ -67,7 +67,7 @@ Build tracker for Avanti Clew. Agents tick a box the moment its work is verified
 - [x] Sign-in, each speaker sees only their own data
 - [x] Export my data
 - [x] Rate limits and daily AI cap
-- [ ] 11-point pre-deploy checklist
+- [x] 11-point pre-deploy checklist
 - [ ] Block 7 PR merged
 
 ## Phase 8: Ship

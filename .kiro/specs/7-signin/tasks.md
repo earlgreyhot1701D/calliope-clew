@@ -24,6 +24,6 @@ Order follows `design.md` section 19 (approved Jan 1). One commit per step. Each
 ## Step 10: the a11y pass [R12]
 - [x] T10.1 `scripts/drive-a11y.mjs` on Build, Add and Segments; the measured contrast; fixes.
 ## Step 11: PR, preview, close [R15, R16, R17]
-- [ ] T11.1 Push; open the draft PR; CI green.
-- [ ] T11.2 Preview deploy: build, deploy, Bedrock `--arn` (stop and ask if refused), `USAGE_HASH_KEY`, deploy again; the deployed checks, including B's pick once live; the live pick; `docs/COSTS.md`.
+- [x] T11.1 Push; open the draft PR; CI green.
+- [x] T11.2 Preview deploy: build, deploy, Bedrock `--arn` (stop and ask if refused), `USAGE_HASH_KEY`, deploy again; the deployed checks, including B's pick once live; the live pick; `docs/COSTS.md`.
 - [ ] T11.3 `scripts/drive-signin.mjs` screenshots at 390 and 1440, each opened and compared; `docs/PREDEPLOY.md` complete; reviewer agent; checklist ticks; notes; PR ready.
