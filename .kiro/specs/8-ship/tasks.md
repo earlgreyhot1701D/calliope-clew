@@ -14,8 +14,8 @@ Order follows `design.md` section 14 (approved Jan 2). One commit per step. Each
 ## Step 4: drivers for the preview [R5.3, R6.2]
 - [x] T4.1 `--url` mode and the CSP listener in `drive-memory`, `drive-a11y`, `drive-signin`; `drive-signin --csp` and `cold-signup`.
 ## Step 5: PR and the preview pass [R3, R5, R6]
-- [ ] T5.1 Push; draft PR; CI green on the head.
-- [ ] T5.2 Preview deploy B; the CSP header; all three drivers at 0 violations; the cold sign-up; the better-auth recheck; the rollback rehearsal (A, then C).
+- [x] T5.1 Push; draft PR; CI green on the head.
+- [x] T5.2 Preview deploy B; the CSP header; all three drivers at 0 violations; the cold sign-up; the better-auth recheck; the rollback rehearsal (A, then C).
 ## Step 6: production [R8]
 - [ ] T6.1 Bedrock on production, `USAGE_HASH_KEY`, the production deploy, the checks, the `v1.0-judging` tag.
 ## Step 7: keep-alive [R9]
